@@ -13,11 +13,14 @@ aside{display:none}
 </style>
 <div id="stage">'''+''.join(secs)+'''</div><div id="hud"></div>
 <script>
-const S=[...document.querySelectorAll('#stage section')];let i=+(location.hash.slice(1)||0);
+const S=[...document.querySelectorAll('#stage section')];let i=+(location.hash.slice(1)||0),st=0;
 function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`translate(-50%,-50%) scale(${k})`}
 function show(n){i=Math.max(0,Math.min(S.length-1,n));S.forEach(s=>s.classList.remove('on'));
- const c=S[i].cloneNode(true);S[i].replaceWith(c);S[i]=c;c.classList.add('on');history.replaceState(null,'','#'+i);hud.textContent=(i+1)+'/'+S.length+'  '+c.id+'  (arrows, space)'}
-addEventListener('keydown',e=>{if(['ArrowRight','ArrowDown',' ','PageDown'].includes(e.key))show(i+1);if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key))show(i-1)});
-addEventListener('click',e=>show(e.clientX>innerWidth/2?i+1:i-1));addEventListener('resize',fit);fit();show(i);
+ const c=S[i].cloneNode(true);S[i].replaceWith(c);S[i]=c;c.classList.add('on');st=0;history.replaceState(null,'','#'+i);hud.textContent=(i+1)+'/'+S.length+'  '+c.id+'  (arrows, space)'}
+function step(n){const c=S[i];const cs=[...c.querySelectorAll('.card')];st=n;c.classList.toggle('stepping',n>0);cs.forEach((x,j)=>{x.classList.toggle('hl',j===n-1);x.style.animation='none'})}
+function next(){const k=+(S[i].dataset.steps||0);if(st<k)step(st+1);else show(i+1)}
+function prev(){if(st>0)step(st-1);else show(i-1)}
+addEventListener('keydown',e=>{if(['ArrowRight','ArrowDown',' ','PageDown'].includes(e.key))next();if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key))prev()});
+addEventListener('click',e=>{if(e.target.closest('a'))return;e.clientX>innerWidth/2?next():prev()});addEventListener('resize',fit);fit();show(i);
 </script>'''
 open('preview.html','w').write(page);print(len(secs),'slides')
