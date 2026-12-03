@@ -35,3 +35,9 @@
 - cause: the UI had no in-progress state beyond a button spinner.
 - fix: a progress notice with elapsed seconds ("researching the web, this can take a minute or more") on Pulse refresh and Idea Radar; the previous result stays visible and the real error is shown on failure. The time cap and quota refund are Agent 4's side.
 - test: tests/regressions/a2-006-research-progress.test.ts
+
+## H-A2-007 Live browser test found a hanging button, an internal note and a double error block
+- symptom: "Run agent test" never returned (boat's Claude login expired); /play showed "UNVERIFIED: embedding a hosted Boat page..."; /developer as a member showed "Developer access needed" plus a generic "Something went wrong".
+- cause: the UI exposed a button for a feature that is not available live, kept a developer-facing note in a visitor view, and showed the raw error next to the friendly block for the not_developer 403.
+- fix: the button is a plain "Agent test: not available live" label (the release check stays); the note is removed (Open in new tab stays); useApi exposes errorCode and the generic error is hidden for persona errors; the video script no longer shows an agent test.
+- test: tests/regressions/a2-007-live-test-fixes.test.ts
