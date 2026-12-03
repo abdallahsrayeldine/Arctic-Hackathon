@@ -1,0 +1,8 @@
+{
+  "_source": "verbatim shape from docs.creem.io/api-reference/error-codes.md",
+  "trace_id": "550e8400-e29b-41d4-a716-446655440000",
+  "status": 400,
+  "error": "Bad Request",
+  "message": ["The 'product_id' field is required."],
+  "timestamp": 1706889600000
+}
