@@ -75,15 +75,13 @@ Switching persona reloads the page. Do it between scenes, not mid-sentence.
 - Fallback in mock mode: the click goes to `/checkout/mock`: "This build is mocked; no money moves and nothing is granted. The goal bar and reward unlock are real UI over seed data."
 - Fallback if the success page keeps waiting: "Webhooks can lag; the page polls and grants nothing until the server says so." Do not claim a payment happened.
 
-### 55-70 s: Pro, release check, agent test
+### 55-70 s: Pro and the release check
 - Persona: Dev. URL: `/developer`.
 - Click "Upgrade to Pro EUR 29/month" (needs `CREEM_PLATFORM_API_KEY` as a `creem_test_` key, and `creem listen` forwarding to `/api/webhooks/creem/platform`), pay in the CREEM platform test checkout, return via `/checkout/success?pro=1`; the plan card should read Pro with higher limits once the webhook arrives. UNVERIFIED with real platform keys.
 - Under "Your projects" click "Open Backer tier" if it is still closed (creates a real CREEM test product, Backer EUR 3 minimum).
 - New release form: version 0.1.0, stage beta, repository `https://github.com/abdallahsrayeldine/Arctic-Hackathon`, subdirectory `games/snake2048`, tick "I have the right to distribute this build", click "Create release". The check status refreshes by itself.
-- Click "Run agent test" (uses one monthly agent test). Point at the report: bugs and fun notes. The game has one deliberate harmless rough edge: pressing P hides the score (see `games/snake2048/CREDITS.md`).
-- Say: "Pro is a subscription for beta and early-access builds and sandbox testing: unlimited projects, higher limits and the Premium tier. Every release is checked in an isolated sandbox, and an agent test report is produced. A failed check blocks publishing."
-- The live agent test did not work in the boat sandbox (Agent 4 log), so the report is normally the labelled mock. Say so; never present a mock report as a real agent run.
-- Fallback if the report starts with "[MOCK": "This report is labelled mock: the live agent test is not working on this build."
+- The dashboard shows "Agent test: not available live" next to each release (the live agent test hangs because the boat Claude login is expired). Do NOT show an agent test; point only at the release check status, which is real. The game has one deliberate harmless rough edge: pressing P hides the score (see `games/snake2048/CREDITS.md`).
+- Say: "Pro is a subscription for beta and early-access builds and sandbox testing: unlimited projects, higher limits and the Premium tier. Every release is checked in an isolated sandbox, and a failed check blocks publishing."
 - Fallback if Pro checkout answers 503 "platform_store_unavailable" (no platform key on this laptop): "Pro is sold in our own CREEM store; this laptop has no platform key, so Pro is not shown live." Show the plan card limits.
 - Timing warning: this scene (Pro checkout, release, check, agent test) cannot fit in 15 s live, and the check and agent test can take minutes. Record it with cuts, or start the release check before the scene and cut to the result.
 - The release list comes from `ProjectView.releases` (published releases, newest first); no extra route is needed. Nothing is kept in the browser.
