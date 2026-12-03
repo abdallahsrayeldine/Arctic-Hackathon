@@ -24,8 +24,8 @@
 - fix: refresh is capped at 40 s and fetches 6 pages; on timeout or any failure it refunds, keeps the cached Pulse with a note "refresh timed out/failed, showing the previous result", and logs the reason (code and message only); idea titles are truncated to 120 characters, escaped and sent in an <idea> block marked untrusted; all A4 routes use "unauthenticated"
 - test: tests/regressions/a4-004-pulse-bounded-and-play-error-code.test.ts
 
-## H-A4-005 The agent test never produced a report: boat's Claude login had expired
+## H-A4-005 The agent test never produced a report: it needed boat's Claude login, which sandboxes do not get
 - symptom: boat accepted the claude-code prompt, then no /home/user/report.json appeared for 8 minutes, no claude process was seen
-- cause: found by reading boat's event stream (GET /sandboxes/{id}/events): a usage_limit event with limitType auth_expiry, provider claude, summary "Claude login required". The agent provider login in boat is expired or was never completed; code cannot fix it
-- fix: BoatClient.agentAuthExpired reads the events; runAgentTest returns agent_unavailable immediately; the route answers 503 "Agent test not available live" (allowance refunded, sandbox removed). The mock report stays labelled. A human must log in to Claude in the boat dashboard to enable it
+- cause: boat's event stream (GET /sandboxes/{id}/events) showed usage_limit / auth_expiry "Claude login required". Our sandboxes use noEnv, which withholds all agent logins; the human also decided the test must not use Claude at all
+- fix: the agent test is now a scripted smoke test with no AI (src/sandbox/smoke.ts): it serves the build on localhost in the sandbox, loads the page, checks every local script/style/image is served and syntax-checks scripts with node --check; developer code is never executed. No prompt, no login, one sandbox command. Report summary says "Automated smoke test (scripted, no AI)" and funNotes says gameplay was not exercised. BoatClient.agentAuthExpired stays as a tested helper
 - test: tests/regressions/a4-005-agent-test-auth-expiry.test.ts (fixture: tests/intel/fixtures/boat-events-auth-expiry.json, redacted real response)
