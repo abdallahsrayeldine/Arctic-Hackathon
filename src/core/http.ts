@@ -26,7 +26,9 @@ export function route<C = unknown>(handler: (req: Request, ctx: C) => Promise<Re
       return await handler(req, ctx);
     } catch (e) {
       if (e instanceof HttpError) return fail(e.code, e.message, e.status);
-      console.error("route error:", e instanceof Error ? e.message : "unknown");
+      // Name and code only: Prisma messages can embed query arguments (including encrypted store keys).
+      const code = (e as { code?: unknown } | null)?.code;
+      console.error("route error:", e instanceof Error ? e.name : "unknown", typeof code === "string" ? code : "");
       return fail("internal", "Something went wrong.", 500);
     }
   };
