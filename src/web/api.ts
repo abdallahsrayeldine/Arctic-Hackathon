@@ -7,12 +7,17 @@ import { fixtures } from "./fixtures";
 export type WebResult<T> = ApiResult<T> & { fixture?: boolean };
 export interface ApiDeps { fetch?: typeof fetch; fixtures?: boolean }
 
-export type CommunityItem = { id: string; name: string; description: string; ideaCount?: number; [k: string]: unknown };
-export type CommentItem = { id: string; body: string; authorName?: string; createdAt?: string; [k: string]: unknown };
-export type FeedItem = { [k: string]: unknown };
-export type DevlogItem = { id: string; title: string; body: string; visibility: "public" | "backers"; createdAt?: string; locked?: boolean; [k: string]: unknown };
+// Shapes mirror the real A1 services (src/core/services/*). Fields marked optional are either
+// absent on some routes or only present in the real API; fixtures fill all of them.
+export type CommunityItem = { id: string; name: string; description: string; kind?: string; creatorId?: string; createdAt?: string; ideaCount?: number; [k: string]: unknown };
+export type CommentItem = { id: string; body: string; userId?: string; userName?: string; /** @deprecated the real API sends userName */ authorName?: string; createdAt?: string; [k: string]: unknown };
+export type FeedItem = { id?: string; projectId?: string; projectName?: string; type?: string; title?: string; url?: string | null; createdAt?: string; [k: string]: unknown };
+export type DevlogItem = { id: string; title: string; body: string; visibility: "public" | "backers"; projectId?: string; createdAt?: string; locked?: boolean; [k: string]: unknown };
 export type JamEntryItem = { projectId: string; projectName?: string; votes?: number; voted?: boolean; [k: string]: unknown };
-export type JamItem = { id: string; communityId: string; theme: string; startsAt: string; endsAt: string; entries?: JamEntryItem[]; [k: string]: unknown };
+export type JamStatus = "upcoming" | "open" | "ended";
+export type JamItem = { id: string; communityId: string; theme: string; startsAt: string; endsAt: string; status?: JamStatus; entryCount?: number; entries?: JamEntryItem[]; [k: string]: unknown };
+export type RewardItem = ProjectView["rewards"][number];
+export type GoalItem = ProjectView["goal"];
 export type StoreResult = { splitStatus: "split" | "calculated" | "missing"; claimUrl: string | null; claimToken: string | null };
 
 let overrideDeps: ApiDeps | undefined;
@@ -95,7 +100,9 @@ export const api = {
   project: (projectId: string) => get<ProjectView>(`/api/projects/${id(projectId)}`, fixtures.project),
   createProject: (b: z.infer<typeof Body.project>) => post<ProjectView>("/api/projects", b, () => fixtures.createdProject(b)),
   follow: (projectId: string) => post<{ following: boolean }>(`/api/projects/${id(projectId)}/follow`, {}, () => ({ following: true })),
-  feed: () => get<FeedItem[]>("/api/feed", () => []),
+  feed: () => get<FeedItem[]>("/api/feed", fixtures.feed),
+  rewards: (projectId: string) => get<RewardItem[]>(`/api/projects/${id(projectId)}/rewards`, () => fixtures.project().rewards),
+  goal: (projectId: string) => get<GoalItem>(`/api/projects/${id(projectId)}/goal`, () => fixtures.project().goal),
   devlogs: (projectId: string) => get<DevlogItem[]>(`/api/projects/${id(projectId)}/devlogs`, fixtures.devlogs),
   createDevlog: (projectId: string, b: z.infer<typeof Body.devlog>) =>
     post<DevlogItem>(`/api/projects/${id(projectId)}/devlogs`, b, () => fixtures.createdDevlog(b)),
@@ -106,8 +113,10 @@ export const api = {
 
   jams: (communityId?: string) => get<JamItem[]>(`/api/jams${q({ communityId })}`, fixtures.jams),
   createJam: (b: { communityId: string; theme: string; startsAt: string; endsAt: string }) => post<JamItem>("/api/jams", b, () => fixtures.createdJam(b)),
-  enterJam: (jamId: string, projectId: string) => post<JamEntryItem>(`/api/jams/${id(jamId)}/entries`, { projectId }, () => ({ projectId, votes: 0, voted: false })),
-  voteJam: (jamId: string, projectId: string) => post<JamEntryItem>(`/api/jams/${id(jamId)}/vote`, { projectId }, () => ({ projectId, votes: 1, voted: true })),
+  /** Entries of one jam, sorted by votes (GET /api/jams/[id]/entries). */
+  jamEntries: (jamId: string) => get<JamEntryItem[]>(`/api/jams/${id(jamId)}/entries`, fixtures.jamEntries),
+  enterJam: (jamId: string, projectId: string) => post<JamEntryItem>(`/api/jams/${id(jamId)}/entries`, { projectId }, () => ({ projectId, projectName: "Snake 2048", votes: 0 })),
+  voteJam: (jamId: string, projectId: string) => post<JamEntryItem>(`/api/jams/${id(jamId)}/vote`, { projectId }, () => ({ projectId, votes: 1 })),
 
   // Commerce (A3). May be absent on main: fixtures keep the demo flow clickable.
   createStore: (b: { commissionPercent: number; consent: true }) => post<StoreResult>("/api/developers/store", b, fixtures.store),
