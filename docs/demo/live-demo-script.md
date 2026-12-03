@@ -2,7 +2,11 @@
 
 Theme: **trusted hosting.** A developer ships a game, Mergeyard checks it in an isolated sandbox, and players run it safely in the browser or the boat sandbox, then get the build to run themselves.
 
-## Before you press record (key laptop)
+## Start everything with one command
+`./demo.sh` (or `./demo.sh --fresh` to reset to the seed and onboard on camera). It stops old processes and starts both CREEM listeners, writing their secrets to .env.local without printing them. The developer store listener starts by itself after onboarding. It also starts the free demo server and the app, then opens the log windows and the browser. Ctrl+C stops everything.
+For the sandbox-testing scene: `npm run demo:sandbox` (A1). It creates a real boat sandbox, runs the smoke test, prints the report and deletes the sandbox.
+
+## What demo.sh does for you (manual fallback)
 1. Terminal 1: `npx @creem_io/cli@0.11.0 listen --environment test --forward-to http://localhost:3000/api/webhooks/creem/platform`.
 2. Terminal 2: a second `creem listen` for the developer store, `--forward-to http://localhost:3000/api/webhooks/creem/<devStoreId>`. A1 ran this for the live check.
 3. Put each listener's secret in `.env.local` before starting the app. Get it with `npx @creem_io/cli@0.11.0 webhooks list --environment test` and then `webhooks secret <id>`. Never show this on screen.
