@@ -1,4 +1,4 @@
-<!doctype html><meta charset="utf-8"><title>Mergeyard Pitch</title>
+<!doctype html><meta charset="utf-8"><title>Mergeyard pitch</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>:root{--ink:#14161C;--ink2:#1F2330;--line:#2E3446;--paper:#F4F1EA;--paper2:#E6E1D3;--paperline:#D2CBB8;--lime:#C6F432;--orange:#FF7A3D;--dim:#B8BDC9;--dimlight:#4A4F5C;--rust:#B8420F}
 body{font-family:'Space Grotesk',Arial,sans-serif}
@@ -67,6 +67,27 @@ h2.q{font-size:64px;line-height:1.1}
 .big{font-size:176px;line-height:1;letter-spacing:-4px;color:var(--paper)}
 
 .tbl{margin-top:44px;font-size:32px;color:var(--paper)}
+.plan{width:100%;border-collapse:separate;border-spacing:0;font-size:32px;margin-top:8px}
+.plan th,.plan td{padding:14px 20px;text-align:center;border-bottom:2px solid var(--line)}
+.plan th:first-child,.plan td:first-child{text-align:left;color:var(--dim)}
+.plan th{font-family:'JetBrains Mono','Courier New',monospace;font-size:26px;letter-spacing:2px;color:var(--dim);padding-top:4px}
+.plan tr:last-child td{border-bottom:0}
+.plan .pro{color:var(--lime);font-weight:700}
+.plan th.pro{color:var(--lime)}
+.tier{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:14px 0;border-bottom:2px solid var(--line)}
+.tier:last-of-type{border-bottom:0}
+.tier h4{margin:0;font-size:36px;font-weight:700;color:var(--paper)}
+.tier p{margin:6px 0 0;font-size:28px;line-height:1.3;color:var(--dim)}
+.tier .price{flex:none;padding:10px 22px;border-radius:999px;background:var(--lime);color:var(--ink);font-family:'JetBrains Mono','Courier New',monospace;font-size:28px;font-weight:700}
+.tier .price.o{background:var(--orange)}
+
+.stat{margin-top:28px;display:flex;flex-direction:column}
+.stat .r{display:grid;grid-template-columns:520px 150px 1fr;align-items:center;gap:24px;padding:13px 0;border-bottom:2px solid var(--line)}
+.stat .r:last-child{border-bottom:0}
+.stat .f{font-size:30px;font-weight:700;color:var(--paper)}
+.stat .n{font-size:25px;line-height:1.3;color:var(--dim)}
+.stat .chip{justify-self:start;padding:6px 18px;border-radius:999px;font-family:'JetBrains Mono','Courier New',monospace;font-size:24px;font-weight:700;color:var(--ink);background:var(--lime)}
+.stat .chip.p{background:var(--orange)}
 
 html,body{margin:0;height:100%;background:#000;overflow:hidden}
 #stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center}
@@ -76,17 +97,11 @@ aside{display:none}
 #hud{position:fixed;right:12px;bottom:8px;color:#888;font:14px monospace;z-index:9}
 </style>
 <div id="stage"><section id="cover" class="cover" data-transition="push">
-<p class="eyebrow drop">HACKATHON MVP · BUILT TODAY · 3 DEC 2026</p>
-<h1 class="rise" style="--i:1">Mergeyard</h1>
-<p class="lead rise" style="--i:2">Communities decide what to merge, port or revive. Developers build it, supporters fund it, Premium supporters play the beta in a sandbox.</p>
-<div class="merge">
-<div class="blk a inL" style="--i:3"><p>SNAKE</p></div>
-<p class="op pop" style="--i:6">×</p>
-<div class="blk b inR" style="--i:3"><p>2048</p></div>
-<p class="op pop" style="--i:9">=</p>
-<div class="blk r pop" style="--i:10"><p>SNAKE×2048</p></div>
-</div>
-<aside>Open with the idea, not the product. Two games slide together and merge: that is the whole pitch. (0:00 to 0:05)
+<h1 class="rise" style="--i:1;font-size:176px;margin-top:130px;white-space:nowrap">Mergeyard</h1>
+<p class="lead rise" style="--i:2;width:800px">Communities decide what to merge, port or revive. Developers build it, supporters fund it, Premium supporters play the beta in a sandbox.</p>
+<div class="pop" style="--i:4;position:absolute;right:128px;top:240px;width:660px;height:625px;border-radius:28px;overflow:hidden;border:4px solid var(--lime)"><img alt="Snake x 2048 gameplay" src="data:image/png;base64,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" style="display:block;width:660px;height:625px"></div>
+<p class="foot" style="width:900px">SNAKE × 2048 · OUR DEMO GAME</p>
+<aside>Open with the idea, not the product. The screenshot is our demo game, Snake x 2048, played for real. (0:00 to 0:05)
 
 Timing for the 5-minute slot: pitch and demo 3:00, Q&amp;A 2:00. Suggested split: cover 10s, problem 15s, loop 15s, live demo about 70s, partners 15s, business 15s, money flow 10s, tech stack 20s, thank you 10s. Total about 3:00.</aside>
 </section>
@@ -117,61 +132,81 @@ Timing for the 5-minute slot: pitch and demo 3:00, Q&amp;A 2:00. Suggested split
 <section id="demo" data-transition="fade">
 <p class="eyebrow drop">LIVE DEMO · ABOUT 70 SECONDS</p>
 <h2 class="rise" style="--i:1">Snake × 2048, from vote to play.</h2>
-<x-embed style="position:absolute;left:128px;top:340px;width:1664px;height:600px">
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{width:1664px;height:600px;overflow:hidden;background:#1F2330;border-radius:28px;font-family:system-ui,Arial,sans-serif;color:#F4F1EA}
-.steps{display:flex;gap:16px;padding:28px 32px 0}
-.pill{flex:1;text-align:center;font-size:28px;font-weight:700;padding:16px 0;border-radius:999px;background:#2E3446;color:#B8BDC9;animation:pill 18s infinite;animation-delay:calc(var(--i) * 3s)}
-@keyframes pill{0%{background:#C6F432;color:#14161C}16.6%{background:#C6F432;color:#14161C}17.6%{background:#2E3446;color:#B8BDC9}100%{background:#2E3446;color:#B8BDC9}}
-.stage{position:absolute;left:32px;right:32px;top:130px;height:380px}
-.sc{position:absolute;inset:0;opacity:0;animation:sc 18s infinite both;animation-delay:calc(var(--i) * 3s);padding:20px 8px}
-@keyframes sc{0%{opacity:0;transform:translateY(24px)}2%{opacity:1;transform:translateY(0)}16%{opacity:1}17%{opacity:0}100%{opacity:0}}
-.big{font-size:44px;font-weight:700;margin-bottom:28px}
-.sub{font-size:28px;color:#B8BDC9}
-.track{height:44px;border-radius:22px;background:#2E3446;overflow:hidden;margin-top:24px}
-.fill{height:100%;border-radius:22px;background:#C6F432;width:10%;animation:grow 18s infinite both;animation-delay:calc(var(--i) * 3s)}
-@keyframes grow{0%{width:10%}12%{width:88%}100%{width:88%}}
-.row{display:flex;gap:20px;margin-top:16px}
-.chip{flex:1;border-radius:20px;background:#2E3446;padding:22px 24px;font-size:28px;line-height:1.3;animation:chip 18s infinite both;animation-delay:calc(var(--i) * 3s + var(--d) * 0.4s)}
-@keyframes chip{0%{opacity:0;transform:translateY(20px)}3%{opacity:1;transform:translateY(0)}100%{opacity:1}}
-.chip b{display:block;font-size:28px;color:#C6F432;margin-bottom:6px}
-.src{color:#FF7A3D;font-weight:700}
-.knob{position:absolute;top:-8px;width:60px;height:60px;border-radius:50%;background:#FF7A3D;left:0;animation:knob 18s infinite both;animation-delay:calc(var(--i) * 3s)}
-@keyframes knob{0%{left:0}10%{left:1020px}100%{left:1020px}}
-.slider{position:relative;height:44px;margin-top:36px;border-radius:22px;background:#2E3446;width:1100px}
-.list{margin-top:8px}
-.li{font-size:36px;margin-top:20px;animation:chip 18s infinite both;animation-delay:calc(var(--i) * 3s + var(--d) * 0.7s)}
-.ok{color:#C6F432;font-weight:700}
-.tiles{display:flex;align-items:center;gap:24px;margin-top:20px;height:150px;position:relative}
-.t{width:130px;height:130px;border-radius:20px;background:#C6F432;color:#14161C;font-size:64px;font-weight:700;display:flex;align-items:center;justify-content:center}
-.t.m{background:#FF7A3D;animation:chip 18s infinite both;animation-delay:calc(var(--i) * 3s + 1.6s)}
-.t.l{animation:tl 18s infinite both;animation-delay:calc(var(--i) * 3s)}
-.t.r{animation:tr 18s infinite both;animation-delay:calc(var(--i) * 3s)}
-@keyframes tl{0%{transform:translateX(0);opacity:1}8%{transform:translateX(0);opacity:1}12%{transform:translateX(77px);opacity:0}100%{opacity:0}}
-@keyframes tr{0%{transform:translateX(0);opacity:1}8%{transform:translateX(0);opacity:1}12%{transform:translateX(-77px);opacity:0}100%{opacity:0}}
-.lbl{position:absolute;left:0;bottom:-6px;font-size:24px;color:#B8BDC9}
+#demo .sb{position:absolute;left:128px;top:340px;width:1664px;height:600px;background:#1F2330;border-radius:28px;overflow:hidden;font-family:'Space Grotesk',Arial,sans-serif;color:#F4F1EA}
+#demo .steps{display:flex;gap:16px;padding:28px 32px 0}
+#demo .pill{flex:1;text-align:center;font-size:28px;font-weight:700;padding:16px 0;border-radius:999px;background:#2E3446;color:#B8BDC9;transition:background .3s,color .3s}
+#demo .pill.on{background:#C6F432;color:#14161C}
+#demo .stage{position:absolute;left:32px;right:32px;top:130px;height:380px}
+#demo .sc{display:none;position:absolute;inset:0;padding:20px 8px}
+#demo .sc.on{display:block;animation:dsc .45s ease both}
+@keyframes dsc{from{opacity:0;transform:translateY(24px)}}
+#demo .big{font-size:44px;font-weight:700;margin-bottom:28px}
+#demo .sub{font-size:28px;color:#B8BDC9}
+#demo .track{height:44px;border-radius:22px;background:#2E3446;overflow:hidden;margin-top:24px}
+#demo .fill{height:100%;border-radius:22px;background:#C6F432;width:10%}
+#demo .sc.on .fill{animation:dgrow 1.6s .3s ease both}
+@keyframes dgrow{from{width:10%}to{width:88%}}
+#demo .row{display:flex;gap:20px;margin-top:16px}
+#demo .chip{flex:1;border-radius:20px;background:#2E3446;padding:22px 24px;font-size:28px;line-height:1.3}
+#demo .sc.on .chip{animation:dpop .5s both;animation-delay:calc(var(--d) * .4s)}
+@keyframes dpop{from{opacity:0;transform:translateY(20px)}}
+#demo .chip b{display:block;font-size:28px;color:#C6F432;margin-bottom:6px}
+#demo .src{color:#FF7A3D;font-weight:700}
+#demo .slider{position:relative;height:44px;margin-top:36px;border-radius:22px;background:#2E3446;width:1100px}
+#demo .knob{position:absolute;top:-8px;left:0;width:60px;height:60px;border-radius:50%;background:#FF7A3D}
+#demo .sc.on .knob{animation:dknob 1.4s .3s ease both}
+@keyframes dknob{from{left:0}to{left:1020px}}
+#demo .li{font-size:36px;margin-top:20px}
+#demo .sc.on .li{animation:dpop .5s both;animation-delay:calc(var(--d) * .6s)}
+#demo .ok{color:#C6F432;font-weight:700}
+#demo .tiles{display:flex;align-items:center;gap:24px;margin-top:20px;height:150px}
+#demo .t{width:130px;height:130px;border-radius:20px;background:#C6F432;color:#14161C;font-size:64px;font-weight:700;display:flex;align-items:center;justify-content:center}
+#demo .t.m{background:#FF7A3D}
+#demo .sc.on .t.m{animation:dpop .5s 1s both}
+#demo .hint{position:absolute;left:32px;bottom:14px;font-size:24px;color:#B8BDC9}
 </style>
+<div class="sb">
 <div class="steps">
-<div class="pill" style="--i:0">1 Vote</div>
-<div class="pill" style="--i:1">2 Prove</div>
-<div class="pill" style="--i:2">3 Store</div>
-<div class="pill" style="--i:3">4 Pay</div>
-<div class="pill" style="--i:4">5 Release</div>
-<div class="pill" style="--i:5">6 Play</div>
+<div class="pill">1 Vote</div><div class="pill">2 Prove</div><div class="pill">3 Store</div><div class="pill">4 Pay</div><div class="pill">5 Release</div><div class="pill">6 Play</div>
 </div>
 <div class="stage">
-<div class="sc" style="--i:0"><div class="big">Snake × 2048 climbs the votes</div><div class="sub">Members vote and comment in the Modding &amp; Merging community.</div><div class="track"><div class="fill" style="--i:0"></div></div></div>
-<div class="sc" style="--i:1"><div class="big">Keenable Community Pulse: sourced demand</div><div class="row"><div class="chip" style="--i:1;--d:1"><b>LIKES</b>What people love <span class="src">source ↗</span></div><div class="chip" style="--i:1;--d:2"><b>DISLIKES</b>What they avoid <span class="src">source ↗</span></div><div class="chip" style="--i:1;--d:3"><b>REQUESTS</b>What they ask for <span class="src">source ↗</span></div></div></div>
-<div class="sc" style="--i:2"><div class="big">Free onboarding: pick 5–10% commission</div><div class="slider"><div class="knob" style="--i:2"></div></div><div class="sub" style="margin-top:28px">Developer consents, then CREEM creates the store and the revenue split.</div></div>
-<div class="sc" style="--i:3"><div class="big">Backer pays what they want, from €3</div><div class="sub">CREEM webhook grants access. The goal bar and reward update.</div><div class="track"><div class="fill" style="--i:3"></div></div></div>
-<div class="sc" style="--i:4"><div class="big">Developer goes Pro, publishes a release</div><div class="list"><div class="li" style="--i:4;--d:1"><span class="ok">✓</span> Isolated sandbox check</div><div class="li" style="--i:4;--d:2"><span class="ok">✓</span> Agent test report</div><div class="li" style="--i:4;--d:3"><span class="ok">✓</span> Published. Beta Pass and Premium open</div></div></div>
-<div class="sc" style="--i:5"><div class="big">Premium supporter plays the beta</div><div class="tiles"><div class="t l" style="--i:5">2</div><div class="t r" style="--i:5">2</div><div class="t m" style="--i:5">4</div></div><div class="sub" style="margin-top:20px">Everyone else is refused by the server.</div></div>
+<div class="sc"><div class="big">Snake × 2048 climbs the votes</div><div class="sub">Members vote and comment in the Modding &amp; Merging community.</div><div class="track"><div class="fill"></div></div></div>
+<div class="sc"><div class="big">Keenable Community Pulse: sourced demand</div><div class="row"><div class="chip" style="--d:1"><b>LIKES</b>What people love <span class="src">source ↗</span></div><div class="chip" style="--d:2"><b>DISLIKES</b>What they avoid <span class="src">source ↗</span></div><div class="chip" style="--d:3"><b>REQUESTS</b>What they ask for <span class="src">source ↗</span></div></div></div>
+<div class="sc"><div class="big">Free onboarding: pick 5–10% commission</div><div class="slider"><div class="knob"></div></div><div class="sub" style="margin-top:28px">Developer consents, then CREEM creates the store and the revenue split.</div></div>
+<div class="sc"><div class="big">Backer pays what they want, from €3</div><div class="sub">CREEM webhook grants access. The goal bar and reward update.</div><div class="track"><div class="fill"></div></div></div>
+<div class="sc"><div class="big">Developer goes Pro, publishes a release</div><div><div class="li" style="--d:1"><span class="ok">✓</span> Isolated sandbox check</div><div class="li" style="--d:2"><span class="ok">✓</span> Agent test report</div><div class="li" style="--d:3"><span class="ok">✓</span> Published. Beta Pass and Premium open</div></div></div>
+<div class="sc"><div class="big">Premium supporter plays the beta</div><div class="tiles"><div class="t">2</div><div class="t">2</div><div class="t m">4</div></div><div class="sub" style="margin-top:20px">Everyone else is refused by the server.</div></div>
 </div>
-<div style="position:absolute;left:32px;bottom:14px;font-size:24px;color:#B8BDC9">Storyboard of the live app flow, not a recording.</div>
-</x-embed>
+<div class="hint">Storyboard of the live app flow, not a recording. ← → steps through it.</div>
+</div>
+<script>
+(function(){
+  var cur=-1,timer=null,wasVisible=false;
+  function root(){return document.getElementById("demo");}
+  function visible(){var r=root();return !!r&&r.getClientRects().length>0;}
+  function show(n){
+    var r=root();if(!r)return;cur=n;
+    var sc=r.querySelectorAll(".sc"),pl=r.querySelectorAll(".pill");
+    for(var i=0;i<sc.length;i++){sc[i].classList.remove("on");pl[i].classList.toggle("on",i===n);}
+    void r.offsetWidth;sc[n].classList.add("on");
+  }
+  function stopAuto(){if(timer){clearInterval(timer);timer=null;}}
+  function startAuto(){stopAuto();timer=setInterval(function(){if(!visible()){stopAuto();return;}if(cur<5)show(cur+1);else stopAuto();},3000);}
+  // Arrow keys step through the storyboard; at either end the key passes on so the deck moves to the next or previous slide.
+  window.addEventListener("keydown",function(e){
+    if(!visible())return;
+    var next=e.key==="ArrowRight"||e.key==="ArrowDown"||e.key===" "||e.key==="PageDown";
+    var prev=e.key==="ArrowLeft"||e.key==="ArrowUp"||e.key==="PageUp";
+    if(next&&cur<5){stopAuto();show(cur+1);e.stopImmediatePropagation();e.preventDefault();}
+    else if(prev&&cur>0){stopAuto();show(cur-1);e.stopImmediatePropagation();e.preventDefault();}
+  },true);
+  // Each time the slide appears it restarts at step 1 and plays through once on its own.
+  setInterval(function(){var v=visible();if(v&&!wasVisible){show(0);startAuto();}if(!v)stopAuto();wasVisible=v;},200);
+})();
+</script>
 <p class="foot">NOW: SWITCH TO THE RUNNING APP</p>
-<aside>Switch to the running app now and follow the six steps shown in this storyboard (it loops by itself, three seconds per step):
+<aside>Switch to the running app now and follow the six steps shown in this storyboard. It plays by itself, three seconds per step, and the left and right arrow keys step through it by hand. At the last step the next arrow moves to the next slide.
 1 Vote on Snake x 2048.
 2 Keenable Community Pulse shows sourced likes, dislikes and requests.
 3 Free onboarding: pick commission 5 to 10 percent, consent, CREEM store and split.
@@ -191,14 +226,37 @@ Say which parts are mock if a partner call is not live. The storyboard is an ill
 <p class="foot">ANY PARTNER CALL NOT LIVE IS LABELLED MOCK IN THE APP</p>
 <aside>Fifteen seconds. Both partners sit in the core loop: remove Keenable and there is no sourced demand, remove CREEM and there is no store, no split, no access. Be upfront about what ran live and what is labelled mock.</aside>
 </section>
+<section id="compete" data-transition="fade">
+<p class="eyebrow drop">COMPETITION</p>
+<h2 class="q rise" style="--i:1">Each one covers a step. None covers the loop.</h2>
+<table class="tbl rise" style="--i:2;width:1664px;border-collapse:collapse;margin-top:36px;font-size:28px;line-height:1.25">
+<tr style="color:var(--lime);text-align:left"><th style="padding:10px 12px;width:340px"></th><th style="padding:10px 12px">Best at</th><th style="padding:10px 12px">Gap for mods, ports, revivals</th></tr>
+<tr style="border-top:2px solid var(--line)"><td style="padding:12px"><b>Kickstarter</b></td><td style="padding:12px">One-off launch funding</td><td style="padding:12px;color:var(--dim)">Needs a finished pitch first. All-or-nothing. No demand check.</td></tr>
+<tr style="border-top:2px solid var(--line)"><td style="padding:12px"><b>Fiverr, Upwork</b></td><td style="padding:12px">Hiring one freelancer</td><td style="padding:12px;color:var(--dim)">One buyer, one private job. No shared demand, no community.</td></tr>
+<tr style="border-top:2px solid var(--line)"><td style="padding:12px"><b>Patreon, Ko-fi</b></td><td style="padding:12px">Ongoing creator support</td><td style="padding:12px;color:var(--dim)">Funds a person, not an idea. No discovery, no checked builds.</td></tr>
+<tr style="border-top:2px solid var(--line)"><td style="padding:12px"><b>Nexus Mods, Steam Workshop</b></td><td style="padding:12px">Distributing finished mods</td><td style="padding:12px;color:var(--dim)">Pays after the fact. Supporters cannot fund a specific merge.</td></tr>
+<tr style="border-top:2px solid var(--line)"><td style="padding:12px"><b>Issue bounties</b></td><td style="padding:12px">Paying for a GitHub issue</td><td style="padding:12px;color:var(--dim)">Code only. No community vote, no playable beta.</td></tr>
+<tr style="border-top:2px solid var(--lime);color:var(--lime)"><td style="padding:12px"><b>Mergeyard</b></td><td style="padding:12px"><b>Vote, prove, build, fund, play</b></td><td style="padding:12px"><b>Sourced demand, access tiers, checked releases, sandbox play</b></td></tr>
+</table>
+<p class="foot">COMPETITION · BASED ON PUBLIC PAGES, NOT MARKET DATA</p>
+<aside>Say: we found no platform that combines these steps. Do not say nobody does this; our search was shallow. No fee numbers on the slide because we have not verified them. If asked about Kickstarter, fees are about 5% plus processing and funding is all-or-nothing; Patreon charges new creators about 10%. Both are from blog roundups, so say "roughly".</aside>
+</section>
 <section id="business" data-transition="fade">
 <p class="eyebrow drop">BUSINESS</p>
 <h2 class="rise" style="--i:1">Every payment buys something.</h2>
-<div class="cards">
-<div class="card rise" style="--i:3"><h3>Developers</h3><table class="tbl"><tr><th>Plan</th><th>Free</th><th>Pro €29/mo</th></tr><tr><td>Projects</td><td>1</td><td>Unlimited</td></tr><tr><td>Research runs</td><td>5</td><td>100</td></tr><tr><td>Sandbox min</td><td>30</td><td>600</td></tr><tr><td>Sell Premium</td><td>No</td><td>Yes</td></tr></table></div>
-<div class="card rise" style="--i:4"><h3>Supporters</h3><p><b>Backer</b> from €3, pay what you want</p><p style="margin-top:20px"><b>Beta Pass</b> €8/month, betas to run yourself</p><p style="margin-top:20px"><b>Premium</b> €15/month, play the beta in our sandbox</p></div>
+<div class="cards" style="margin-top:36px">
+<div class="card rise" style="--i:3"><h3>Developers</h3>
+<table class="plan"><tr><th></th><th>FREE</th><th class="pro">PRO €29/MO</th></tr>
+<tr><td>Projects</td><td>1</td><td class="pro">Unlimited</td></tr>
+<tr><td>Research runs</td><td>5</td><td class="pro">100</td></tr>
+<tr><td>Sandbox minutes</td><td>30</td><td class="pro">600</td></tr>
+<tr><td>Sell Premium</td><td>No</td><td class="pro">Yes</td></tr></table></div>
+<div class="card rise" style="--i:4"><h3>Supporters</h3>
+<div class="tier"><div><h4>Backer</h4><p>Pay what you want</p></div><span class="price">from €3</span></div>
+<div class="tier"><div><h4>Beta Pass</h4><p>Betas to run yourself</p></div><span class="price">€8/mo</span></div>
+<div class="tier"><div><h4>Premium</h4><p>Play the beta in our sandbox</p></div><span class="price o">€15/mo</span></div></div>
 </div>
-<div class="strip rise" style="--i:6"><p>Our income: Pro plus a 5–10% split on every sale. A €15 Premium sale at 10% is €1.50 to us, before payment fees.</p></div>
+<div class="strip rise" style="--i:6"><p style="font-size:30px">Our income: Pro plus a 5–10% split on every sale. A €15 Premium sale at 10% is €1.50 to us.</p></div>
 <p class="foot">MERGEYARD · BUSINESS</p>
 <aside>Fifteen seconds. Two payers: developers pay for Pro, supporters pay for access. We earn Pro plus the commission the developer chose. No donate button: every payment buys a product.</aside>
 </section>
@@ -236,9 +294,8 @@ Say which parts are mock if a partner call is not live. The storyboard is an ill
 <div class="card rise" style="--i:4;flex-direction:row;align-items:center;gap:40px;padding:24px 36px"><p class="eyebrow" style="margin:0;width:260px;color:#FF7A3D">SERVICES</p><p>CREEM commerce, Keenable and Claude intelligence, boat sandbox</p></div>
 <div class="card rise" style="--i:5;flex-direction:row;align-items:center;gap:40px;padding:24px 36px"><p class="eyebrow" style="margin:0;width:260px">CORE</p><p>One CoreService over Prisma 6 and SQLite</p></div>
 </div>
-<div class="strip lime rise" style="--i:7"><p>Mock mode when a key is missing. Tests never use the network. Gate: secrets, regressions, build, types.</p></div>
 <p class="foot">DEPENDENCIES POINT INWARD · PARTNER SDKS LIVE ONLY IN THEIR OWN FOLDER</p>
-<aside>Twenty seconds. Four layers: web, HTTP API with zod and server-side permission checks, services where CREEM, Keenable, Claude and the boat sandbox each sit behind an interface with a mock, and one CoreService over Prisma and SQLite. A missing key gives a labelled mock, not a crash. Tests never touch the network, and the gate runs secret check, regression tests, build and type check. Process details are on backup slide 09.</aside>
+<aside>Twenty seconds. Four layers: web, HTTP API with zod and server-side permission checks, services where CREEM, Keenable, Claude and the boat sandbox each sit behind an interface with a mock, and one CoreService over Prisma and SQLite. A missing key gives a labelled mock, not a crash. Tests never touch the network, and the gate runs secret check, regression tests, build and type check.</aside>
 </section>
 <section id="thanks" class="thanks" data-transition="push">
 <p class="eyebrow drop">THANK YOU</p>
@@ -252,64 +309,22 @@ Say which parts are mock if a partner call is not live. The storyboard is an ill
 </div>
 <p class="links rise" style="--i:10">Repo: [public repo URL]<br>Demo video: [YouTube URL]</p>
 <p class="foot">BACKUP SLIDES FOLLOW FOR Q&amp;A</p>
-<aside>Close and invite questions. Fill in the repo and YouTube links before presenting. Backup slides follow; go to the question list and jump to the right one.</aside>
-</section>
-<section id="backup" data-transition="fade">
-<p class="eyebrow drop">BACKUP SLIDES</p>
-<h1 class="big rise" style="--i:1">Judge questions</h1>
-<div class="qgrid">
-<p class="rise" style="--i:3">01 · Isn’t this copying apps?</p>
-<p class="rise" style="--i:4">06 · How central is Keenable?</p>
-<p class="rise" style="--i:3.5">02 · Ideas that already exist?</p>
-<p class="rise" style="--i:4.5">07 · Versus Patreon or itch.io?</p>
-<p class="rise" style="--i:4">03 · Open CREEM questions?</p>
-<p class="rise" style="--i:5">08 · What is real vs mocked?</p>
-<p class="rise" style="--i:4.5">04 · Why would anyone pay?</p>
-<p class="rise" style="--i:5.5">09 · How was it built in a day?</p>
-<p class="rise" style="--i:5">05 · How is play kept safe?</p>
-<p class="rise" style="--i:6">10 · What comes next?</p>
-</div>
-<p class="foot">MERGEYARD · BACKUP</p>
-<aside>Navigation slide for Q&amp;A. Jump to the numbered slide that matches the question.</aside>
+<aside>Close and invite questions. Fill in the repo and YouTube links before presenting. Backup slides follow: legal, why pay, sandbox safety, real vs mocked, what is next.</aside>
 </section>
 <section id="b-copy" data-transition="fade">
-<p class="eyebrow drop">BACKUP 01 OF 10</p>
-<h2 class="q rise" style="--i:1">Isn’t this just copying other people’s apps?</h2>
+<p class="eyebrow drop">BACKUP 01 OF 5</p>
+<h2 class="q rise" style="--i:1">Isn’t this copying apps, and what about ideas that already exist?</h2>
 <div class="cards">
-<div class="card rise" style="--i:2"><h3>Voting is not copying</h3><p>Communities vote on ideas. An idea is a direction, not someone else’s code.</p></div>
-<div class="card rise" style="--i:3"><h3>Rights are declared</h3><p>Paid tiers, demos and sandbox builds need one required checkbox: I have the right to share this code and these assets.</p></div>
+<div class="card rise" style="--i:2"><h3>Ideas, not code</h3><p>Communities vote on ideas, including ports and revivals. Idea Radar says “similar found” or “no close match found”, never “never done”.</p></div>
+<div class="card rise" style="--i:3"><h3>Rights are declared</h3><p>Paid tiers, demos and sandbox builds need one required checkbox: I have the right to share this code and these assets. A report button covers the rest.</p></div>
 <div class="card rise" style="--i:4"><h3>Our demo is clean</h3><p>We demo only open-source or self-made games, licence checked and credited.</p></div>
 </div>
-<div class="strip rise" style="--i:6"><p>Honest limit: no automated licence checker (team decision). We rely on the declaration, a report button and checking what we demo. Not legal advice.</p></div>
-<p class="foot">BACKUP · LEGAL</p>
-<aside>Answer: we do not host or copy anyone’s app. Voting is on ideas. Anyone who publishes a paid tier, a free demo or a sandbox build must tick that they have the right to share the code and assets, and there is a report button. Say plainly that we have no automated licence checker; that was a team decision.</aside>
-</section>
-<section id="b-ideas" data-transition="fade">
-<p class="eyebrow drop">BACKUP 02 OF 10</p>
-<h2 class="q rise" style="--i:1">What about ideas for apps that already exist?</h2>
-<div class="cards">
-<div class="card rise" style="--i:2"><h3>Ideas stay open</h3><p>Any idea can be discussed and voted on. Porting and reviving are ordinary community topics.</p></div>
-<div class="card rise" style="--i:3"><h3>Radar shows prior art</h3><p>Idea Radar says “similar found” or “no close match found”. It never claims “never done”.</p></div>
-<div class="card rise" style="--i:4"><h3>Shipping is gated</h3><p>Only builds with a declared right to share reach paid tiers, demos or the sandbox.</p></div>
-</div>
-<div class="strip rise" style="--i:6"><p>Discussing an idea is free. Distributing code needs the developer’s declared right to share it.</p></div>
-<p class="foot">BACKUP · EXISTING APPS</p>
-<aside>Ideas are free to discuss. What a developer actually distributes is their responsibility and is gated by the declaration. The Idea Radar uses careful wording: similar found, or no close match found.</aside>
-</section>
-<section id="b-creem" data-transition="fade">
-<p class="eyebrow drop">BACKUP 03 OF 10</p>
-<h2 class="q rise" style="--i:1">What are the open CREEM compliance questions?</h2>
-<div class="cards">
-<div class="card rise" style="--i:2"><h3>Platform split</h3><p>May a platform take a split from each developer’s own store? CREEM bans marketplaces. For a CREEM mentor.</p></div>
-<div class="card rise" style="--i:3"><h3>Pay what you want</h3><p>Is a pay-what-you-want Backer tier fine before the first release? It buys a badge, devlogs, a vote and rewards.</p></div>
-<div class="card rise" style="--i:4"><h3>Pro classification</h3><p>How is Pro classified? CREEM restricts services and AI products.</p></div>
-</div>
-<div class="strip rise" style="--i:6"><p>Fallback: if the split cannot be created in test mode, we record the share and label it “calculated, not yet split” in the app and the demo.</p></div>
-<p class="foot">BACKUP · CREEM</p>
-<aside>Be candid: these are open questions we have listed for a CREEM mentor, not settled answers. There is no donate button; every payment buys something. If the split cannot be created in test mode we show the share as calculated, not yet split.</aside>
+<div class="strip lime rise" style="--i:6"><p><b>For legal reasons, we do not endorse mods or the use of copyrighted characters.</b></p></div>
+<p class="foot">BACKUP · LEGAL · NO AUTOMATED LICENCE CHECKER (TEAM DECISION) · NOT LEGAL ADVICE</p>
+<aside>Answer: we do not host or copy anyone’s app, and voting is on ideas. Say the legal line plainly: for legal reasons we do not endorse mods or the use of copyrighted characters. Anyone who publishes a paid tier, a free demo or a sandbox build must tick that they have the right to share the code and assets, and there is a report button. We have no automated licence checker; that was a team decision. Ideas stay open for discussion; what a developer distributes is gated by the declaration. Not legal advice.</aside>
 </section>
 <section id="b-pay" data-transition="fade">
-<p class="eyebrow drop">BACKUP 04 OF 10</p>
+<p class="eyebrow drop">BACKUP 02 OF 5</p>
 <h2 class="q rise" style="--i:1">Why would anyone pay?</h2>
 <div class="cards">
 <div class="card rise" style="--i:2"><h3>Developers</h3><p>Pro €29/month: unlimited projects, 100 research runs, 600 sandbox minutes and Premium sales.</p></div>
@@ -321,85 +336,26 @@ Say which parts are mock if a partner call is not live. The storyboard is an ill
 <aside>Each side pays for something concrete. If Pro lapses, the developer drops to Free limits and cannot make new Premium sales; existing supporters keep access until their period ends.</aside>
 </section>
 <section id="b-safe" data-transition="fade">
-<p class="eyebrow drop">BACKUP 05 OF 10</p>
+<p class="eyebrow drop">BACKUP 03 OF 5</p>
 <h2 class="q rise" style="--i:1">How is play kept safe?</h2>
 <div class="cards">
 <div class="card rise" style="--i:2"><h3>Checked first</h3><p>Every release runs in an isolated boat sandbox with an agent test report. A failure blocks publishing.</p></div>
 <div class="card rise" style="--i:3"><h3>Server-side gate</h3><p>Only Premium supporters get a play session. Everyone else is refused by the server.</p></div>
 <div class="card rise" style="--i:4"><h3>Demos isolated</h3><p>Free demos are served from a separate origin inside an iframe with sandbox allow-scripts.</p></div>
 </div>
-<div class="strip lime rise" style="--i:6"><p>We say “checked”, never “secure”.</p></div>
 <p class="foot">BACKUP · SANDBOX</p>
 <aside>The wording matters: we check every release and isolate play, but we do not claim it is secure. Premium-only play is enforced on the server.</aside>
 </section>
-<section id="b-keenable" data-transition="fade">
-<p class="eyebrow drop">BACKUP 06 OF 10</p>
-<h2 class="q rise" style="--i:1">How central is Keenable?</h2>
-<div class="cards">
-<div class="card rise" style="--i:2"><h3>Community Pulse</h3><p>Likes, dislikes and requests for an idea, each with a source link.</p></div>
-<div class="card rise" style="--i:3"><h3>Idea Radar</h3><p>A novelty check: similar found, or no close match found.</p></div>
-<div class="card rise" style="--i:4"><h3>Developer Finder</h3><p>Platform developers first, then public repos. We collect no emails.</p></div>
-</div>
-<div class="strip rise" style="--i:6"><p>Research runs are a plan limit: 5 a month on Free, 100 on Pro.</p></div>
-<p class="foot">BACKUP · KEENABLE</p>
-<aside>Keenable turns an idea into evidence a developer can act on, and every claim carries a source link. Community Pulse is part of the main demo; Radar and Finder are next in priority.</aside>
-</section>
-<section id="b-compete" data-transition="fade">
-<p class="eyebrow drop">BACKUP 07 OF 10</p>
-<h2 class="q rise" style="--i:1">How is this different from Patreon, Kickstarter or itch.io?</h2>
-<div class="cards">
-<div class="card rise" style="--i:2"><h3>Starts at the vote</h3><p>Demand is voted on and sourced before anyone builds.</p></div>
-<div class="card rise" style="--i:3"><h3>Pays for access</h3><p>Tiers sell real things: devlogs, betas, and a sandbox to play them.</p></div>
-<div class="card rise" style="--i:4"><h3>Funding stays simple</h3><p>No all-or-nothing goal and no escrow. Sales go through the developer’s own CREEM store.</p></div>
-</div>
-<div class="strip rise" style="--i:6"><p>We don’t claim to replace them. We cover the step before them.</p></div>
-<p class="foot">BACKUP · COMPETITION</p>
-<aside>Keep this short and modest. Do not quote market numbers; we have none from today’s work. The difference is the loop: vote, prove, build, fund, play in one place.</aside>
-</section>
-<section id="b-compete-table" data-transition="fade">
-<p class="eyebrow drop">BACKUP 07B · COMPETITION</p>
-<h2 class="q rise" style="--i:1">Each one covers a step. None covers the loop.</h2>
-<table class="tbl rise" style="--i:2;width:1664px;border-collapse:collapse;margin-top:36px;font-size:28px;line-height:1.25">
-<tr style="color:var(--lime);text-align:left"><th style="padding:10px 12px;width:340px"></th><th style="padding:10px 12px">Best at</th><th style="padding:10px 12px">Gap for mods, ports, revivals</th></tr>
-<tr style="border-top:2px solid var(--line)"><td style="padding:12px"><b>Kickstarter</b></td><td style="padding:12px">One-off launch funding</td><td style="padding:12px;color:var(--dim)">Needs a finished pitch first. All-or-nothing. No demand check.</td></tr>
-<tr style="border-top:2px solid var(--line)"><td style="padding:12px"><b>Fiverr, Upwork</b></td><td style="padding:12px">Hiring one freelancer</td><td style="padding:12px;color:var(--dim)">One buyer, one private job. No shared demand, no community.</td></tr>
-<tr style="border-top:2px solid var(--line)"><td style="padding:12px"><b>Patreon, Ko-fi</b></td><td style="padding:12px">Ongoing creator support</td><td style="padding:12px;color:var(--dim)">Funds a person, not an idea. No discovery, no checked builds.</td></tr>
-<tr style="border-top:2px solid var(--line)"><td style="padding:12px"><b>Nexus Mods, Steam Workshop</b></td><td style="padding:12px">Distributing finished mods</td><td style="padding:12px;color:var(--dim)">Pays after the fact. Supporters cannot fund a specific merge.</td></tr>
-<tr style="border-top:2px solid var(--line)"><td style="padding:12px"><b>Issue bounties</b></td><td style="padding:12px">Paying for a GitHub issue</td><td style="padding:12px;color:var(--dim)">Code only. No community vote, no playable beta.</td></tr>
-<tr style="border-top:2px solid var(--lime);color:var(--lime)"><td style="padding:12px"><b>Mergeyard</b></td><td style="padding:12px"><b>Vote, prove, build, fund, play</b></td><td style="padding:12px"><b>Sourced demand, access tiers, checked releases, sandbox play</b></td></tr>
-</table>
-<p class="foot">BACKUP · COMPETITION · BASED ON PUBLIC PAGES, NOT MARKET DATA</p>
-<aside>Say: we found no platform that combines these steps. Do not say nobody does this; our search was shallow. No fee numbers on the slide because we have not verified them. If asked about Kickstarter, fees are about 5% plus processing and funding is all-or-nothing; Patreon charges new creators about 10%. Both are from blog roundups, so say "roughly".</aside>
-</section>
 <section id="b-status" data-transition="fade">
-<p class="eyebrow drop">BACKUP 08 OF 10</p>
+<p class="eyebrow drop">BACKUP 04 OF 5</p>
 <h2 class="q rise" style="--i:1">What is real today, and what is mocked?</h2>
-<table class="tbl rise" style="--i:2">
-<tr><th style="width:60%">Feature</th><th>Status</th></tr>
-<tr><td>CREEM store and revenue split</td><td>[verified live / mock]</td></tr>
-<tr><td>CREEM webhook grants access</td><td>[verified live / mock]</td></tr>
-<tr><td>Keenable Community Pulse</td><td>[verified live / mock]</td></tr>
-<tr><td>Boat sandbox release check</td><td>[verified live / mock]</td></tr>
-<tr><td>Claude agent test report</td><td>[verified live / mock]</td></tr>
-</table>
-<div class="strip rise" style="--i:4"><p>Fill this in from smoke-script results before presenting. Anything not tested against the real partner API stays UNVERIFIED.</p></div>
-<p class="foot">BACKUP · HONESTY</p>
-<aside>Placeholders on purpose: replace each bracket with the result of the real smoke script, or mark it mock. Never claim a partner feature works unless its smoke script passed for real.</aside>
-</section>
-<section id="b-code" data-transition="fade">
-<p class="eyebrow drop">BACKUP 09 OF 10</p>
-<h2 class="q rise" style="--i:1">How was it built in a day?</h2>
-<div class="cards">
-<div class="card rise" style="--i:2"><h3>Four agents in parallel</h3><p>Separate branches and owned folders, merged through green CI.</p></div>
-<div class="card rise" style="--i:3"><h3>Contracts first</h3><p>Shared interfaces and a fake core let everyone build without waiting.</p></div>
-<div class="card rise" style="--i:4"><h3>Hurdles become tests</h3><p>Each unexpected failure got a regression test and a written hurdle entry.</p></div>
-</div>
-<div class="strip rise" style="--i:6"><p>Gate before every push: secret check, hurdle check, Prisma schema, database push, vitest, production build, type check.</p></div>
-<p class="foot">BACKUP · PROCESS</p>
-<aside>The main tech stack slide covers what we built with. This one covers how four agents worked in parallel without breaking each other: contracts, owned folders, a hard gate and regression tests.</aside>
+<div class="stat rise" style="--i:2"><div class="r"><span class="f">CREEM store and revenue split</span><span class="chip">LIVE</span><span class="n">Created in CREEM test mode; the split to our store was accepted. Test mode only, no real money.</span></div><div class="r"><span class="f">Payment, webhook, access</span><span class="chip">LIVE</span><span class="n">Test-mode Backer €25, Pro and Premium: webhook 200, sale and our share recorded, access granted. Refund-before-purchase is a known gap.</span></div><div class="r"><span class="f">Keenable Community Pulse</span><span class="chip p">PARTLY</span><span class="n">Real sourced results for Snake × 2048, but all “likes” from store pages. No live dislikes or requests yet.</span></div><div class="r"><span class="f">Idea Radar, Developer Finder</span><span class="chip">LIVE</span><span class="n">Radar: “similar found” with 3 sources. Finder: 1 platform developer and 5 public repos, no emails.</span></div><div class="r"><span class="f">Boat sandbox: release check, play</span><span class="chip">LIVE</span><span class="n">Clone, secret scan and dependency audit passed on real boat. Premium plays in the sandbox; others are refused.</span></div><div class="r"><span class="f">Release test</span><span class="chip p">PARTLY</span><span class="n">An automated smoke test, not an AI agent. It loads the page and checks files; it does not play the game.</span></div></div>
+<div class="strip rise" style="--i:4"><p style="font-size:28px">Every “live” ran in partner test mode. Seeded content is demo data.</p></div>
+<p class="foot">BACKUP · HONESTY · FROM TEAM LOGS, 3 DEC 2026</p>
+<aside>Be candid. Live means a real partner call in test mode, recorded in the team logs; no real money moved. Pulse results are product pitches and store pages, not community sentiment. The release test is a scripted smoke test: the AI agent test was dropped because the sandbox's Claude login had expired. Anything not listed here, such as a refund before purchase or Pulse dislikes, is unverified. Seeded communities, ideas and the demo game are demo data.</aside>
 </section>
 <section id="b-next" data-transition="fade">
-<p class="eyebrow drop">BACKUP 10 OF 10</p>
+<p class="eyebrow drop">BACKUP 05 OF 5</p>
 <h2 class="q rise" style="--i:1">What comes next?</h2>
 <div class="cards">
 <div class="card rise" style="--i:2"><h3>Mention monitoring</h3><p>Pro feature on Keenable Monitors.</p></div>
@@ -415,8 +371,8 @@ Say which parts are mock if a partner call is not live. The storyboard is an ill
 <script>
 const S=[...document.querySelectorAll('#stage section')];let i=+(location.hash.slice(1)||0);
 function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`translate(-50%,-50%) scale(${k})`}
-function show(n){i=Math.max(0,Math.min(S.length-1,n));S.forEach((s,j)=>s.classList.toggle('on',j===i));
- const c=S[i].cloneNode(true);S[i].replaceWith(c);S[i]=c;c.classList.add('on');location.hash=i;hud.textContent=(i+1)+'/'+S.length+'  '+c.id+'  (arrows, space)'}
+function show(n){i=Math.max(0,Math.min(S.length-1,n));S.forEach(s=>s.classList.remove('on'));
+ const c=S[i].cloneNode(true);S[i].replaceWith(c);S[i]=c;c.classList.add('on');history.replaceState(null,'','#'+i);hud.textContent=(i+1)+'/'+S.length+'  '+c.id+'  (arrows, space)'}
 addEventListener('keydown',e=>{if(['ArrowRight','ArrowDown',' ','PageDown'].includes(e.key))show(i+1);if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key))show(i-1)});
 addEventListener('click',e=>show(e.clientX>innerWidth/2?i+1:i-1));addEventListener('resize',fit);fit();show(i);
 </script>
