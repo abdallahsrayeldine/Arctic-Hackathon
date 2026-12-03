@@ -166,6 +166,11 @@ Never claim a partner feature works unless its smoke script passed for real. Sho
 </honesty>
 </protocol>
 
+<deployment>
+The app runs on the laptop that holds the keys; the demo video is recorded there. Webhooks arrive through `creem listen`. No public deploy of the app.
+Lovable hosts a separate one-page pitch site only (docs/demo/lovable-prompt.md). It cannot connect to this repository, so do not try to move the app there.
+</deployment>
+
 <demo_script seconds="90">
 0-10 problem. 10-25 community votes; developer sees sourced demand (Keenable). 25-40 free onboarding, pick commission, store and split. 40-55 visitor tries free demo, pays what they want, goal bar and reward update. 55-70 developer goes Pro; release is checked and agent-tested. 70-80 Premium supporter plays the beta in the sandbox. 80-90 income: Pro + chosen commission.
 Seed: idea Snake x 2048 (ids in seed-ids.ts); one idea each in Porting and App Revival; developer starts Free; one project with goal, reward, devlogs; one Merge Jam. Seed content is demo data; say so if asked.
