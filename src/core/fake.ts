@@ -31,6 +31,7 @@ export function createFakeCore(): CoreService {
     async getTier(p, k) { return tiers.get(`${p}|${k}`) ?? null; },
     async setTier(t) { tiers.set(`${t.projectId}|${t.kind}`, t); },
     async claimEvent(id) { if (events.has(id)) return false; events.add(id); return true; },
+    async releaseEvent(id) { events.delete(id); },
     async recordSale(s) { if (sales.has(s.eventId)) return { duplicate: true }; sales.set(s.eventId, s); return { duplicate: false }; },
     async reverseSale(id) { sales.delete(id); },
     async grantEntitlement(u, p, t, end) { ents.set(ek(u, p, t), end); },
