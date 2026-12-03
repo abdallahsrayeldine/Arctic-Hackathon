@@ -1,0 +1,14 @@
+node_modules
+.next
+.next-gate
+.git
+.env
+.env.*
+!.env.example
+*.db
+*.db-journal
+*.tsbuildinfo
+.claude
+docs
+pitch-deck
+tests
