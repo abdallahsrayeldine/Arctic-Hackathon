@@ -20,8 +20,14 @@ export function PulsePanel({ ideaId }: { ideaId: string }) {
       </p>
       {view && (
         <p className="mb-4 flex flex-wrap items-center gap-2 text-sm text-muted">
-          <span>Generated {formatWhen(view.generatedAt)}</span>
-          <Badge tone={view.cached ? "neutral" : "teal"}>{view.cached ? "cached" : "fresh"}</Badge>
+          {view.items.length > 0 ? (
+            <>
+              <span>Generated {formatWhen(view.generatedAt)}</span>
+              <Badge tone={view.cached ? "neutral" : "teal"}>{view.cached ? "cached" : "fresh"}</Badge>
+            </>
+          ) : (
+            <span>Not researched yet. A developer can run it.</span>
+          )}
           {researchSource(view.items) === "mock" && <Badge tone="violet">mock</Badge>}
         </p>
       )}
