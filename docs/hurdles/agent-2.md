@@ -23,3 +23,15 @@
 - cause: the UI was built against fixtures before the real routes existed; the real contract was only knowable from A3's code.
 - fix: success page reads the real params; Backer card no longer sends or promises an amount (CREEM's pay-what-you-want page sets it); /checkout/mock page added and labelled; money routes no longer fall back to fixtures, so a missing route is an error, never a fake store or checkout.
 - test: tests/regressions/a2-004-creem-success-url-and-real-money.test.ts
+
+## H-A2-005 UI could show fake data or browser-only state when a real route failed (issue #28)
+- symptom: a recording build with NEXT_PUBLIC_FIXTURES would have shown fixture data instead of the real error; release ids and reports lived in localStorage.
+- cause: fixtures and a local release/report store were built before the real routes existed.
+- fix: fixtures module, flag and localStorage data deleted; Report, release list and Play card use the real routes; signed-out detection uses `unauthenticated`. A guard scans the UI for any return.
+- test: tests/regressions/a2-005-no-fixture-fallback.test.ts
+
+## H-A2-006 A 73-second Pulse refresh looked frozen (issue #29)
+- symptom: the real Keenable refresh took 73 s and the UI showed only a spinner.
+- cause: the UI had no in-progress state beyond a button spinner.
+- fix: a progress notice with elapsed seconds ("researching the web, this can take a minute or more") on Pulse refresh and Idea Radar; the previous result stays visible and the real error is shown on failure. The time cap and quota refund are Agent 4's side.
+- test: tests/regressions/a2-006-research-progress.test.ts
