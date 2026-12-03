@@ -93,6 +93,11 @@ function createLive(f: typeof fetch, key: string): BoatClient {
       }
       throw new BoatError("boat: desktop not ready");
     },
+    async agentAuthExpired(id) {
+      const j = await json("GET", `/sandboxes/${enc(id)}/events`);
+      const events = Array.isArray(j.events) ? (j.events as { type?: unknown; data?: { limitType?: unknown } }[]) : [];
+      return events.some((e) => e.type === "usage_limit" && e.data?.limitType === "auth_expiry");
+    },
     async prompt(id, prompt) {
       const j = await json("POST", `/sandboxes/${enc(id)}/prompt`, { prompt, provider: "claude-code" });
       return { promptId: String(j.promptId) };

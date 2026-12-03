@@ -98,6 +98,7 @@ export function createHandlers(d: HandlerDeps) {
         if (!r.ok && charged) await d.core.refundQuota(o.dev.id, "agentTest", 1).catch(() => {});
       } finally { running.delete(id); }
       if (!r.ok && r.code === "quota_exceeded") return err(429, "quota_exceeded", "No agent tests left this month.");
+      if (!r.ok && r.code === "agent_unavailable") return err(503, "agent_unavailable", "Agent test not available live: the sandbox provider's Claude login has expired. No test was run and your test allowance was returned.");
       if (!r.ok) return err(502, r.code, r.code === "invalid_report" ? "The test agent produced an invalid report." : "The agent test could not run.");
       return ok(await viewOf(d, (await d.core.getRelease(id)) ?? rel, true));
     },

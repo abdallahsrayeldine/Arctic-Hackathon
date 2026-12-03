@@ -1,0 +1,1 @@
+{"ok":true,"type":"events.list","id":"bx_REDACTED","events":[{"id":"e2","type":"usage_limit","timestamp":1796311204394,"taskId":"t1","data":{"limitType":"auth_expiry","provider":"claude","summary":"Claude login required","resetAt":null},"conversationId":"c1"},{"id":"e1","type":"prompt","timestamp":1796311203595,"taskId":"t1","conversationId":"c1","data":{"prompt":"REDACTED"}}]}
