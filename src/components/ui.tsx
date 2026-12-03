@@ -5,6 +5,7 @@ import type {
   SelectHTMLAttributes, TextareaHTMLAttributes,
 } from "react";
 import { formatMoney } from "../web/format";
+import { safeHttpUrl } from "../web/safe-url";
 
 function cx(...p: Array<string | false | null | undefined>): string {
   return p.filter(Boolean).join(" ");
@@ -87,12 +88,18 @@ export function SourceList({ sources, label = "Sources" }: { sources: string[]; 
   return (
     <div className="flex flex-wrap items-center gap-2 text-sm">
       <span className="text-muted">{label}:</span>
-      {sources.map((s, i) => (
-        <a key={`${s}-${i}`} href={s} target="_blank" rel="noopener noreferrer"
-          className="rounded-md border border-line bg-surface-2 px-2 py-0.5 text-teal underline-offset-2 hover:underline">
-          {hostOf(s)}
-        </a>
-      ))}
+      {sources.map((s, i) => {
+        const href = safeHttpUrl(s);
+        const chip = "rounded-md border border-line bg-surface-2 px-2 py-0.5";
+        return href ? (
+          <a key={`${s}-${i}`} href={href} target="_blank" rel="noopener noreferrer"
+            className={`${chip} text-teal underline-offset-2 hover:underline`}>
+            {hostOf(href)}
+          </a>
+        ) : (
+          <span key={`${s}-${i}`} className={`${chip} text-muted`}>{String(s)}</span>
+        );
+      })}
     </div>
   );
 }

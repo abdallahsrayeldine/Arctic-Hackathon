@@ -5,6 +5,7 @@ import { PersonaSwitcher } from "./PersonaSwitcher";
 const links = [
   { href: "/", label: "Home" },
   { href: "/developer", label: "Developer" },
+  { href: "/feed", label: "Feed" },
   { href: "/jams", label: "Merge Jams" },
 ];
 
