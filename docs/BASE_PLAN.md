@@ -50,7 +50,10 @@ Supporter tiers (sold in the DEVELOPER's own CREEM store):
 
 Commission: developer chooses 5-10% (default 10) and consents before the store is created. Applies to every sale in the developer's store, via a CREEM revenue split. If the split cannot be created in test mode, record the share and label it "calculated, not yet split" in UI and demo.
 Our income: Pro + commission.
-Open risk, for a human to ask a CREEM mentor: may a platform take a split from each developer's own store (CREEM bans marketplaces)? Is pay-what-you-want before the first release acceptable? How is Pro classified (services and AI products are restricted)?
+CREEM mentor answers (3 Dec, relayed by A3's human; these replace the earlier open risk):
+- Revenue split from each developer's own store: allowed by CREEM. Show commission as a real split, not "pending approval".
+- Pay what you want counts as a donation. Normally it buys an initial release. Before any release it is acceptable if framed as a thank-you for joining the developer's community. UI copy: never say "donate"; Backer before the first release = "thank you for joining this project's community".
+- Pro: classified as a subscription that gives beta builds and early-access versions to test locally or in boat sandboxes. Approved by the mentors. Describe it that way in UI, README and demo.
 </money>
 
 <content_rules>
