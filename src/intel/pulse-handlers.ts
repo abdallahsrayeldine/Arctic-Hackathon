@@ -27,7 +27,7 @@ export function makePulseHandlers(getDeps: () => PulseDeps) {
     },
     async POST(req: Request, ctx: Ctx) {
       const uid = userFrom(req);
-      if (!uid) return fail("unauthorized", "Pick a persona first", 401);
+      if (!uid) return fail("unauthenticated", "Pick a persona first", 401);
       const { id } = await ctx.params;
       const d = getDeps();
       const dev = await d.core.getDeveloperByUser(uid);
