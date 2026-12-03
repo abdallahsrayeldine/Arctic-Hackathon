@@ -119,6 +119,10 @@ export function createPrismaCore(db: Db = getPrisma()): CoreService {
         throw e;
       }
     },
+    async releaseEvent(eventId) {
+      // Undo a claim whose processing threw, so the provider's retry can run again. A missing row is fine.
+      await db.webhookEvent.deleteMany({ where: { eventId } });
+    },
     async recordSale(sale) {
       try {
         return await serialTx(db, async (tx) => {

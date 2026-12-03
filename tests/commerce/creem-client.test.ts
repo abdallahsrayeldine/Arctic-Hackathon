@@ -125,10 +125,17 @@ describe("real client requests", () => {
     expect(calls[0].body).toEqual({ product_id: "prod_fixture1", request_id: "req_1", success_url: "http://localhost:3000/checkout/success", metadata: { userId: "u1", projectId: "p1", tier: "backer" } });
   });
 
-  it("createCheckout omits request_id when not given", async () => {
+  it("createCheckout omits request_id and custom_price when not given", async () => {
     const { client, calls } = mk([{ body: fx("creem-checkouts") }]);
     await client.createCheckout(KEY, { productId: "p", successUrl: "http://s", metadata: {} });
     expect("request_id" in calls[0].body).toBe(false);
+    expect("custom_price" in calls[0].body).toBe(false);
+  });
+
+  it("createCheckout sends customPriceCents as custom_price in cents", async () => {
+    const { client, calls } = mk([{ body: fx("creem-checkouts") }]);
+    await client.createCheckout(KEY, { productId: "p", successUrl: "http://s", metadata: {}, customPriceCents: 2500 });
+    expect(calls[0].body.custom_price).toBe(2500);
   });
 
   it("a response missing checkout_url is an error", async () => {
