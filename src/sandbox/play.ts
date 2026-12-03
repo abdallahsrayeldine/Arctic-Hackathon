@@ -32,9 +32,9 @@ async function drop(d: PlayDeps, r: { boxId: string }) {
 }
 
 export async function play(d: PlayDeps, userId: string | null, releaseId: string): Promise<PlayResult> {
-  if (!userId) return fail(401, "unauthorized", "Pick a persona first.");
+  if (!userId) return fail(401, "unauthenticated", "Pick a persona first.");
   const user = await d.core.getUser(userId);
-  if (!user) return fail(401, "unauthorized", "Unknown user.");
+  if (!user) return fail(401, "unauthenticated", "Unknown user.");
   const rel = await d.core.getRelease(releaseId);
   if (!rel) return fail(404, "not_found", "Release not found.");
   if (!(await d.core.hasAccess(user.id, rel.projectId, "sandbox"))) return fail(403, "forbidden", "Premium access is required to play in the sandbox.");

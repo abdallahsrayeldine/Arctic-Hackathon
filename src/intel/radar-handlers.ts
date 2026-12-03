@@ -11,7 +11,7 @@ export function makeRadarHandlers(getDeps: () => RadarDeps) {
   return {
     async POST(req: Request) {
       const uid = userFrom(req);
-      if (!uid) return fail("unauthorized", "Pick a persona first", 401);
+      if (!uid) return fail("unauthenticated", "Pick a persona first", 401);
       const body = Body.radar.safeParse(await req.json().catch(() => null));
       if (!body.success) return fail("bad_request", "communityId is required", 400);
       const d = getDeps();
