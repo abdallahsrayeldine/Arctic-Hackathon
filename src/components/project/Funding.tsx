@@ -5,7 +5,7 @@ import { PRICES } from "../../contracts/rules";
 import { api } from "../../web/api";
 import { progressPercent } from "../../web/format";
 import { useAction } from "../../web/hooks";
-import { Badge, Button, Card, FixtureBadge, Money, Notice, ProgressBar } from "../ui";
+import { Badge, Button, Card, Money, Notice, ProgressBar } from "../ui";
 import { INVALID_PAYMENT_LINK, rememberPendingCheckout, resolveCheckoutUrl } from "./helpers";
 
 export function GoalCard({ goal }: { goal: ProjectView["goal"] }) {
@@ -66,7 +66,7 @@ function useCheckout(project: ProjectView) {
     setRedirecting(true);
     window.location.assign(target);
   }
-  return { go, pending: action.pending || redirecting, error: action.error ?? localError, fixture: action.fixture };
+  return { go, pending: action.pending || redirecting, error: action.error ?? localError };
 }
 
 export function BackerCard({ project }: { project: ProjectView }) {
@@ -88,7 +88,6 @@ export function BackerCard({ project }: { project: ProjectView }) {
       {checkout.error && <div className="mb-3"><Notice tone="error">{checkout.error}</Notice></div>}
       <div className="flex flex-wrap items-center gap-3">
         <Button loading={checkout.pending} disabled={!opened} onClick={() => void checkout.go("backer")}>Back this project</Button>
-        <FixtureBadge show={checkout.fixture} />
       </div>
     </Card>
   );
@@ -122,7 +121,6 @@ export function TierCard({ project, kind }: { project: ProjectView; kind: "beta"
         <Button variant={kind === "premium" ? "primary" : "teal"} loading={checkout.pending} disabled={have} onClick={() => void checkout.go(kind)}>
           {have ? "Subscribed" : `Get ${info.title}`}
         </Button>
-        <FixtureBadge show={checkout.fixture} />
       </div>
     </Card>
   );

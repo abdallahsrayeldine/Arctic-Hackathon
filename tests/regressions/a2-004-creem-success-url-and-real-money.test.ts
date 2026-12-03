@@ -20,14 +20,17 @@ describe("H-A2-004 UI matches Agent 3's real CREEM contract", () => {
       calls.push({ url: String(url), body: JSON.parse(String(init?.body ?? "{}")) });
       return new Response(JSON.stringify({ ok: true, data: { checkoutUrl: "https://creem.io/test/checkout/x" } }), { status: 200 });
     }) as typeof fetch;
-    setApiDeps({ fetch: f, fixtures: true });
+    setApiDeps({ fetch: f });
     await api.checkout({ projectId: "p_1", tier: "backer" });
     expect(calls[0].body).toEqual({ projectId: "p_1", tier: "backer" });
   });
-  it("a missing money route is an error, never a fixture", async () => {
+  it("a missing money route is an error, never a fake store or checkout", async () => {
     const f = (async () => new Response("<html>404</html>", { status: 404 })) as typeof fetch;
-    setApiDeps({ fetch: f, fixtures: true });
+    setApiDeps({ fetch: f });
     const r = await api.createStore({ commissionPercent: 10, consent: true });
     expect(r.ok).toBe(false);
+    expect("fixture" in r).toBe(false);
+    const c = await api.checkout({ projectId: "p", tier: "backer" });
+    expect(c.ok).toBe(false);
   });
 });
