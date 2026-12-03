@@ -9,7 +9,7 @@ Ask your human before coding:
 1. Visual direction: (a) dark "workshop/game yard" look (Recommended), (b) light and minimal, (c) they have a reference to share.
 2. Do they have the two open-source game repositories picked for the merge, or should you propose candidates with MIT-style licences? Confirm the pick before copying code.
 3. Who records and uploads the video, and is a screen recorder available?
-No partner keys are required. A Lovable account is optional and not needed.
+No partner keys are required. Lovable hosts only a one-page pitch site, built by a human from docs/demo/lovable-prompt.md; when its URL exists, add it to README.md and docs/demo/description.md. Never move the app to Lovable.
 </preflight>
 
 <read_first>docs/BASE_PLAN.md, src/contracts/api.ts, rules.ts, seed-ids.ts, session.ts</read_first>
