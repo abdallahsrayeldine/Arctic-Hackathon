@@ -3,12 +3,11 @@ import { useParams, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { useApi } from "../../../web/hooks";
 import type { IdeaView } from "../../../contracts/api";
-import { Badge, Button, ErrorState, FixtureBadge, Loading, Page, PageHeader } from "../../../components/ui";
+import { Badge, Button, ErrorState, Loading, Page, PageHeader } from "../../../components/ui";
 import { findIdea } from "../../../components/community/findIdea";
 import { VoteButton } from "../../../components/community/VoteButton";
 import { Comments } from "../../../components/community/Comments";
 import { PulsePanel } from "../../../components/community/PulsePanel";
-import { DeveloperFinder } from "../../../components/community/DeveloperFinder";
 import { AdoptForm } from "../../../components/community/AdoptForm";
 
 function IdeaContent() {
@@ -35,7 +34,6 @@ function IdeaContent() {
       <PageHeader
         title={idea.title}
         back={{ href: `/c/${idea.communityId}`, label: "Back to community" }}
-        actions={<FixtureBadge show={found.fixture} />}
       />
       <div className="grid gap-6 lg:grid-cols-[1fr_24rem]">
         <div className="space-y-6">
@@ -55,7 +53,6 @@ function IdeaContent() {
           <Comments ideaId={idea.id} />
         </div>
         <aside className="space-y-6">
-          <DeveloperFinder defaultQuery={idea.title} />
           {!idea.projectId && <AdoptForm idea={idea} />}
         </aside>
       </div>

@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import { api } from "../web/api";
 import { useAction, useApi } from "../web/hooks";
 import {
-  Badge, Button, Card, Empty, ErrorState, Field, FixtureBadge, Input, Loading, Notice, Page, Textarea,
+  Badge, Button, Card, Empty, ErrorState, Field, Input, Loading, Notice, Page, Textarea,
 } from "../components/ui";
 
 const steps = [
@@ -58,10 +58,7 @@ export default function Home() {
 
       <section>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <h2 className="font-pixel text-2xl">Communities</h2>
-            <FixtureBadge show={communities.fixture} />
-          </div>
+          <h2 className="font-pixel text-2xl">Communities</h2>
           <Button variant={open ? "ghost" : "primary"} onClick={() => { setOpen((o) => !o); setCreated(null); }}>
             {open ? "Close" : "Create community"}
           </Button>
@@ -78,7 +75,6 @@ export default function Home() {
               </Field>
               <div className="flex flex-wrap items-center gap-3">
                 <Button type="submit" loading={create.pending} disabled={!name.trim()}>Create community</Button>
-                {create.fixture && <FixtureBadge show />}
               </div>
               {create.error && <Notice tone="error">{create.error}</Notice>}
               {created && !create.error && <Notice tone="success">Created &quot;{created}&quot;. It is in the list below.</Notice>}

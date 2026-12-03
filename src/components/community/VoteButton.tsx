@@ -2,7 +2,7 @@
 import { api } from "../../web/api";
 import { useAction } from "../../web/hooks";
 import type { IdeaView } from "../../contracts/api";
-import { Button, FixtureBadge, ProgressBar } from "../ui";
+import { Button, ProgressBar } from "../ui";
 
 /** Vote toggle with progress toward the idea's vote target. Reports the server's IdeaView upward. */
 export function VoteButton({ idea, onChange, compact }: { idea: IdeaView; onChange: (i: IdeaView) => void; compact?: boolean }) {
@@ -19,7 +19,6 @@ export function VoteButton({ idea, onChange, compact }: { idea: IdeaView; onChan
           aria-pressed={idea.voted} className={compact ? "px-3 py-1.5 text-sm" : undefined}>
           {idea.voted ? "Voted (undo)" : "Vote"}
         </Button>
-        <FixtureBadge show={vote.fixture} />
       </div>
       <ProgressBar percent={pct} tone="teal" label={`${idea.votes} / ${idea.voteTarget} votes`} />
       {vote.error && (

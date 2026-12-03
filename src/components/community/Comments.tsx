@@ -2,7 +2,7 @@
 import { useState, type FormEvent } from "react";
 import { api } from "../../web/api";
 import { useAction, useApi } from "../../web/hooks";
-import { Button, Card, Empty, ErrorState, FixtureBadge, Loading, Notice, Textarea } from "../ui";
+import { Button, Card, Empty, ErrorState, Loading, Notice, Textarea } from "../ui";
 import { formatWhen } from "./ResearchGroups";
 
 export function Comments({ ideaId }: { ideaId: string }) {
@@ -17,7 +17,7 @@ export function Comments({ ideaId }: { ideaId: string }) {
   }
   const items = list.data ?? [];
   return (
-    <Card title={`Comments (${items.length})`} action={<FixtureBadge show={list.fixture} />}>
+    <Card title={`Comments (${items.length})`}>
       {list.loading && !list.data && <Loading label="Loading comments" />}
       {list.error && <ErrorState message={list.error} onRetry={list.reload} />}
       {!list.loading && !list.error && items.length === 0 && <Empty title="No comments yet" hint="Start the discussion." />}
@@ -34,10 +34,7 @@ export function Comments({ ideaId }: { ideaId: string }) {
       </ul>
       <form onSubmit={submit} className="space-y-3">
         <Textarea value={body} onChange={(e) => setBody(e.target.value)} placeholder="Add a comment" aria-label="Add a comment" maxLength={2000} />
-        <div className="flex items-center gap-3">
-          <Button type="submit" loading={add.pending} disabled={!body.trim()}>Comment</Button>
-          <FixtureBadge show={add.fixture} />
-        </div>
+        <Button type="submit" loading={add.pending} disabled={!body.trim()}>Comment</Button>
         {add.error && <Notice tone="error">{add.error} Use the persona switcher to pick a member.</Notice>}
       </form>
     </Card>

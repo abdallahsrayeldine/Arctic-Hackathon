@@ -2,13 +2,12 @@
 import type { z } from "zod";
 import type { ApiResult, Body, CheckoutView, DashboardView, IdeaView, PlayView, ProjectView, ReleaseView, ResearchView } from "../contracts/api";
 import type { User } from "../contracts/types";
-import { fixtures } from "./fixtures";
 
-export type WebResult<T> = ApiResult<T> & { fixture?: boolean };
-export interface ApiDeps { fetch?: typeof fetch; fixtures?: boolean }
+export type WebResult<T> = ApiResult<T>;
+export interface ApiDeps { fetch?: typeof fetch }
 
 // Shapes mirror the real A1 services (src/core/services/*). Fields marked optional are either
-// absent on some routes or only present in the real API; fixtures fill all of them.
+// absent on some routes or only present in the real API.
 export type CommunityItem = { id: string; name: string; description: string; kind?: string; creatorId?: string; createdAt?: string; ideaCount?: number; [k: string]: unknown };
 export type CommentItem = { id: string; body: string; userId?: string; userName?: string; /** @deprecated the real API sends userName */ authorName?: string; createdAt?: string; [k: string]: unknown };
 export type FeedItem = { id?: string; projectId?: string; projectName?: string; type?: string; title?: string; url?: string | null; createdAt?: string; [k: string]: unknown };
@@ -39,17 +38,13 @@ function isEnvelope(v: unknown): v is ApiResult<unknown> {
 
 export async function request<T>(
   path: string,
-  opts: { method?: "GET" | "POST"; body?: unknown; fixture?: () => T } = {},
+  opts: { method?: "GET" | "POST"; body?: unknown } = {},
   deps: ApiDeps = {},
 ): Promise<WebResult<T>> {
   const d = { ...overrideDeps, ...deps };
   const doFetch = d.fetch ?? globalThis.fetch;
-  const useFixtures = d.fixtures ?? (typeof process !== "undefined" && process.env?.NEXT_PUBLIC_FIXTURES === "1");
   const method = opts.method ?? "GET";
-  const fallback = (code: "network" | "bad_response", message: string): WebResult<T> =>
-    useFixtures && opts.fixture
-      ? { ok: true, data: opts.fixture(), fixture: true }
-      : { ok: false, error: { code, message } };
+  const bad = (status: number): WebResult<T> => ({ ok: false, error: { code: "bad_response", message: `Unexpected response (${status}) from ${path}` } });
   let res: Response;
   try {
     res = await doFetch(path, {
@@ -59,20 +54,20 @@ export async function request<T>(
       body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
     });
   } catch (e) {
-    return fallback("network", e instanceof Error ? e.message : "Network error");
+    return { ok: false, error: { code: "network", message: e instanceof Error ? e.message : "Network error" } };
   }
   let json: unknown;
   try {
     json = await res.json();
   } catch {
-    return fallback("bad_response", `Unexpected response (${res.status}) from ${path}`);
+    return bad(res.status);
   }
-  if (!isEnvelope(json)) return fallback("bad_response", `Unexpected response (${res.status}) from ${path}`);
+  if (!isEnvelope(json)) return bad(res.status);
   return json as WebResult<T>;
 }
 
-const get = <T>(path: string, fixture?: () => T) => request<T>(path, { fixture });
-const post = <T>(path: string, body?: unknown, fixture?: () => T) => request<T>(path, { method: "POST", body: body ?? {}, fixture });
+const get = <T>(path: string) => request<T>(path);
+const post = <T>(path: string, body?: unknown) => request<T>(path, { method: "POST", body: body ?? {} });
 const q = (params: Record<string, string | undefined>) => {
   const s = new URLSearchParams();
   for (const [k, v] of Object.entries(params)) if (v !== undefined) s.set(k, v);
@@ -82,55 +77,57 @@ const q = (params: Record<string, string | undefined>) => {
 const id = encodeURIComponent;
 
 export const api = {
-  listPersonas: () => get<User[]>("/api/session?list=1", fixtures.personas),
-  currentUser: () => get<User>("/api/session", fixtures.currentUser),
-  setPersona: (userId: string) => post<User>("/api/session", { userId }, () => fixtures.personaById(userId)),
+  listPersonas: () => get<User[]>("/api/session?list=1"),
+  currentUser: () => get<User>("/api/session"),
+  setPersona: (userId: string) => post<User>("/api/session", { userId }),
 
-  communities: () => get<CommunityItem[]>("/api/communities", fixtures.communities),
-  createCommunity: (b: { name: string; description: string }) => post<CommunityItem>("/api/communities", b, () => fixtures.createdCommunity(b)),
+  communities: () => get<CommunityItem[]>("/api/communities"),
+  createCommunity: (b: { name: string; description: string }) => post<CommunityItem>("/api/communities", b),
 
-  ideas: (communityId: string) => get<IdeaView[]>(`/api/ideas${q({ communityId })}`, () => fixtures.ideas(communityId)),
-  createIdea: (b: z.infer<typeof Body.idea>) => post<IdeaView>("/api/ideas", b, () => fixtures.createdIdea(b)),
-  vote: (ideaId: string) => post<IdeaView>(`/api/ideas/${id(ideaId)}/vote`, {}, () => fixtures.votedIdea(ideaId)),
-  comments: (ideaId: string) => get<CommentItem[]>(`/api/ideas/${id(ideaId)}/comments`, fixtures.comments),
-  addComment: (ideaId: string, body: string) => post<CommentItem>(`/api/ideas/${id(ideaId)}/comments`, { body }, () => fixtures.createdComment(body)),
+  ideas: (communityId: string) => get<IdeaView[]>(`/api/ideas${q({ communityId })}`),
+  createIdea: (b: z.infer<typeof Body.idea>) => post<IdeaView>("/api/ideas", b),
+  vote: (ideaId: string) => post<IdeaView>(`/api/ideas/${id(ideaId)}/vote`, {}),
+  comments: (ideaId: string) => get<CommentItem[]>(`/api/ideas/${id(ideaId)}/comments`),
+  addComment: (ideaId: string, body: string) => post<CommentItem>(`/api/ideas/${id(ideaId)}/comments`, { body }),
 
   projects: (opts: { communityId?: string; mine?: boolean } = {}) =>
-    get<ProjectView[]>(`/api/projects${q({ communityId: opts.communityId, mine: opts.mine ? "1" : undefined })}`, fixtures.projects),
-  project: (projectId: string) => get<ProjectView>(`/api/projects/${id(projectId)}`, fixtures.project),
-  createProject: (b: z.infer<typeof Body.project>) => post<ProjectView>("/api/projects", b, () => fixtures.createdProject(b)),
-  follow: (projectId: string) => post<{ following: boolean }>(`/api/projects/${id(projectId)}/follow`, {}, () => ({ following: true })),
-  feed: () => get<FeedItem[]>("/api/feed", fixtures.feed),
-  rewards: (projectId: string) => get<RewardItem[]>(`/api/projects/${id(projectId)}/rewards`, () => fixtures.project().rewards),
-  goal: (projectId: string) => get<GoalItem>(`/api/projects/${id(projectId)}/goal`, () => fixtures.project().goal),
-  devlogs: (projectId: string) => get<DevlogItem[]>(`/api/projects/${id(projectId)}/devlogs`, fixtures.devlogs),
+    get<ProjectView[]>(`/api/projects${q({ communityId: opts.communityId, mine: opts.mine ? "1" : undefined })}`),
+  project: (projectId: string) => get<ProjectView>(`/api/projects/${id(projectId)}`),
+  createProject: (b: z.infer<typeof Body.project>) => post<ProjectView>("/api/projects", b),
+  follow: (projectId: string) => post<{ following: boolean }>(`/api/projects/${id(projectId)}/follow`, {}),
+  /** Report a project for missing rights to share code or assets. */
+  reportProject: (projectId: string, reason: string) => post<{ id: string; createdAt: string }>(`/api/projects/${id(projectId)}/report`, { reason }),
+  feed: () => get<FeedItem[]>("/api/feed"),
+  rewards: (projectId: string) => get<RewardItem[]>(`/api/projects/${id(projectId)}/rewards`),
+  goal: (projectId: string) => get<GoalItem>(`/api/projects/${id(projectId)}/goal`),
+  devlogs: (projectId: string) => get<DevlogItem[]>(`/api/projects/${id(projectId)}/devlogs`),
   createDevlog: (projectId: string, b: z.infer<typeof Body.devlog>) =>
-    post<DevlogItem>(`/api/projects/${id(projectId)}/devlogs`, b, () => fixtures.createdDevlog(b)),
-  createReward: (projectId: string, b: z.infer<typeof Body.reward>) => post<unknown>(`/api/projects/${id(projectId)}/rewards`, b, () => ({ ...b, id: "r_fixture" })),
-  setGoal: (projectId: string, b: z.infer<typeof Body.goal>) => post<unknown>(`/api/projects/${id(projectId)}/goal`, b, () => ({ ...b })),
+    post<DevlogItem>(`/api/projects/${id(projectId)}/devlogs`, b),
+  createReward: (projectId: string, b: z.infer<typeof Body.reward>) => post<unknown>(`/api/projects/${id(projectId)}/rewards`, b),
+  setGoal: (projectId: string, b: z.infer<typeof Body.goal>) => post<unknown>(`/api/projects/${id(projectId)}/goal`, b),
 
-  me: () => get<DashboardView>("/api/me", fixtures.dashboard),
+  me: () => get<DashboardView>("/api/me"),
 
-  jams: (communityId?: string) => get<JamItem[]>(`/api/jams${q({ communityId })}`, fixtures.jams),
-  createJam: (b: { communityId: string; theme: string; startsAt: string; endsAt: string }) => post<JamItem>("/api/jams", b, () => fixtures.createdJam(b)),
+  jams: (communityId?: string) => get<JamItem[]>(`/api/jams${q({ communityId })}`),
+  createJam: (b: { communityId: string; theme: string; startsAt: string; endsAt: string }) => post<JamItem>("/api/jams", b),
   /** Entries of one jam, sorted by votes (GET /api/jams/[id]/entries). */
-  jamEntries: (jamId: string) => get<JamEntryItem[]>(`/api/jams/${id(jamId)}/entries`, fixtures.jamEntries),
-  enterJam: (jamId: string, projectId: string) => post<JamEntryItem>(`/api/jams/${id(jamId)}/entries`, { projectId }, () => ({ projectId, projectName: "Snake 2048", votes: 0 })),
-  voteJam: (jamId: string, projectId: string) => post<JamEntryItem>(`/api/jams/${id(jamId)}/vote`, { projectId }, () => ({ projectId, votes: 1 })),
+  jamEntries: (jamId: string) => get<JamEntryItem[]>(`/api/jams/${id(jamId)}/entries`),
+  enterJam: (jamId: string, projectId: string) => post<JamEntryItem>(`/api/jams/${id(jamId)}/entries`, { projectId }),
+  voteJam: (jamId: string, projectId: string) => post<JamEntryItem>(`/api/jams/${id(jamId)}/vote`, { projectId }),
 
-  // Commerce (A3). May be absent on main: fixtures keep the demo flow clickable.
-  createStore: (b: { commissionPercent: number; consent: true }) => post<StoreResult>("/api/developers/store", b, fixtures.store),
-  proCheckout: () => post<CheckoutView>("/api/developers/pro/checkout", {}, fixtures.checkout),
-  checkout: (b: { projectId: string; tier: "backer" | "beta" | "premium"; amountCents?: number }) => post<CheckoutView>("/api/checkout", b, fixtures.checkout),
-  openBackerTier: (projectId: string) => post<unknown>(`/api/projects/${id(projectId)}/tiers`, {}, () => ({ kind: "backer", priceCents: 300 })),
+  // Commerce (A3). Real CREEM routes only; a missing route is an error, never a stand-in.
+  createStore: (b: { commissionPercent: number; consent: true }) => post<StoreResult>("/api/developers/store", b),
+  proCheckout: () => post<CheckoutView>("/api/developers/pro/checkout", {}),
+  checkout: (b: { projectId: string; tier: "backer" | "beta" | "premium"; amountCents?: number }) => post<CheckoutView>("/api/checkout", b),
+  openBackerTier: (projectId: string) => post<unknown>(`/api/projects/${id(projectId)}/tiers`, {}),
 
   // Intelligence (A4).
-  pulse: (ideaId: string) => get<ResearchView>(`/api/ideas/${id(ideaId)}/pulse`, fixtures.pulse),
-  refreshPulse: (ideaId: string) => post<ResearchView>(`/api/ideas/${id(ideaId)}/pulse`, {}, fixtures.pulse),
-  radar: (communityId: string) => post<ResearchView>("/api/radar", { communityId }, fixtures.radar),
-  searchDevelopers: (query: string) => post<ResearchView>("/api/developers/search", { query }, fixtures.developers),
-  createRelease: (b: z.infer<typeof Body.release>) => post<ReleaseView>("/api/releases", b, fixtures.release),
-  release: (releaseId: string) => get<ReleaseView>(`/api/releases/${id(releaseId)}`, fixtures.release),
-  testRelease: (releaseId: string) => post<ReleaseView>(`/api/releases/${id(releaseId)}/test`, {}, fixtures.release),
-  play: (releaseId: string) => post<PlayView>(`/api/play/${id(releaseId)}`, {}, fixtures.play),
+  pulse: (ideaId: string) => get<ResearchView>(`/api/ideas/${id(ideaId)}/pulse`),
+  refreshPulse: (ideaId: string) => post<ResearchView>(`/api/ideas/${id(ideaId)}/pulse`, {}),
+  radar: (communityId: string) => post<ResearchView>("/api/radar", { communityId }),
+  createRelease: (b: z.infer<typeof Body.release>) => post<ReleaseView>("/api/releases", b),
+  projectReleases: (projectId: string) => get<ReleaseView[]>(`/api/projects/${id(projectId)}/releases`),
+  release: (releaseId: string) => get<ReleaseView>(`/api/releases/${id(releaseId)}`),
+  testRelease: (releaseId: string) => post<ReleaseView>(`/api/releases/${id(releaseId)}/test`, {}),
+  play: (releaseId: string) => post<PlayView>(`/api/play/${id(releaseId)}`, {}),
 };
