@@ -26,6 +26,8 @@ export interface CoreService {
   hasAccess(userId: string, projectId: string, need: Need): Promise<boolean>;
 
   consumeQuota(developerId: string, kind: QuotaKind, amount: number): Promise<{ ok: boolean; remaining: number }>;
+  /** Give back quota that was consumed for work that did not happen (never below zero). */
+  refundQuota(developerId: string, kind: QuotaKind, amount: number): Promise<void>;
 
   getResearch(key: string): Promise<StoredResearch | null>;
   saveResearch(r: StoredResearch): Promise<void>;
@@ -34,5 +36,7 @@ export interface CoreService {
   updateRelease(id: string, patch: Partial<Pick<Release, "checkStatus" | "published">>): Promise<Release>;
   saveSandboxRun(run: { releaseId: string; boatId: string; state: string; url: string | null }): Promise<void>;
   saveTestReport(report: { releaseId: string; promptId: string | null; json: unknown }): Promise<void>;
+  /** Most recently saved report for a release, or null. */
+  getTestReport(releaseId: string): Promise<{ promptId: string | null; json: unknown } | null>;
   addFeedItem(item: { projectId: string; type: string; title: string; url: string | null }): Promise<void>;
 }
