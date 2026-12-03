@@ -108,7 +108,7 @@ export const TEST_PROMPT = [
   "Write nothing else to that file.",
 ].join("\n");
 
-export type TestResult = { ok: true; report: TestReportT; mock: boolean } | { ok: false; code: "invalid_report" | "test_failed" | "quota_exceeded" };
+export type TestResult = { ok: true; report: TestReportT; mock: boolean } | { ok: false; code: "invalid_report" | "test_failed" | "quota_exceeded" | "agent_unavailable" };
 
 /** `charge` is called after the sandbox exists (so a failed create costs nothing); returning false aborts with quota_exceeded. */
 export async function runAgentTest(d: ReleaseDeps, rel: Release, charge?: () => Promise<boolean>): Promise<TestResult> {
@@ -132,6 +132,8 @@ export async function runAgentTest(d: ReleaseDeps, rel: Release, charge?: () => 
     let raw: string | null = null;
     while (raw === null) {
       try { raw = await boat.readFile(box.id, "/home/user/report.json"); } catch { raw = null; }
+      // boat says the agent's Claude login expired: nothing will ever write the report, so fail now instead of waiting.
+      if (raw === null && (await boat.agentAuthExpired?.(box.id).catch(() => false))) return { ok: false, code: "agent_unavailable" };
       if (raw === null) { if (Date.now() >= end) return { ok: false, code: "test_failed" }; await d.sleep(d.pollMs); }
     }
     const parsed = parseReport(raw);

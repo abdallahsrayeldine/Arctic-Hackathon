@@ -17,6 +17,8 @@ export interface BoatClient {
   host(id: string, port: number): Promise<string>;
   desktop(id: string): Promise<string>;
   prompt(id: string, prompt: string): Promise<{ promptId: string }>;
+  /** True when boat reports that the agent provider needs a new login (usage_limit / auth_expiry event). Optional: absent means unknown. */
+  agentAuthExpired?(id: string): Promise<boolean>;
   stop(id: string): Promise<void>;
   remove(id: string): Promise<void>;
 }
