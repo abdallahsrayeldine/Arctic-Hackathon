@@ -35,6 +35,9 @@ describe("duplicate webhook events", () => {
     const db = await freshDb(); const c = createPrismaCore(db);
     expect(await c.claimEvent("evt_dup", "{}")).toBe(true);
     expect(await c.claimEvent("evt_dup", "{}")).toBe(false);
+    await c.releaseEvent!("evt_dup");
+    await c.releaseEvent!("evt_never_claimed"); // no throw
+    expect(await c.claimEvent("evt_dup", "{}")).toBe(true); // a retried webhook can be claimed again
     expect(await db.webhookEvent.count({ where: { eventId: "evt_dup" } })).toBe(1);
   });
 

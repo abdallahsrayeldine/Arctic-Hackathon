@@ -6,7 +6,7 @@ import type { KeenableClient } from "../../src/intel/keenable";
 
 const ideas = [{ id: "i1", communityId: "c1", title: "Snake x 2048", body: "" }, { id: "i2", communityId: "c1", title: "Chess meets Tetris", body: "" }];
 const kn = (mode: "live" | "mock", hit: (q: string) => string[]): KeenableClient => ({
-  mode, fetchPages: async () => [], search: async (q) => hit(q).map((url) => ({ title: "t", url })),
+  mode, fetchPages: async () => [], search: async (q) => hit(q).map((url) => ({ title: `${q} review`, url })),
 });
 function mk(quotaOk = true, withList = true) {
   const core: any = createFakeCore();

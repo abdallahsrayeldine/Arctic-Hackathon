@@ -28,22 +28,27 @@ export async function runRadar(args: { communityId: string; keenable: KeenableCl
   const cache = await core.getResearch(key);
   const cached = () => (cache ? { items: (cache.json as any).items, cached: true, generatedAt: (cache.json as any).generatedAt } as ResearchView : null);
 
+  const ideas = (await core.listIdeas(communityId)).slice(0, MAX_IDEAS);
+  // Nothing to check (typo, empty community): no charge and no cache row.
+  if (!ideas.length) return { items: [], cached: false, generatedAt: new Date().toISOString() };
   const q = await core.consumeQuota(developerId, "research", 1);
   if (!q.ok) throw new RadarError("quota", "Research quota used up for this month");
   try {
-    const ideas = (await core.listIdeas(communityId)).slice(0, MAX_IDEAS);
     const items: ResearchView["items"] = [];
     for (const idea of ideas) {
       const ab = splitIdea(idea.title);
       const queries = ab ? [`${ab[0]} meets ${ab[1]} game`, `${ab[0]} ${ab[1]} mashup`] : [`${idea.title} game`];
-      const hits = (await Promise.all(queries.map((s) => keenable.search(s, { maxResults: 5 }))) ).flat();
+      const all = (await Promise.all(queries.map((s) => keenable.search(s, { maxResults: 5 })))).flat();
+      // A hit counts as similar only when its title or snippet names every part of the idea (both games, or the whole title).
+      const parts = (ab ?? [idea.title]).map((x) => x.toLowerCase());
+      const hits = all.filter((h) => { const text = `${h.title} ${h.snippet ?? ""}`.toLowerCase(); return parts.every((part) => text.includes(part)); });
       const seen = new Set<string>();
       const links: string[] = [];
       for (const h of hits) { const n = norm(h.url); if (!seen.has(n)) { seen.add(n); links.push(h.url); } }
       const label = idea.title;
       items.push({
         group: "ideas",
-        text: `${label}: ${links.length ? SIMILAR : NO_MATCH}`,
+        text: `${label}: ${links.length ? SIMILAR : NO_MATCH}${mock ? " (mock)" : ""}`,
         sources: links.slice(0, MAX_LINKS),
         ...(mock ? { note: "mock data" } : {}),
       });

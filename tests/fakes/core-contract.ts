@@ -11,6 +11,12 @@ export function coreContract(name: string, make: () => Promise<CoreService>) {
       expect(await c.claimEvent("evt_1", "{}")).toBe(true);
       expect(await c.claimEvent("evt_1", "{}")).toBe(false);
     });
+    it("releases a claimed event so a retry can claim it again", async () => {
+      const c = await make();
+      expect(await c.claimEvent("evt_r", "{}")).toBe(true);
+      await c.releaseEvent!("evt_r");
+      expect(await c.claimEvent("evt_r", "{}")).toBe(true);
+    });
     it("records a sale only once", async () => {
       const c = await make();
       const s = { eventId: "evt_2", userId: u, projectId: p, tier: "backer" as const, amountCents: 1000, commissionCents: 90, splitStatus: "calculated" as const };
