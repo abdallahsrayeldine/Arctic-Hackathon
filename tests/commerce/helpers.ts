@@ -48,7 +48,7 @@ export interface TestCore {
  * Fake core plus: the SEED developer owns store DEV_STORE (commission 8%, split "split_test" unless
  * splitId is null), and a SECOND developer (d_other, store OTHER_STORE) owns project p_other.
  */
-export function makeTestCore(opts: { splitId?: string | null } = {}): TestCore {
+export function makeTestCore(opts: { splitId?: string | null; openTiers?: boolean } = {}): TestCore {
   const base = createFakeCore();
   const splitId = opts.splitId === undefined ? "split_test" : opts.splitId;
   const store = {
@@ -56,7 +56,15 @@ export function makeTestCore(opts: { splitId?: string | null } = {}): TestCore {
     storeExpiresAt: null, splitId, commissionPercent: COMMISSION_PERCENT, commissionAcceptedAt: NOW,
   };
   // saveDeveloperStore on the fake is synchronous in effect (Object.assign inside an async fn).
-  const ready = base.saveDeveloperStore(SEED.developer, store);
+  const ready = Promise.all([
+    base.saveDeveloperStore(SEED.developer, store),
+    // Open tiers whose product ids match the fixtures; webhooks grant only for the stored product.
+    ...(opts.openTiers === false ? [] : [SEED.project, OTHER_PROJECT]).flatMap((projectId) => [
+      base.setTier({ projectId, kind: "backer", creemProductId: "prod_backer_test", priceCents: 300 }),
+      base.setTier({ projectId, kind: "beta", creemProductId: "prod_beta_test", priceCents: 800 }),
+      base.setTier({ projectId, kind: "premium", creemProductId: "prod_premium_test", priceCents: 1500 }),
+    ]),
+  ]);
 
   const other: Developer = {
     id: OTHER_DEV, userId: "u_other_dev", plan: "free", planPeriodEnd: null, storeId: OTHER_STORE,
