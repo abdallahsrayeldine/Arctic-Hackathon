@@ -17,3 +17,9 @@
 - cause: the verdict was links.length > 0 with no relevance check
 - fix: a hit counts only if its title or snippet contains every part of the idea (both games, or the whole title); mock verdict says "(mock)"; no ideas means no charge and no cache row
 - test: tests/regressions/a4-003-radar-verdict-needs-relevance.test.ts
+
+## H-A4-004 A live Pulse refresh took 73 seconds, and anonymous play used the wrong error code
+- symptom: POST /api/ideas/<id>/pulse took 73 s on the real app (the page looks frozen); a refresh failed once with no logged reason; anonymous play returned code "unauthorized" while the web UI checks "unauthenticated"
+- cause: no overall time limit around search, fetch of 10 pages and the model call (measured: search 7 s, fetch 21 s, model 4 s, more on a bad run); A4 routes used their own error code
+- fix: refresh is capped at 40 s and fetches 6 pages; on timeout or any failure it refunds, keeps the cached Pulse with a note "refresh timed out/failed, showing the previous result", and logs the reason (code and message only); idea titles are truncated to 120 characters, escaped and sent in an <idea> block marked untrusted; all A4 routes use "unauthenticated"
+- test: tests/regressions/a4-004-pulse-bounded-and-play-error-code.test.ts
