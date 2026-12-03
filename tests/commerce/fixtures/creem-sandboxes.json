@@ -1,0 +1,8 @@
+{
+  "_source": "hand-built from docs.creem.io/ai/for-agents/sandbox.md, NOT a live response",
+  "apiKey": "creem_test_FAKE-KEY-123",
+  "storeId": "sto_fixture1",
+  "claimToken": "creem_claim_FIXTURETOKEN456",
+  "claimUrl": "https://creem.io/claim",
+  "expiresAt": "2026-12-10T11:27:13.000Z"
+}

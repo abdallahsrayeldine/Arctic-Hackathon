@@ -1,0 +1,13 @@
+{
+  "_source": "hand-built from docs.creem.io create-webhook schema, NOT a live response",
+  "id": "wh_fixture1",
+  "mode": "sandbox",
+  "object": "webhook",
+  "store_id": "sto_dev1",
+  "name": "Mergeyard",
+  "url": "http://localhost:3000/api/webhooks/creem/sto_dev1",
+  "delivery_mode": "http",
+  "status": "active",
+  "events": ["checkout.completed", "subscription.paid"],
+  "secret": "whsec_FAKE-SECRET-789"
+}

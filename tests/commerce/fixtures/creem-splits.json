@@ -1,0 +1,8 @@
+{
+  "_source": "hand-built from docs.creem.io list-splits schema, NOT a live response",
+  "items": [
+    { "id": "spl_fixture1", "mode": "sandbox", "object": "split", "store_id": "sto_dev1", "description": "Mergeyard commission", "type": "store", "type_reference": "sto_dev1", "enabled": true, "recipients": [{ "type": "percentage", "recipient_type": "store", "recipient_reference": "sto_platform1", "amount": 10, "enabled": true }], "created_at": "2026-12-03T10:00:00.000Z" },
+    { "id": "spl_fixture2", "mode": "sandbox", "object": "split", "store_id": "sto_dev1", "description": null, "type": "product", "type_reference": "prod_fixture1", "enabled": true, "recipients": [], "created_at": "2026-12-03T10:05:00.000Z" }
+  ],
+  "pagination": { "total_records": 2, "total_pages": 1, "current_page": 1, "next_page": null, "prev_page": null }
+}

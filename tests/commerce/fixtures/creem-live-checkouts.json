@@ -1,0 +1,21 @@
+[
+  {
+    "status": 200,
+    "body": {
+      "id": "ch_3XelLH6oDpH5nb6t27o3nN",
+      "object": "checkout",
+      "request_id": "smoke-1796306717400",
+      "product": "prod_2NiCShGwkbQqIQqmpFp1Le",
+      "units": 1,
+      "status": "pending",
+      "checkout_url": "https://creem.io/test/checkout/prod_2NiCShGwkbQqIQqmpFp1Le/ch_3XelLH6oDpH5nb6t27o3nN",
+      "success_url": "http://localhost:3000/checkout/success",
+      "metadata": {
+        "tier": "backer",
+        "userId": "smoke-user",
+        "projectId": "smoke-project"
+      },
+      "mode": "test"
+    }
+  }
+]
