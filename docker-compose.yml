@@ -1,0 +1,32 @@
+# Run Mergeyard locally:  docker compose up --build   ->  http://localhost:3000
+# Partner keys go in .env.local (never committed). Missing keys give labelled mocks.
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    env_file:
+      - path: .env.local
+        required: false
+    environment:
+      DATABASE_URL: file:/data/dev.db
+      APP_URL: http://localhost:3000
+      DEMO_ORIGIN: http://localhost:4001
+      MERGEYARD_MOCK: ${MERGEYARD_MOCK:-1}
+    volumes:
+      - db-data:/data
+
+  # Free browser demos on their own origin. The script binds 127.0.0.1 only, so
+  # host networking is needed for it to be reachable (Linux). Remove this service
+  # if you do not need the free-demo iframe.
+  demo:
+    image: node:22-bookworm-slim
+    working_dir: /app
+    network_mode: host
+    volumes:
+      - ./scripts/demo-server.mjs:/app/scripts/demo-server.mjs:ro
+      - ./games:/app/games:ro
+    command: ["node", "scripts/demo-server.mjs"]
+
+volumes:
+  db-data:
