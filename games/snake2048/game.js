@@ -36,11 +36,28 @@
     timer = setInterval(tick, TICK);
   }
 
+  // Demo build "Snakes in a Merge": silly one-liners (self-made, no third-party assets).
+  var EAT_QUIPS = ["Nom. Tile tastes like math.", "Fibre-rich: 100% integers.", "Snake.exe has gained weight.", "Chewing... carry the one..."];
+  var MERGE_QUIPS = ["MERGE! Your tail just got promoted.", "2 + 2 = snake.", "Tail consolidation complete. Very corporate.", "Achievement: Doubled Down."];
+  var quipEl = document.createElement("div");
+  quipEl.id = "quip";
+  quipEl.setAttribute("aria-live", "polite");
+  quipEl.style.cssText = "position:fixed;left:50%;top:12px;transform:translateX(-50%);background:#1b1b2f;color:#ffd166;padding:6px 12px;border-radius:999px;font:600 14px system-ui,sans-serif;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9";
+  document.body.appendChild(quipEl);
+  var quipTimer = null;
+  function quip(list) {
+    quipEl.textContent = list[Math.floor(Math.random() * list.length)];
+    quipEl.style.opacity = "1";
+    clearTimeout(quipTimer);
+    quipTimer = setTimeout(function () { quipEl.style.opacity = "0"; }, 1400);
+  }
+
   function tick() {
     if (!L.shouldTick(st, paused)) return;
     var res = L.step(st, queued);
     queued = null;
     if (res.moved) scoreHidden = false; // revealed again on the next move
+    if (res.ate) quip(res.merged ? MERGE_QUIPS : EAT_QUIPS);
     renderScores();
     draw();
     if (st.over) finish();
@@ -50,7 +67,7 @@
     clearInterval(timer);
     if (st.score > best) best = st.score;
     renderScores();
-    overlayTitle.textContent = "GAME OVER";
+    overlayTitle.textContent = "GAME OVER: the snake has unionised";
     overlayTitle.className = "";
     overlayBtn.textContent = "Restart (space)";
     overlayText.textContent = "Score " + st.score + " | best this session " + best;
