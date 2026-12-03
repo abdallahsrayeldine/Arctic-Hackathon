@@ -1,0 +1,43 @@
+{
+  "key": "pulse:i_snake2048",
+  "type": "pulse",
+  "json": {
+    "items": [
+      {
+        "group": "likes",
+        "text": "The pitch of fast-paced action combined with strategic merging (2 becomes 4, then 8, up to 2048 and beyond) and a leaderboard to chase. This comes from the publisher's own description, not from player reviews.",
+        "sources": [
+          "https://store.playstation.com/en-us/product/UB0752-PPSA31252_00-0556766955147975"
+        ]
+      },
+      {
+        "group": "likes",
+        "text": "Live multiplayer rooms with rival snakes, power-ups, daily missions and unlockable skins are presented as reasons to keep playing. This is the developer's description, not user feedback.",
+        "sources": [
+          "https://play.google.com/store/apps/details?id=fun.snake2048&hl=en_NZ&referrer=utm_source%3Dgoogle%26utm_medium%3Dorganic%26utm_term%3Dsnake+x+2048+wish"
+        ]
+      },
+      {
+        "group": "likes",
+        "text": "Chain-merge scoring, where each step in a chain scores more, is presented as rewarding planning, such as keeping tiles ordered from big to small. This is the site's own description.",
+        "sources": [
+          "https://2048.club/snake"
+        ]
+      },
+      {
+        "group": "likes",
+        "text": "A turn-based version is pitched around planning many moves ahead and eating and merging the right tiles in the right order. This is the developer's marketing copy.",
+        "sources": [
+          "https://robotonicgames.com/204snake"
+        ]
+      }
+    ],
+    "generatedAt": "2026-12-03T13:13:39.021Z"
+  },
+  "sources": [
+    "https://store.playstation.com/en-us/product/UB0752-PPSA31252_00-0556766955147975",
+    "https://play.google.com/store/apps/details?id=fun.snake2048&hl=en_NZ&referrer=utm_source%3Dgoogle%26utm_medium%3Dorganic%26utm_term%3Dsnake+x+2048+wish",
+    "https://2048.club/snake",
+    "https://robotonicgames.com/204snake"
+  ]
+}
