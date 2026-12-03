@@ -3,7 +3,7 @@ import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { api } from "../../web/api";
 import { useApi } from "../../web/hooks";
-import { Badge, Card, Empty, ErrorState, FixtureBadge, Loading, Notice, Page, PageHeader } from "../../components/ui";
+import { Badge, Card, Empty, ErrorState, Loading, Page, PageHeader } from "../../components/ui";
 import { CreateJam } from "../../components/jams/CreateJam";
 import { JamEntries, StatusBadge } from "../../components/jams/JamEntries";
 
@@ -23,10 +23,9 @@ function JamsView() {
     <Page>
       <PageHeader title="Merge Jams" subtitle="Themed build events. Members vote for entries. Badge and featured spot only, no money." />
       {communityId && <div className="mb-4"><Badge tone="amber">filtered by community</Badge></div>}
-      {jams.fixture && <div className="mb-4"><Notice tone="warn">Showing fixture data: the jams API was not reachable.</Notice></div>}
       <div className="grid gap-6 lg:grid-cols-[2fr_3fr]">
         <div className="space-y-6">
-          <Card title="Jams" action={<FixtureBadge show={jams.fixture} />}>
+          <Card title="Jams">
             {jams.loading && !jams.data && <Loading label="Loading jams" />}
             {jams.error && <ErrorState message={jams.error} onRetry={jams.reload} />}
             {jams.data && list.length === 0 && <Empty title="No jams yet" hint="A community creator can start one below." />}

@@ -1,12 +1,12 @@
 "use client";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import type { ProjectView } from "../../contracts/api";
 import { PRICES } from "../../contracts/rules";
+import { api } from "../../web/api";
 import type { DevlogItem } from "../../web/api";
-import { knownReleases } from "../../web/releases-store";
-import { Badge, Button, Card, Empty, Field, Input, Money, Notice, Textarea } from "../ui";
-import { demoUrl } from "./helpers";
+import { useAction } from "../../web/hooks";
+import { Badge, Button, Card, Empty, Field, Money, Notice, Textarea } from "../ui";
+import { demoUrl, newestPublishedBeta } from "./helpers";
 
 export function AccessBadges({ access }: { access: ProjectView["access"] }) {
   const items: [string, boolean][] = [
@@ -61,39 +61,35 @@ export function Devlogs({ logs, canSeeBackers }: { logs: DevlogItem[]; canSeeBac
   );
 }
 
-const REPORTS_KEY = "mergeyard.reports";
-
 export function ReportButton({ projectId }: { projectId: string }) {
   const [open, setOpen] = useState(false);
-  const [note, setNote] = useState("");
-  const [done, setDone] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [reason, setReason] = useState("");
+  const [localError, setLocalError] = useState<string | null>(null);
+  const report = useAction((r: string) => api.reportProject(projectId, r));
+  const sent = report.data !== null && !report.error;
 
-  function submit() {
-    try {
-      const list = JSON.parse(localStorage.getItem(REPORTS_KEY) ?? "[]") as unknown;
-      const arr = Array.isArray(list) ? list : [];
-      arr.push({ projectId, reason: "no right to share this code/assets", note: note.trim().slice(0, 500), at: new Date().toISOString() });
-      localStorage.setItem(REPORTS_KEY, JSON.stringify(arr.slice(-50)));
-      setDone(true); setOpen(false); setNote(""); setError(null);
-    } catch {
-      setError("Could not store the report in this browser.");
-    }
+  async function submit() {
+    const text = reason.trim();
+    if (text.length < 3 || text.length > 500) { setLocalError("Describe the problem in 3 to 500 characters."); return; }
+    setLocalError(null);
+    const r = await report.run(text);
+    if (r.ok) { setOpen(false); setReason(""); }
   }
 
   return (
     <div>
-      {done && <Notice tone="success">Report recorded locally in this demo. There is no moderation backend yet, so nobody has been notified.</Notice>}
-      {!open && <Button variant="ghost" className="mt-2" onClick={() => { setOpen(true); setDone(false); }}>Report this project</Button>}
+      {sent && <div className="mt-2"><Notice tone="success">Report sent. Thank you.</Notice></div>}
+      {!open && <Button variant="ghost" className="mt-2" onClick={() => { setOpen(true); setLocalError(null); report.reset(); }}>Report this project</Button>}
       {open && (
         <div className="mt-2 space-y-3 rounded-lg border border-line bg-surface-2 p-3">
           <p className="font-semibold text-ink">Report: no right to share this code/assets</p>
-          <Field label="Details (optional)" hint="Recorded locally in this demo only. Do not include secrets.">
-            <Textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} />
+          <Field label="Reason (required)" hint="3 to 500 characters. Do not include secrets.">
+            <Textarea value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} required />
           </Field>
-          {error && <Notice tone="error">{error}</Notice>}
+          {localError && <Notice tone="error">{localError}</Notice>}
+          {report.error && <Notice tone="error">{report.error}</Notice>}
           <div className="flex gap-2">
-            <Button variant="danger" onClick={submit}>Send report</Button>
+            <Button variant="danger" loading={report.pending} disabled={reason.trim().length < 3} onClick={() => void submit()}>Send report</Button>
             <Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
           </div>
         </div>
@@ -115,14 +111,16 @@ export function DemoFrame({ releaseId }: { releaseId: string }) {
   );
 }
 
-export function PlayCard({ projectId, access }: { projectId: string; access: ProjectView["access"] }) {
-  const router = useRouter();
-  const [rid, setRid] = useState("");
-  const releases = typeof window === "undefined" ? [] : knownReleases(projectId).filter((r) => r.stage === "beta");
-  const newest = releases.length ? releases[releases.length - 1]! : null;
-  const q = `?p=${encodeURIComponent(projectId)}`;
+/** Releases come from ProjectView.releases (published ones, newest first). Never from browser state. */
+export function publishedReleases(project: ProjectView) {
+  return project.releases ?? [];
+}
 
-  if (!access.sandbox) {
+export function PlayCard({ project }: { project: ProjectView }) {
+  const releases = publishedReleases(project);
+  const q = `?p=${encodeURIComponent(project.id)}`;
+
+  if (!project.access.sandbox) {
     return (
       <Card title="Play the beta">
         <div className="mb-2 flex items-center gap-2"><Badge tone="amber">Premium</Badge><Badge>locked</Badge></div>
@@ -132,21 +130,36 @@ export function PlayCard({ projectId, access }: { projectId: string; access: Pro
       </Card>
     );
   }
+  const newest = newestPublishedBeta(releases.map((r) => ({ ...r, published: true })));
   return (
     <Card title="Play the beta" action={<Badge tone="teal">Premium: sandbox access</Badge>}>
       {newest ? (
         <div className="space-y-2">
-          <p className="text-muted">Newest beta known in this browser: version {newest.version}.</p>
+          <p className="text-muted">Newest published beta: version {newest.version}.</p>
           <Button href={`/play/${encodeURIComponent(newest.id)}${q}`}>Play beta {newest.version}</Button>
         </div>
+      ) : releases.length === 0 ? (
+        <Empty title="No published release yet" hint="The developer has not published a release for this project." />
       ) : (
-        <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); if (rid.trim()) router.push(`/play/${encodeURIComponent(rid.trim())}${q}`); }}>
-          <p className="text-muted">No beta release is known in this browser. Paste the release id from the developer.</p>
-          <Field label="Release id"><Input value={rid} onChange={(e) => setRid(e.target.value)} placeholder="rel_..." /></Field>
-          <Button type="submit" disabled={!rid.trim()}>Open sandbox</Button>
-        </form>
+        <Empty title="No published beta yet" hint="Only stable releases are published so far." />
       )}
-      <p className="mt-3 text-xs text-muted">Release list: releases created in this browser (a documented workaround; there is no list route yet).</p>
+    </Card>
+  );
+}
+
+export function StableBuilds({ project }: { project: ProjectView }) {
+  const stable = publishedReleases(project).filter((r) => r.stage === "stable");
+  if (!project.access.stable || stable.length === 0) return null;
+  return (
+    <Card title="Stable builds">
+      <ul className="space-y-1">
+        {stable.map((r) => (
+          <li key={r.id} className="flex items-center gap-2 text-sm">
+            <span className="font-semibold text-ink">v{r.version}</span><Badge tone="teal">stable</Badge><Badge>checked</Badge>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-2 text-xs text-muted">Included with your access. The developer shares how to run it.</p>
     </Card>
   );
 }
