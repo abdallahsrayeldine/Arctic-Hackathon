@@ -1,6 +1,7 @@
 // Live check for boat. Run: tsx --env-file=.env.local scripts/smoke-boat.ts
 // Never prints keys or sandbox URLs.
 import { readFileSync } from "node:fs";
+import { probeHosted } from "../src/sandbox/hosted-probe";
 import { createBoatClient, BoatProviderNotConfiguredError } from "../src/sandbox/boat-client";
 
 const client = createBoatClient();
@@ -24,12 +25,12 @@ try {
   console.log("setup status:", info.setupStatus, info.setupError ? "(setup error present)" : "");
   const url = await client.host(id, 8080);
   if (url.startsWith("http")) {
-    const r = await fetch(url, { method: "HEAD" }).catch(() => null);
+    const r = await probeHosted(url).catch(() => null);
     if (!r) console.log("host fetch failed");
     else {
-      console.log("host status:", r.status);
-      console.log("X-Frame-Options present:", r.headers.has("x-frame-options"));
-      console.log("CSP frame-ancestors present:", /frame-ancestors/i.test(r.headers.get("content-security-policy") ?? ""));
+      console.log("host status:", r.status, "bytes:", r.bytes);
+      console.log("X-Frame-Options present:", r.xFrameOptions !== null);
+      console.log("CSP frame-ancestors present:", r.frameAncestors);
     }
   } else console.log("host returned non-http (mock) value");
   try {
