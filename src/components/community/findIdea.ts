@@ -8,7 +8,7 @@ export async function findIdea(ideaId: string, communityId?: string | null): Pro
     const r = await api.ideas(communityId);
     if (!r.ok) return r;
     const hit = r.data.find((i) => i.id === ideaId);
-    if (hit) return { ok: true, data: hit, fixture: r.fixture };
+    if (hit) return { ok: true, data: hit };
   }
   const cs = await api.communities();
   if (!cs.ok) return cs;
@@ -17,7 +17,7 @@ export async function findIdea(ideaId: string, communityId?: string | null): Pro
     const r = await api.ideas(c.id);
     if (!r.ok) continue;
     const hit = r.data.find((i) => i.id === ideaId);
-    if (hit) return { ok: true, data: hit, fixture: r.fixture };
+    if (hit) return { ok: true, data: hit };
   }
   return notFound;
 }

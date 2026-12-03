@@ -3,7 +3,7 @@ import { useState, type FormEvent } from "react";
 import { api } from "../../web/api";
 import { useAction, useApi } from "../../web/hooks";
 import type { IdeaView } from "../../contracts/api";
-import { Button, Card, Field, FixtureBadge, Input, Loading, Notice, Textarea } from "../ui";
+import { Button, Card, Field, Input, Loading, Notice, Textarea } from "../ui";
 
 /** "Adopt as project": developers turn an idea into a project. */
 export function AdoptForm({ idea }: { idea: IdeaView }) {
@@ -20,11 +20,11 @@ export function AdoptForm({ idea }: { idea: IdeaView }) {
   }
 
   return (
-    <Card title="Adopt as project" action={<FixtureBadge show={create.fixture} />}>
+    <Card title="Adopt as project">
       {me.loading && !me.data && <Loading label="Checking persona" />}
       {!me.loading && !isDev && (
         <Notice tone="warn">
-          Only developers can adopt an idea. {me.data ? `You are ${me.data.name} (${me.data.role}).` : "You are browsing as a visitor."} Switch to Dev in the top bar.
+          Only developers can adopt an idea. {me.data ? `You are ${me.data.name} (${me.data.role}).` : "You are browsing as a visitor."} Switch to a developer persona in the top bar.
         </Notice>
       )}
       {isDev && !create.data && (

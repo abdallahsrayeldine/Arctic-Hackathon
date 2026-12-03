@@ -8,23 +8,36 @@
   var overlay = document.getElementById("overlay");
   var overlayText = document.getElementById("overlay-text");
   var overlayTitle = document.getElementById("overlay-title");
+  var overlayBtn = document.getElementById("restart");
   var TICK = 170;
   var st, best = 0, queued = null, timer = null, paused = false, scoreHidden = false;
 
   var COLORS = { 2: "#2dd4bf", 4: "#5eead4", 8: "#f5a524", 16: "#fb923c", 32: "#f87171", 64: "#e879f9", 128: "#a78bfa", 256: "#60a5fa", 512: "#34d399", 1024: "#facc15", 2048: "#ffffff" };
   function colorFor(v) { return COLORS[v] || "#ffffff"; }
 
-  function start() {
+  // Ready state: board drawn, nothing moves until the first direction input (or Space / the Start button).
+  function ready() {
+    clearInterval(timer);
     st = L.newGame({ size: 10 });
     queued = null; paused = false; scoreHidden = false;
-    overlay.classList.add("hidden");
+    overlayTitle.textContent = "READY";
+    overlayTitle.className = "ok";
+    overlayText.textContent = "Press an arrow key, WASD, swipe or a D-pad button to start";
+    overlayBtn.textContent = "Start (space)";
+    overlay.classList.remove("hidden");
     renderScores(); draw();
+  }
+
+  function go(d) {
+    if (!L.begin(st, d)) return;
+    overlay.classList.add("hidden");
+    draw();
     clearInterval(timer);
     timer = setInterval(tick, TICK);
   }
 
   function tick() {
-    if (paused || st.over) return;
+    if (!L.shouldTick(st, paused)) return;
     var res = L.step(st, queued);
     queued = null;
     if (res.moved) scoreHidden = false; // revealed again on the next move
@@ -38,6 +51,8 @@
     if (st.score > best) best = st.score;
     renderScores();
     overlayTitle.textContent = "GAME OVER";
+    overlayTitle.className = "";
+    overlayBtn.textContent = "Restart (space)";
     overlayText.textContent = "Score " + st.score + " | best this session " + best;
     overlay.classList.remove("hidden");
   }
@@ -94,10 +109,14 @@
     }
   }
 
-  function dir(d) { if (!st.over && !paused) queued = d; }
+  function dir(d) {
+    if (st.over) return;
+    if (!st.started) { go(d); return; }
+    if (!paused) queued = d;
+  }
 
   function togglePause() {
-    if (st.over) return;
+    if (st.over || !st.started) return;
     paused = !paused;
     if (paused) scoreHidden = true;
     renderScores(); draw();
@@ -106,22 +125,23 @@
   var KEYS = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", w: "up", s: "down", a: "left", d: "right", W: "up", S: "down", A: "left", D: "right" };
   window.addEventListener("keydown", function (e) {
     if (KEYS[e.key]) { dir(KEYS[e.key]); e.preventDefault(); }
-    else if (e.key === " " || e.code === "Space") { start(); e.preventDefault(); }
+    else if (e.key === " " || e.code === "Space") { if (!st.started) go(); else ready(); e.preventDefault(); }
     else if (e.key === "p" || e.key === "P") togglePause();
   });
 
-  document.getElementById("restart").addEventListener("click", start);
+  document.getElementById("restart").addEventListener("click", function () { if (!st.started) go(); else ready(); });
   Array.prototype.forEach.call(document.querySelectorAll(".dpad button"), function (b) {
     b.addEventListener("click", function () { dir(b.getAttribute("data-dir")); });
   });
 
+  var wrap = document.querySelector(".board-wrap");
   var sx = 0, sy = 0;
-  canvas.addEventListener("touchstart", function (e) { var t = e.touches[0]; sx = t.clientX; sy = t.clientY; }, { passive: true });
-  canvas.addEventListener("touchend", function (e) {
+  wrap.addEventListener("touchstart", function (e) { var t = e.touches[0]; sx = t.clientX; sy = t.clientY; }, { passive: true });
+  wrap.addEventListener("touchend", function (e) {
     var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
     if (Math.max(Math.abs(dx), Math.abs(dy)) < 20) return;
     dir(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up"));
   }, { passive: true });
 
-  start();
+  ready();
 })();
