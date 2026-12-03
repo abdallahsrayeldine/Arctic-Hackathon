@@ -4,9 +4,9 @@ import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api } from "../../../web/api";
 import { useAction, useApi } from "../../../web/hooks";
-import { Badge, Button, Card, ErrorState, FixtureBadge, Loading, Notice, Page, PageHeader } from "../../../components/ui";
+import { Badge, Button, Card, ErrorState, Loading, Notice, Page, PageHeader } from "../../../components/ui";
 import { BackerCard, GoalCard, RewardsCard, TierCard } from "../../../components/project/Funding";
-import { AccessBadges, DemoFrame, Devlogs, PlayCard, ReportButton } from "../../../components/project/Community";
+import { AccessBadges, DemoFrame, Devlogs, PlayCard, ReportButton, StableBuilds } from "../../../components/project/Community";
 
 export default function ProjectPage() {
   const params = useParams<{ id: string }>();
@@ -35,7 +35,6 @@ export default function ProjectPage() {
         subtitle={p.summary}
         actions={
           <>
-            <FixtureBadge show={project.fixture || devlogs.fixture} />
             <Button variant={following ? "ghost" : "teal"} loading={follow.pending} onClick={toggleFollow}>
               {following ? "Following (click to unfollow)" : "Follow"}
             </Button>
@@ -59,7 +58,8 @@ export default function ProjectPage() {
         </div>
         <div className="space-y-6">
           <RewardsCard rewards={p.rewards} />
-          <PlayCard projectId={p.id} access={p.access} />
+          <PlayCard project={p} />
+          <StableBuilds project={p} />
           {p.demoReleaseId && <DemoFrame releaseId={p.demoReleaseId} />}
           <Card title="Rights">
             <p className="text-sm text-muted">

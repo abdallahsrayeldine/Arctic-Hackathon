@@ -5,7 +5,7 @@ import { useAction } from "../../../web/hooks";
 import { COMMISSION, PRICES } from "../../../contracts/rules";
 import { formatMoney, splitExample, splitStatusLabel } from "../../../web/format";
 import { safeHttpUrl } from "../../../web/safe-url";
-import { Badge, Button, Card, FixtureBadge, Notice, Page, PageHeader } from "../../../components/ui";
+import { Badge, Button, Card, Notice, Page, PageHeader } from "../../../components/ui";
 
 function Example({ label, cents, percent }: { label: string; cents: number; percent: number }) {
   const s = splitExample(cents, percent);
@@ -18,10 +18,10 @@ function Example({ label, cents, percent }: { label: string; cents: number; perc
   );
 }
 
-function StoreResultCard({ result, fixture }: { result: StoreResult; fixture: boolean }) {
+function StoreResultCard({ result }: { result: StoreResult }) {
   const claimHref = safeHttpUrl(result.claimUrl);
   return (
-    <Card title="Your store is ready" action={<FixtureBadge show={fixture} />}>
+    <Card title="Your store is ready">
       <div className="space-y-4">
         <div className="flex flex-wrap items-center gap-3">
           <span className="text-muted">Revenue split:</span>
@@ -46,7 +46,7 @@ function StoreResultCard({ result, fixture }: { result: StoreResult; fixture: bo
           )}
           <p className="text-sm text-muted">
             {result.claimToken
-              ? "A claim token was issued and is stored on the server. It is not shown here."
+              ? "A claim token was issued for this store. It is not shown on this page."
               : "No claim token was issued."}
           </p>
         </div>
@@ -75,7 +75,7 @@ export default function OnboardPage() {
         back={{ href: "/developer", label: "Developer dashboard" }}
       />
       {create.data ? (
-        <StoreResultCard result={create.data} fixture={create.fixture} />
+        <StoreResultCard result={create.data} />
       ) : (
         <form onSubmit={submit} className="grid gap-6 lg:grid-cols-2">
           <Card title="Commission">

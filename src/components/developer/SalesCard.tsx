@@ -1,13 +1,13 @@
 "use client";
 import type { DashboardView } from "../../contracts/api";
 import { splitStatusLabel } from "../../web/format";
-import { Badge, Card, Empty, FixtureBadge, Money } from "../ui";
+import { Badge, Card, Empty, Money } from "../ui";
 
-export function SalesCard({ sales, fixture }: { sales: DashboardView["sales"]; fixture: boolean }) {
+export function SalesCard({ sales }: { sales: DashboardView["sales"] }) {
   const total = sales.reduce((a, s) => a + s.amountCents, 0);
   const share = sales.reduce((a, s) => a + s.commissionCents, 0);
   return (
-    <Card title="Sales" action={<FixtureBadge show={fixture} />}>
+    <Card title="Sales">
       {sales.length === 0 ? (
         <Empty title="No sales yet" hint="Payments from supporters in your store show up here once the webhook arrives." />
       ) : (

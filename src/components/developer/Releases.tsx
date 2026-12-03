@@ -2,9 +2,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { api } from "../../web/api";
 import { useAction, useApi } from "../../web/hooks";
-import { knownReleases, rememberRelease, type KnownRelease } from "../../web/releases-store";
 import type { ReleaseView } from "../../contracts/api";
-import { Badge, Button, Field, FixtureBadge, Input, Loading, Notice, Select } from "../ui";
+import { Badge, Button, Field, Input, Loading, Notice, Select } from "../ui";
 
 const statusTone = { pending: "neutral", running: "amber", passed: "teal", needs_fixes: "red" } as const;
 const statusLabel = { pending: "check pending", running: "check running", passed: "check passed", needs_fixes: "needs fixes" } as const;
@@ -42,11 +41,15 @@ function ReleaseReport({ report }: { report: NonNullable<ReleaseView["report"]> 
   );
 }
 
-function ReleaseItem({ known }: { known: KnownRelease }) {
-  const rel = useApi(() => api.release(known.id), [known.id]);
-  const test = useAction(() => api.testRelease(known.id));
-  const r = rel.data;
-  const active = r?.checkStatus === "pending" || r?.checkStatus === "running";
+type ReleaseSeed = Pick<ReleaseView, "id" | "version" | "stage"> & Partial<ReleaseView>;
+
+function ReleaseItem({ seed, projectId }: { seed: ReleaseSeed; projectId: string }) {
+  // The project list only carries id, version and stage. The single-release route returns check status and report.
+  const rel = useApi(() => api.release(seed.id), [seed.id]);
+  const test = useAction(() => api.testRelease(seed.id));
+  const r = { ...seed, ...(rel.data ?? {}) };
+  const status = r.checkStatus;
+  const active = status === "pending" || status === "running";
 
   useEffect(() => {
     if (!active) return;
@@ -63,31 +66,30 @@ function ReleaseItem({ known }: { known: KnownRelease }) {
   return (
     <li className="space-y-3 rounded-xl border border-line bg-surface-2 p-4">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="font-display text-lg">v{r?.version ?? known.version}</span>
-        <Badge tone={(r?.stage ?? known.stage) === "stable" ? "teal" : "violet"}>{r?.stage ?? known.stage}</Badge>
-        {r && <Badge tone={statusTone[r.checkStatus]}>{statusLabel[r.checkStatus]}</Badge>}
-        {r && <Badge tone={r.published ? "teal" : "neutral"}>{r.published ? "published" : "not published"}</Badge>}
-        <FixtureBadge show={rel.fixture || test.fixture} />
+        <span className="font-display text-lg">v{r.version}</span>
+        <Badge tone={r.stage === "stable" ? "teal" : "violet"}>{r.stage}</Badge>
+        {status && <Badge tone={statusTone[status]}>{statusLabel[status]}</Badge>}
+        {r.published !== undefined && <Badge tone={r.published ? "teal" : "neutral"}>{r.published ? "published" : "not published"}</Badge>}
       </div>
-      {rel.loading && !r && <Loading label="Loading release" />}
+      {rel.loading && !rel.data && <Loading label="Loading check status and report" />}
       {rel.error && <Notice tone="error">{rel.error}</Notice>}
-      {r?.checkStatus === "needs_fixes" && (
+      {status === "needs_fixes" && (
         <Notice tone="error">Publishing is blocked: the release check found problems. Fix them and create a new release.</Notice>
       )}
-      {active && <Notice tone="info">The release check is {r?.checkStatus}. This view refreshes automatically.</Notice>}
-      {r?.report ? <ReleaseReport report={r.report} /> : r && !active && <p className="text-sm text-muted">No report yet.</p>}
+      {active && <Notice tone="info">The release check is {status}. This view refreshes automatically.</Notice>}
+      {r.report ? <ReleaseReport report={r.report} /> : rel.data && !active && <p className="text-sm text-muted">No report yet.</p>}
       {test.error && <Notice tone="error">{test.error}</Notice>}
       <div className="flex flex-wrap items-center gap-2">
         <Button variant="ghost" loading={test.pending} onClick={runTest}>Run agent test</Button>
         <Button variant="ghost" onClick={() => rel.reload()}>Refresh</Button>
-        <Button variant="teal" href={`/play/${encodeURIComponent(known.id)}`}>Play</Button>
+        <Button variant="teal" href={`/play/${encodeURIComponent(seed.id)}?p=${encodeURIComponent(projectId)}`}>Play</Button>
         <span className="text-sm text-muted">Playing in the sandbox needs a Premium entitlement, even for the owner.</span>
       </div>
     </li>
   );
 }
 
-function ReleaseForm({ projectId, onCreated }: { projectId: string; onCreated: (r: KnownRelease) => void }) {
+function ReleaseForm({ projectId, onCreated }: { projectId: string; onCreated: (r: ReleaseView) => void }) {
   const [version, setVersion] = useState("0.1.0");
   const [stage, setStage] = useState<"beta" | "stable">("beta");
   const [repoUrl, setRepoUrl] = useState("");
@@ -99,19 +101,12 @@ function ReleaseForm({ projectId, onCreated }: { projectId: string; onCreated: (
     e.preventDefault();
     if (!rights) return;
     const res = await create.run({ projectId, version: version.trim(), stage, repoUrl: repoUrl.trim(), subdir: subdir.trim(), rightsConfirmed: true });
-    if (res.ok) {
-      const k: KnownRelease = { id: res.data.id, projectId, version: res.data.version, stage: res.data.stage };
-      rememberRelease(k);
-      onCreated(k);
-    }
+    if (res.ok) onCreated(res.data);
   }
 
   return (
     <form onSubmit={submit} className="space-y-3 rounded-xl border border-line bg-bg p-4">
-      <div className="flex items-center gap-2">
-        <h4 className="font-semibold">New release</h4>
-        <FixtureBadge show={create.fixture} />
-      </div>
+      <h4 className="font-semibold">New release</h4>
       <div className="grid gap-3 md:grid-cols-2">
         <Field label="Version"><Input value={version} onChange={(e) => setVersion(e.target.value)} required /></Field>
         <Field label="Stage">
@@ -134,21 +129,20 @@ function ReleaseForm({ projectId, onCreated }: { projectId: string; onCreated: (
   );
 }
 
+/** The owner's full release list (published or not, with check status) from GET /api/projects/:id/releases. */
 export function ProjectReleases({ projectId }: { projectId: string }) {
-  const [list, setList] = useState<KnownRelease[]>([]);
-  useEffect(() => { setList(knownReleases(projectId)); }, [projectId]);
+  const list = useApi(() => api.projectReleases(projectId), [projectId]);
+  const rows: ReleaseSeed[] = list.data ?? [];
 
   return (
     <div className="space-y-4">
-      <ReleaseForm projectId={projectId} onCreated={() => setList(knownReleases(projectId))} />
+      <ReleaseForm projectId={projectId} onCreated={() => list.reload()} />
       <div>
-        <h4 className="mb-1 font-semibold">Releases</h4>
-        <p className="mb-2 text-xs text-muted">Releases created in this browser (workaround until a releases list route exists).</p>
-        {list.length === 0 ? (
-          <p className="text-sm text-muted">No releases created in this browser yet.</p>
-        ) : (
-          <ul className="space-y-3">{list.map((k) => <ReleaseItem key={k.id} known={k} />)}</ul>
-        )}
+        <h4 className="mb-2 font-semibold">Releases</h4>
+        {list.loading && !list.data && <Loading label="Loading releases" />}
+        {list.error && <Notice tone="error">{list.error}</Notice>}
+        {!list.loading && !list.error && rows.length === 0 && <p className="text-sm text-muted">No releases yet. Create the first one above.</p>}
+        {rows.length > 0 && <ul className="space-y-3">{rows.map((x) => <ReleaseItem key={x.id} seed={x} projectId={projectId} />)}</ul>}
       </div>
     </div>
   );

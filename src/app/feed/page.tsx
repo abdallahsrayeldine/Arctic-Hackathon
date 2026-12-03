@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { api } from "../../web/api";
 import { useApi } from "../../web/hooks";
-import { Badge, Button, Card, Empty, ErrorState, FixtureBadge, Loading, Notice, Page, PageHeader } from "../../components/ui";
+import { Badge, Button, Card, Empty, ErrorState, Loading, Notice, Page, PageHeader } from "../../components/ui";
 
 const fmt = (iso?: string) => {
   if (!iso) return "";
@@ -21,8 +21,7 @@ export default function FeedPage() {
   return (
     <Page>
       <PageHeader title="Your feed" subtitle="Devlogs and updates from the projects you follow, newest first." />
-      {feed.fixture && <div className="mb-4"><Notice tone="warn">Showing fixture data: the feed API was not reachable.</Notice></div>}
-      <Card title="Followed projects" action={<FixtureBadge show={feed.fixture} />}>
+      <Card title="Followed projects">
         {feed.loading && !feed.data && <Loading label="Loading feed" />}
         {feed.error && (
           <div className="space-y-3">

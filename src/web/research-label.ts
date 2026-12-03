@@ -20,3 +20,8 @@ export function radarVerdict(items: readonly NotedItem[], mockRun: boolean): str
   if (items.length > 0) return "similar found";
   return mockRun ? "no close match found in mock data" : "no close match found";
 }
+
+/** Whether a research result has anything to date-stamp; an empty cached result carries an epoch date (1970) that must not be shown. */
+export function hasResearchResults(items: readonly NotedItem[] | null | undefined): boolean {
+  return !!items && items.length > 0;
+}

@@ -3,7 +3,7 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../../../web/api";
 import { Button, Card, Loading, Notice, Page, PageHeader } from "../../../components/ui";
-import { accessFlagFor, readPendingCheckout } from "../../../components/project/helpers";
+import { accessFlagFor, isPersonaError, PERSONA_HINT, readPendingCheckout } from "../../../components/project/helpers";
 
 const POLL_MS = 2000;
 const MAX_POLLS = 30; // about 60 seconds
@@ -19,7 +19,6 @@ type State =
 
 function SuccessInner() {
   const sp = useSearchParams();
-  const fixture = sp.get("fixture") === "1";
   const [target, setTarget] = useState<Target | null>(null);
   const [state, setState] = useState<State>({ s: "checking", tries: 0 });
   const [round, setRound] = useState(0);
@@ -28,9 +27,9 @@ function SuccessInner() {
   // Resolve which project/tier to check: query first, then what this tab remembered before redirecting.
   useEffect(() => {
     const pending = readPendingCheckout();
-    const qp = sp.get("p");
+    const qp = sp.get("projectId") ?? sp.get("p");
     const qt = sp.get("tier");
-    if (!qp && (sp.get("kind") === "pro" || (pending?.kind === "pro"))) { setTarget({ kind: "pro" }); return; }
+    if (!qp && (sp.get("pro") === "1" || sp.get("kind") === "pro" || (pending?.kind === "pro"))) { setTarget({ kind: "pro" }); return; }
     const tp = pending?.kind === "tier" ? pending : null;
     const tier: Tier = qt === "beta" || qt === "premium" || qt === "backer" ? qt : tp?.tier ?? "backer";
     const projectId = qp ?? tp?.projectId ?? null;
@@ -46,8 +45,9 @@ function SuccessInner() {
       setState({ s: "checking", tries: i });
       const r = await api.project(projectId);
       if (cancelled.current) return;
-      if (r.ok && !r.fixture && r.data.access[flag]) { setState({ s: "granted" }); return; }
-      if (!r.ok && (r.error.code === "not_found" || r.error.code === "unauthorized")) { setState({ s: "error", message: r.error.message }); return; }
+      if (r.ok && r.data.access[flag]) { setState({ s: "granted" }); return; }
+      if (!r.ok && isPersonaError(r.error.code)) { setState({ s: "error", message: PERSONA_HINT }); return; }
+      if (!r.ok && r.error.code === "not_found") { setState({ s: "error", message: r.error.message }); return; }
       await new Promise((res) => setTimeout(res, POLL_MS));
     }
     if (!cancelled.current) setState({ s: "timeout" });
@@ -60,20 +60,20 @@ function SuccessInner() {
       setState({ s: "checking", tries: i });
       const r = await api.me();
       if (cancelled.current) return;
-      if (r.ok && !r.fixture && r.data.developer.plan === "pro") { setState({ s: "granted" }); return; }
-      if (!r.ok && r.error.code === "unauthorized") { setState({ s: "error", message: r.error.message }); return; }
+      if (r.ok && r.data.developer.plan === "pro") { setState({ s: "granted" }); return; }
+      if (!r.ok && isPersonaError(r.error.code)) { setState({ s: "error", message: PERSONA_HINT }); return; }
       await new Promise((res) => setTimeout(res, POLL_MS));
     }
     if (!cancelled.current) setState({ s: "timeout" });
   }, []);
 
   useEffect(() => {
-    if (!target || fixture) return;
+    if (!target) return;
     if (target.kind === "pro") { void pollPro(); return () => { cancelled.current = true; }; }
     if (!target.projectId) return;
     void poll(target.projectId, target.tier);
     return () => { cancelled.current = true; };
-  }, [target, fixture, poll, pollPro, round]);
+  }, [target, poll, pollPro, round]);
 
   const tierTarget = target?.kind === "tier" ? target : null;
   const pid = tierTarget?.projectId ?? null;
@@ -83,20 +83,14 @@ function SuccessInner() {
   return (
     <Page className="max-w-3xl">
       <PageHeader title="Checkout" subtitle="We confirm your payment with the server. The address alone never grants access." />
-      {fixture && (
-        <div className="space-y-4">
-          <Notice tone="warn">Fixture checkout: no real payment happened, access is not granted.</Notice>
-          <div className="flex gap-3"><Button href={projectHref}>Back to project</Button><Button variant="ghost" href="/">Home</Button></div>
-        </div>
-      )}
-      {!fixture && !target && <Loading label="Reading your checkout" />}
-      {!fixture && tierTarget && !tierTarget.projectId && (
+      {!target && <Loading label="Reading your checkout" />}
+      {tierTarget && !tierTarget.projectId && (
         <Card>
           <p className="text-muted">We do not know which project this payment was for, so we cannot check your access from here. Open the project page and look at your access badges.</p>
           <div className="mt-4"><Button href="/">Home</Button></div>
         </Card>
       )}
-      {!fixture && watching && state.s === "checking" && (
+      {watching && state.s === "checking" && (
         <Card>
           <Loading label={`Checking (${state.tries}/${MAX_POLLS})`} />
           <p className="text-sm text-muted">
@@ -106,13 +100,13 @@ function SuccessInner() {
           </p>
         </Card>
       )}
-      {!fixture && target?.kind === "pro" && state.s === "granted" && (
+      {target?.kind === "pro" && state.s === "granted" && (
         <div className="space-y-4">
           <Notice tone="success">Pro is active. Your Pro limits and Premium sales are now available.</Notice>
           <div className="flex flex-wrap gap-3"><Button href="/developer">Open the developer dashboard</Button></div>
         </div>
       )}
-      {!fixture && tierTarget?.projectId && state.s === "granted" && (
+      {tierTarget?.projectId && state.s === "granted" && (
         <div className="space-y-4">
           <Notice tone="success">
             {tierTarget.hadAccess
@@ -127,7 +121,7 @@ function SuccessInner() {
           </div>
         </div>
       )}
-      {!fixture && watching && state.s === "timeout" && (
+      {watching && state.s === "timeout" && (
         <div className="space-y-4">
           <Notice tone="warn">
             {target?.kind === "pro"
@@ -140,7 +134,7 @@ function SuccessInner() {
           </div>
         </div>
       )}
-      {!fixture && watching && state.s === "error" && (
+      {watching && state.s === "error" && (
         <div className="space-y-4">
           <Notice tone="error">{state.message}</Notice>
           <div className="flex gap-3">
