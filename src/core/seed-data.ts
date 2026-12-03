@@ -24,6 +24,7 @@ export async function resetDb(db: Db): Promise<void> {
     db.reward.deleteMany(),
     db.devlog.deleteMany(),
     db.follow.deleteMany(),
+    db.report.deleteMany(),
     db.jamVote.deleteMany(),
     db.jamEntry.deleteMany(),
     db.jam.deleteMany(),

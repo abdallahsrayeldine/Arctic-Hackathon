@@ -12,6 +12,8 @@ export const Body = {
   project: z.object({ communityId: z.string(), ideaId: z.string().nullable(), name: z.string().min(2), summary: z.string(), repoUrl: z.string().url() }),
   devlog: z.object({ title: z.string().min(1), body: z.string().min(1), visibility: z.enum(["public", "backers"]) }),
   reward: z.object({ minAmount: z.number().int().positive(), description: z.string().min(1), quantity: z.number().int().positive().nullable() }),
+  /** "I report that the developer has no right to share this code or these assets" (content rules). */
+  report: z.object({ reason: z.string().trim().min(3).max(500) }),
   goal: z.object({ goalAmount: z.number().int().positive(), goalTitle: z.string().min(1) }),
   jamEntry: z.object({ projectId: z.string() }),
   jamVote: z.object({ projectId: z.string() }),
