@@ -15,7 +15,7 @@ Variables: KEENABLE_API_KEY, ANTHROPIC_API_KEY, BOAT_API_KEY, DEMO_ORIGIN, APP_U
 
 <read_first>docs/BASE_PLAN.md, src/contracts/*, https://docs.keenable.ai, https://docs.boat.dev/llms.txt (docs win over this file)</read_first>
 
-<owns>src/intel/, src/sandbox/, src/app/api/ideas/[id]/pulse, radar, developers/search, releases, play, webhooks/keenable, scripts/smoke-{keenable,claude,boat}.ts, scripts/demo-server.mjs, tests/intel/.</owns>
+<owns>pitch-deck/, src/intel/, src/sandbox/, src/app/api/ideas/[id]/pulse, radar, developers/search, releases, play, webhooks/keenable, scripts/smoke-{keenable,claude,boat}.ts, scripts/demo-server.mjs, tests/intel/.</owns>
 
 <partner_facts note="from research this morning; confirm before relying">
 Keenable https://api.keenable.ai, header X-API-Key. Keyless /v1/search/public and /v1/fetch/public need X-Keenable-Title. Unknown params → 400.
