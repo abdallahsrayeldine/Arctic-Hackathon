@@ -119,10 +119,10 @@ export const api = {
   voteJam: (jamId: string, projectId: string) => post<JamEntryItem>(`/api/jams/${id(jamId)}/vote`, { projectId }, () => ({ projectId, votes: 1 })),
 
   // Commerce (A3). May be absent on main: fixtures keep the demo flow clickable.
-  createStore: (b: { commissionPercent: number; consent: true }) => post<StoreResult>("/api/developers/store", b, fixtures.store),
-  proCheckout: () => post<CheckoutView>("/api/developers/pro/checkout", {}, fixtures.checkout),
-  checkout: (b: { projectId: string; tier: "backer" | "beta" | "premium"; amountCents?: number }) => post<CheckoutView>("/api/checkout", b, fixtures.checkout),
-  openBackerTier: (projectId: string) => post<unknown>(`/api/projects/${id(projectId)}/tiers`, {}, () => ({ kind: "backer", priceCents: 300 })),
+  createStore: (b: { commissionPercent: number; consent: true }) => post<StoreResult>("/api/developers/store", b),
+  proCheckout: () => post<CheckoutView>("/api/developers/pro/checkout", {}),
+  checkout: (b: { projectId: string; tier: "backer" | "beta" | "premium" }) => post<CheckoutView>("/api/checkout", b),
+  openBackerTier: (projectId: string) => post<unknown>(`/api/projects/${id(projectId)}/tiers`, {}),
 
   // Intelligence (A4).
   pulse: (ideaId: string) => get<ResearchView>(`/api/ideas/${id(ideaId)}/pulse`, fixtures.pulse),

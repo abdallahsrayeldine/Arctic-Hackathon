@@ -2,7 +2,7 @@
 
 Target: 2 minutes maximum on YouTube (the timed script below is 90 s, leaving room for an intro and outro card). Recorded on the key laptop, 1280x720 browser window, seeded database.
 
-Honesty rules while recording: say "checked", never "secure". Say "no close match found" or "similar found", never "never done before". Say once, out loud, that the seed content is demo data. Whatever is labelled MOCK or FIXTURE on screen, say so in the voice-over instead of hiding it.
+Honesty rules while recording: say "checked", never "secure". Say "no close match found" or "similar found", never "never done before". Say once, out loud, that the seed content is demo data. Never say "donate". Whatever is labelled MOCK or FIXTURE on screen, say so in the voice-over instead of hiding it.
 
 ## Status of each step (read before recording)
 
@@ -10,20 +10,22 @@ Honesty rules while recording: say "checked", never "secure". Say "no close matc
 |---|---|---|
 | Community, ideas, voting | Agent 1 routes | Verified over HTTP by Agent 1 (local, seeded database, no partner keys) |
 | Community Pulse with sources | Keenable | One real run for Snake x 2048 verified by Agent 4 (4 sourced items, only "likes"). Without `KEENABLE_API_KEY` it shows items labelled mock |
-| Store onboarding, commission, split | CREEM routes (Agent 3) | NOT on main when this was written. UNVERIFIED. Split reads "calculated, not yet split" unless `scripts/smoke-creem.ts` passed |
-| Backer payment, webhook, goal bar | CREEM checkout and webhook (Agent 3) | UNVERIFIED. Goal bar and reward unlock render from seed data |
+| Store onboarding, commission, split | `POST /api/developers/store` (Agent 3, real route) | REAL CREEM test-mode sandbox store, keyless (seen in a headless browser). Split reads "split by CREEM" only if `CREEM_PLATFORM_STORE_ID` is in `.env.local`; otherwise "calculated, not yet split". Split with real platform keys UNVERIFIED |
+| Backer payment, webhook, goal bar | `POST /api/checkout`, signed CREEM webhook (Agent 3) | Redirect to the real CREEM test checkout ("This is a test checkout: no real payment is taken") with the "Choose your price" dialog (min EUR 3, default shown EUR 10) seen in a headless browser. Completing it and webhook delivery via `creem listen` UNVERIFIED (Agent 3 log). Goal bar and reward unlock render from seed data |
 | Free browser demo | a stable release marked as demo | The frame needs a `demoReleaseId`; the seed has none. Fallback below: open `http://localhost:4001/snake2048/` |
-| Pro upgrade | CREEM platform store | UNVERIFIED |
-| Release check and agent test | boat, Claude | Mock text starts with "[MOCK". Boat create/setup/prompt/stop and Claude JSON verified separately by Agent 4; the full check pipeline live is UNVERIFIED |
-| Premium play | entitlement from the CREEM webhook | Route verified with a mock sandbox (kind "mock") by Agent 1; the mock play page embeds the local Snake x 2048 build; iframe in a real browser UNVERIFIED. RISK: see the Premium step |
-| Income view | sales rows | Real only after a real or replayed webhook; otherwise FIXTURE |
+| Pro upgrade | `POST /api/developers/pro/checkout` (Agent 3), our CREEM platform store | Needs `CREEM_PLATFORM_API_KEY` (`creem_test_`) on the key laptop; without it 503 "platform_store_unavailable". UNVERIFIED with real platform keys |
+| Release check and agent test | boat, Claude | Mock text starts with "[MOCK". Per Agent 4's log one real release check passed live (clone, secret scan, npm audit); the live agent test did NOT work (no report in 8 minutes), so do not show a real agent-test report: show the labelled mock report and say so |
+| Premium play | entitlement from a real Premium checkout plus webhook, or `npm run db:seed:fallback` | Without either, Sam is refused. Route verified with a mock sandbox (kind "mock") by Agent 1; the mock play page embeds the local Snake x 2048 build; iframe in a real browser UNVERIFIED. RISK: see the Premium step |
+| Income view | sales rows | Real only after a webhook arrives (live delivery UNVERIFIED); otherwise the table is empty |
+
+Money steps hit the real CREEM test API unless `MERGEYARD_MOCK=1`; in mock mode checkout opens `/checkout/mock`, a labelled page that moves no money and grants nothing. The success URL is `/checkout/success?projectId=..&tier=..` (`?pro=1` for Pro). Access after payment arrives only through the signed CREEM webhook, forwarded by `creem listen` (CREEM rejects a localhost webhook URL, H-A3-002).
 
 If a step is UNVERIFIED on your machine, dry-run it first. If it still fails, use the fallback line and keep the take. Never fake a result.
 
 ## Personas (top-right switcher, sets cookie `my_uid`)
 
 - Mia: member (start the video as her).
-- Sam: supporter (the switcher shows the name and role from server data). The seed gives Sam no entitlement: he has Premium only after a Premium checkout completes and its webhook arrives.
+- Sam: supporter (the switcher shows the name and role from server data). The seed gives Sam no entitlement: he has Premium only after a Premium checkout completes and its webhook arrives, or after the optional `npm run db:seed:fallback` (say "seeded, no real payment").
 - Dev: developer, starts on the Free plan with no store.
 
 Switching persona reloads the page. Do it between scenes, not mid-sentence.
@@ -34,7 +36,7 @@ Switching persona reloads the page. Do it between scenes, not mid-sentence.
 - URL: `/` (three communities visible).
 - Say: "People already merge, port and revive games and apps with AI help, but the ideas, the money and the testing are scattered. Mergeyard puts them in one yard: communities decide, developers build, supporters fund, and Premium supporters play the beta in a sandbox."
 - Show: the four-step strip, then Modding & Merging, Game Porting, App Revival.
-- Fallback: if a "fixture data" badge shows, say "this build is running on sample data".
+- Fallback: if a "fixture data" badge shows, say "this part is running on sample data".
 
 ### 10-25 s: community votes, sourced demand
 - Persona: Mia (member).
@@ -50,36 +52,39 @@ Switching persona reloads the page. Do it between scenes, not mid-sentence.
 - Persona: switch to Dev.
 - URL: `/developer` (Free plan, no store), click "Set up store" (`/developer/onboard`).
 - Drag the commission slider (5 to 10 percent, default 10) and point at the money example ("a payment of X: you keep Y, Mergeyard gets Z").
-- Tick the consent box (required), click "Create my store". Show the result card: split status and claim link.
-- Say: "Joining is free. The developer chooses Mergeyard's share, five to ten percent, and consents before the store is created in CREEM. The share is applied through a CREEM revenue split."
-- Fallback if the badge reads "calculated, not yet split": "The split could not be created in test mode here, so the share is recorded and shown as calculated, not yet split."
-- Fallback if a fixture badge shows: "This step is on fixture data; the CREEM store route was not live on this build."
+- Tick the consent box (required), click "Create my store". Show the result card: split status and claim link (never read the claim token out).
+- Say: "Joining is free. The developer chooses Mergeyard's share, five to ten percent, and consents before the store is created in CREEM. This is a CREEM test-mode store, and the share is a real CREEM revenue split on every sale."
+- If the badge reads "split by CREEM" (needs `CREEM_PLATFORM_STORE_ID`), say it was created in test mode. Not verified live by Agent 2.
+- Fallback if the badge reads "calculated, not yet split" (no platform store id on this laptop): "The split was not created on this build, so the share is recorded and shown as calculated, not yet split."
+- Fallback in mock mode: "This build is mocked; the store is labelled mock and nothing was sent to CREEM."
 
 ### 40-55 s: free demo, pay what you want, goal bar
 - Persona: switch to Mia.
 - Free demo: the project page shows a browser demo only when a checked stable build is set as the project's demo release; the seed leaves that empty. If none shows (the frame needs a `demoReleaseId` and the seed has none), the fallback is to open `http://localhost:4001/snake2048/` in a second tab for three seconds and say: "This is the self-made demo game, served from its own origin." (Needs `node scripts/demo-server.mjs` running.)
 - URL: `/p/p_snake2048`. Show the goal bar ("Polish the game and add touch controls", target EUR 500) and the reward (EUR 25 and up: your name in the game credits).
-- In "Backer: pay what you want" type 25 (minimum EUR 3, suggested EUR 10); the card says the amount unlocks the reward. Click "Back this project": CREEM test checkout, pay with a CREEM test card, land on `/checkout/success`, which waits for the webhook before showing access.
-- Say: "Every payment buys something: a Backer tier, pay what you want from three euros. Access comes from the payment webhook, never from the web address."
-- Fallback if checkout is a fixture or unavailable: "Checkout is not connected on this build, so I am not showing a payment. The amount, the reward unlock and the goal bar are real UI over seed data."
+- The "Backer: pay what you want" card has no amount field. Click "Back this project": the browser goes to the real CREEM test checkout ("This is a test checkout: no real payment is taken"). In the "Choose your price" dialog enter an amount (minimum EUR 3, default shown EUR 10; EUR 25 or more unlocks the seeded reward), pay with a CREEM test card, and land on `/checkout/success?projectId=..&tier=..`, which polls and waits for the webhook before showing access.
+- Say: "Every payment buys something. Before the first release, a Backer is a thank-you for joining this project's community: pay what you want from three euros, chosen on CREEM's page. Access comes from the signed payment webhook, never from the web address."
+- Needs `creem listen --forward-to http://localhost:3000/api/webhooks/creem/<storeId>` running and `CREEM_LISTEN_WEBHOOK_SECRET` set. Webhook delivery is UNVERIFIED live: dry-run it.
+- Fallback in mock mode: the click goes to `/checkout/mock`: "This build is mocked; no money moves and nothing is granted. The goal bar and reward unlock are real UI over seed data."
 - Fallback if the success page keeps waiting: "Webhooks can lag; the page polls and grants nothing until the server says so." Do not claim a payment happened.
 
 ### 55-70 s: Pro, release check, agent test
 - Persona: Dev. URL: `/developer`.
-- Click "Upgrade to Pro EUR 29/month", pay in the CREEM platform test checkout, return; the plan card should read Pro with higher limits.
+- Click "Upgrade to Pro EUR 29/month" (needs `CREEM_PLATFORM_API_KEY` as a `creem_test_` key, and `creem listen` forwarding to `/api/webhooks/creem/platform`), pay in the CREEM platform test checkout, return via `/checkout/success?pro=1`; the plan card should read Pro with higher limits once the webhook arrives. UNVERIFIED with real platform keys.
 - Under "Your projects" click "Open Backer tier" if it is still closed.
 - New release form: version 0.1.0, stage beta, repository `https://github.com/abdallahsrayeldine/Arctic-Hackathon`, subdirectory `games/snake2048`, tick "I have the right to distribute this build", click "Create release". The check status refreshes by itself.
 - Click "Run agent test" (uses one monthly agent test). Point at the report: bugs and fun notes. The game has one deliberate harmless rough edge: pressing P hides the score (see `games/snake2048/CREDITS.md`).
-- Say: "Pro unlocks Premium and higher limits. Every release is checked in an isolated sandbox and tested by an agent. A failed check blocks publishing."
-- Fallback if the report starts with "[MOCK": "This report is labelled mock: no sandbox or Claude key on this build."
-- Fallback if Pro checkout is unavailable: "Pro is sold in our own CREEM store; not connected on this build." Show the plan card limits.
+- Say: "Pro is a subscription for beta and early-access builds and sandbox testing: unlimited projects, higher limits and the Premium tier. Every release is checked in an isolated sandbox, and an agent test report is produced. A failed check blocks publishing."
+- The live agent test did not work in the boat sandbox (Agent 4 log), so the report is normally the labelled mock. Say so; never present a mock report as a real agent run.
+- Fallback if the report starts with "[MOCK": "This report is labelled mock: the live agent test is not working on this build."
+- Fallback if Pro checkout answers 503 "platform_store_unavailable" (no platform key on this laptop): "Pro is sold in our own CREEM store; this laptop has no platform key, so Pro is not shown live." Show the plan card limits.
 - Timing warning: this scene (Pro checkout, release, check, agent test) cannot fit in 15 s live, and the check and agent test can take minutes. Record it with cuts, or start the release check before the scene and cut to the result.
 - Order matters: clear localStorage first (checklist item 10), then create the release in the same browser window you later use for Sam. Release ids live only in this browser's localStorage, so a different browser or a cleared storage loses them (Sam would then have to paste the release id).
 
 ### 70-80 s: Premium supporter plays the beta
-- RISK: the seed gives Sam no Premium entitlement. It only appears after a real CREEM Premium checkout plus its webhook (Agent 3, not on main when this was written). If that has not happened on this take, show the refusal screen and the locked card and say so truthfully; do not present Sam as Premium.
+- RISK: the seed gives Sam no Premium entitlement. It appears after a real CREEM Premium checkout plus its webhook (UNVERIFIED live), or after the optional `npm run db:seed:fallback` (run after `db:seed`; gives Sam Premium plus releases rel_seed_beta and rel_seed_stable and sets the demo release; it writes no sale). If you use the fallback, say out loud: "Premium access here is seeded, no real payment." If neither happened, show the refusal screen and the locked card and say so; do not present Sam as Premium.
 - Persona: Sam, URL `/p/p_snake2048`.
-- Needs a Premium entitlement from a completed Premium checkout; without it the "Play the beta" card is locked.
+- Needs a Premium entitlement from a completed Premium checkout or the seeded fallback; without it the "Play the beta" card is locked.
 - If unlocked: click "Play beta 0.1.0" (`/play/<releaseId>?p=p_snake2048`). The game loads in the frame. A "mock sandbox" badge means the locally served demo build is shown, not a boat sandbox.
 - If time allows, show the refusal first: as Mia open the same `/play/<releaseId>` and read "Premium is required".
 - Say: "Premium supporters play and test beta builds in our sandbox. Everyone else is refused by the server."
@@ -89,8 +94,8 @@ Switching persona reloads the page. Do it between scenes, not mid-sentence.
 ### 80-90 s: income
 - Persona: Dev. URL: `/developer`.
 - Show the Sales table (amount, "Mergeyard share", split badge, totals) and the plan card (Pro EUR 29/month).
-- Say: "Mergeyard earns two ways: Pro subscriptions and the chosen five to ten percent of every sale. The label says calculated or split, so nobody is misled."
-- Fallback if the table is empty or a fixture: "No real sale reached this build's webhook; the layout shows how the share is reported."
+- Say: "Mergeyard earns two ways: Pro subscriptions and the chosen five to ten percent of every sale, a real CREEM split. The label says calculated or split, so nobody is misled."
+- Fallback if the table is empty: "No sale reached this build's webhook; the layout shows how the share is reported."
 
 ### Jams (optional, only if time remains; skip rather than rush)
 URL `/jams`: Merge Jam "Merge two classic games into one", Snake 2048 as entry. The `/jams` page and the `/feed` page now exist and their Nav links work; still check that `/jams` loads before including it.
@@ -106,8 +111,8 @@ GitHub URL, "Keenable research, CREEM payments, boat sandboxes, Claude". Seed co
 4. Fresh data: `npm run db:push && npm run db:seed`. For a full reset, stop the app, delete `prisma/dev.db`, then run both. A plain re-seed keeps the developer's store, plan and usage, so delete the database to bring Dev back to Free with no store.
 5. Build, then start, not dev: `npm run build && npm run start`. Dev compiles each route on first use (first release call took about 3 minutes on Windows). `NEXT_PUBLIC_*` variables are inlined at build time, so set them before building.
 6. Second terminal: `node scripts/demo-server.mjs` (port 4001).
-7. Third terminal: `creem listen --forward-to http://localhost:3000/api/webhooks/creem/platform`, plus one `creem listen` per developer store using the store id on the dashboard.
-8. Smoke check: `npx tsx scripts/smoke-flow.ts` (app running, database seeded); `npx tsx scripts/smoke-creem.ts` if you hold CREEM keys, once it exists on main.
+7. Third terminal: `creem listen --forward-to http://localhost:3000/api/webhooks/creem/<storeId>` for the developer store (the id is on the dashboard after onboarding), plus `.../api/webhooks/creem/platform` if you hold platform keys. Put the secret `creem listen` prints into `CREEM_LISTEN_WEBHOOK_SECRET` in `.env.local` yourself and restart the app. Platform keys (`CREEM_PLATFORM_STORE_ID` for the split, `CREEM_PLATFORM_API_KEY` as `creem_test_` for Pro) go in `.env.local` too. For the Premium step without a real checkout, run `npm run db:seed:fallback` after `db:seed`.
+8. Smoke check: `npx tsx scripts/smoke-flow.ts` (app running, database seeded); `npx tsx scripts/smoke-creem.ts` if you hold CREEM keys (Agent 3 reports 11 of 12 PASS; live webhook delivery is not covered).
 9. Browser at 1280x720, zoom 100 percent, bookmarks bar hidden, notifications off.
 10. Clear localStorage and sessionStorage for localhost:3000 (DevTools, Application, Clear site data) so releases from rehearsals do not appear.
 11. Persona: the cookie `my_uid` persists between runs. Start as Mia.

@@ -77,7 +77,7 @@ describe("api methods", () => {
     ["voteJam", () => api.voteJam("j_1", "p_1"), "POST", "/api/jams/j_1/vote", { projectId: "p_1" }],
     ["createStore", () => api.createStore({ commissionPercent: 7, consent: true }), "POST", "/api/developers/store", { commissionPercent: 7, consent: true }],
     ["proCheckout", () => api.proCheckout(), "POST", "/api/developers/pro/checkout", {}],
-    ["checkout", () => api.checkout({ projectId: "p_1", tier: "backer", amountCents: 1000 }), "POST", "/api/checkout", { projectId: "p_1", tier: "backer", amountCents: 1000 }],
+    ["checkout", () => api.checkout({ projectId: "p_1", tier: "backer" }), "POST", "/api/checkout", { projectId: "p_1", tier: "backer" }],
     ["openBackerTier", () => api.openBackerTier("p_1"), "POST", "/api/projects/p_1/tiers", {}],
     ["pulse", () => api.pulse("i_1"), "GET", "/api/ideas/i_1/pulse", undefined],
     ["refreshPulse", () => api.refreshPulse("i_1"), "POST", "/api/ideas/i_1/pulse", {}],
@@ -97,12 +97,18 @@ describe("api methods", () => {
       expect(calls).toEqual([{ path, method, body }]);
     });
   }
-  it("uses fixtures for routes that are missing when enabled", async () => {
+  it("never fakes money routes: a missing CREEM route is an error even with fixtures on", async () => {
     const f = (async () => new Response("<html>404</html>", { status: 404 })) as typeof fetch;
     setApiDeps({ fetch: f, fixtures: true });
-    const r = await api.createStore({ commissionPercent: 10, consent: true });
-    expect(r).toMatchObject({ ok: true, fixture: true, data: { splitStatus: "calculated" } });
-    const c = await api.checkout({ projectId: "p", tier: "backer" });
-    expect(c).toMatchObject({ ok: true, fixture: true, data: { checkoutUrl: "/checkout/success?fixture=1" } });
+    for (const r of [await api.createStore({ commissionPercent: 10, consent: true }), await api.checkout({ projectId: "p", tier: "backer" }), await api.proCheckout(), await api.openBackerTier("p")]) {
+      expect(r.ok).toBe(false);
+      expect((r as { fixture?: boolean }).fixture).toBeUndefined();
+    }
+  });
+  it("still uses fixtures for non-money routes that are missing when enabled", async () => {
+    const f = (async () => new Response("<html>404</html>", { status: 404 })) as typeof fetch;
+    setApiDeps({ fetch: f, fixtures: true });
+    const r = await api.pulse("i_snake2048");
+    expect(r).toMatchObject({ ok: true, fixture: true });
   });
 });

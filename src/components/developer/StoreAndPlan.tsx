@@ -81,6 +81,7 @@ export function PlanCard({ dev, fixture }: { dev: DashboardView["developer"]; fi
           <li>Mention monitoring: {limits.monitoring ? "yes" : "no"}</li>
           <li>Can sell Premium: {limits.sellPremium ? "yes" : "no"}</li>
         </ul>
+        <p className="mb-2 text-sm text-muted">Pro is a subscription for beta and early-access builds and sandbox testing: more projects, higher research and agent-test limits, and the right to sell Premium.</p>
         {!isPro && (
           <Button variant="teal" loading={checkout.pending} onClick={upgrade}>
             Upgrade to Pro {formatMoney(PRICES.proMonthly)}/month

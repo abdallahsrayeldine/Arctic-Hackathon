@@ -6,13 +6,13 @@ People already merge, port and revive games and apps with AI help. But the ideas
 
 Mergeyard puts it in one yard. A community is free for any member to create. Members post ideas and vote: here, "Snake times 2048" has eleven votes toward a target of twenty-five. Before a developer commits, Keenable web research shows what people like, dislike and ask for, and every item links to its source.
 
-A developer joins free, chooses Mergeyard's commission between five and ten percent, consents, and gets their own CREEM store with a revenue split. Supporters pay what they want, from three euros, or take a subscription tier. Every payment buys something: a Backer badge and devlogs, a Beta Pass, or Premium.
+A developer joins free, chooses Mergeyard's commission between five and ten percent, consents, and gets their own CREEM store, with Mergeyard's share taken as a real CREEM revenue split. Supporters join a project's community and pay what they want, from three euros, or take a subscription tier. Every payment buys something: a Backer badge and devlogs, a Beta Pass, or Premium.
 
 Every release is checked in an isolated boat sandbox and tested by a Claude agent, and a failed check blocks publishing. Premium supporters play the beta in the sandbox; everyone else is refused by the server.
 
-Mergeyard earns in two ways: Pro at 29 euros a month, which raises limits and unlocks Premium, and the commission on every sale in the developer's store.
+Mergeyard earns in two ways: Pro at 29 euros a month, a subscription for beta and early-access builds and sandbox testing that raises limits and unlocks Premium, and the commission on every sale in the developer's store.
 
-Status, honestly: a real Keenable search and one real Community Pulse, Claude JSON output and a boat sandbox create-to-stop run were checked live. The CREEM routes were not merged when this was written, so the store, checkout and Pro flow is marked unverified or mocked. The seed content is demo data.
+Status, honestly: a real Keenable search and one real Community Pulse, Claude JSON output, a boat sandbox create-to-stop run and one real release check were checked live. The CREEM store and checkout run for real in test mode: onboarding creates a CREEM test-mode store and checkout opens CREEM's test page, where no real payment is taken. Not yet verified live: webhook delivery that grants access, the split and Pro with our platform keys, and the live agent test (the agent test report is a labelled mock). The seed content is demo data.
 
 ## Prepared answers
 
@@ -26,16 +26,18 @@ itch.io hosts finished games. Mergeyard starts earlier: a community decides what
 Free gives one project, 5 research runs, 1 agent test and 30 sandbox minutes a month, and can sell Backer and Beta Pass. Pro (EUR 29/month) gives unlimited projects, 100 research runs, 20 agent tests, 600 sandbox minutes, and the right to sell Premium, the tier that lets supporters play betas. If Pro lapses the developer drops to Free limits; existing Premium supporters keep access until their period ends.
 
 **Where does the money go?**
-Supporter payments go to the developer's own CREEM store. Mergeyard's share (5 to 10 percent, chosen by the developer) is taken by a CREEM revenue split. Mergeyard also sells Pro in its own CREEM store. The dashboard shows the share as "split" or, if the split could not be created in test mode, "calculated, not yet split". Our income is Pro plus commission. There is no donate button: every payment buys a product.
+Supporter payments go to the developer's own CREEM store. Mergeyard's share (5 to 10 percent, chosen by the developer) is a real CREEM revenue split. Mergeyard also sells Pro in its own CREEM store. The dashboard shows the share as "split by CREEM" when the platform store id is configured, or "calculated, not yet split" when it is not (or the split could not be created). Our income is Pro plus commission. There is no donate button: every payment buys a product.
 
 **What do CREEM and Keenable do centrally?**
-CREEM: developer stores, pay-what-you-want and subscription products, checkout, webhooks that grant access exactly once, the commission split, and Pro. Without it nothing is bought and nothing is unlocked (the CREEM flow is UNVERIFIED, see below). Keenable: Community Pulse and Idea Radar, the sourced evidence that tells a developer a project has demand. Without it the community has votes but no evidence. Planned, not built: Developer Finder over public repositories and Pro mention monitoring.
+CREEM: developer stores, pay-what-you-want and subscription products, checkout, webhooks that grant access exactly once, the commission split, and Pro. Without it nothing is bought and nothing is unlocked. Store creation and checkout were seen working against CREEM test mode; webhook delivery and the split with our platform keys are UNVERIFIED, see below. Keenable: Community Pulse and Idea Radar, the sourced evidence that tells a developer a project has demand. Without it the community has votes but no evidence. Planned, not built: Developer Finder over public repositories and Pro mention monitoring.
 
 **What is mocked?**
-Anything labelled "mock" or "fixture data" in the UI. Specifically: without a Keenable key the Pulse shows labelled mock items; without boat and Anthropic keys release checks and agent tests start with "[MOCK"; the mock sandbox serves the local demo build; CREEM store, checkout, Pro and webhook routes were not on main when this text was written and are UNVERIFIED until the CREEM smoke script has passed; seed users, votes, the idea and the jam are demo data. The embedded hosted sandbox is UNVERIFIED in a real browser.
+Anything labelled "mock" or "fixture data" in the UI. Specifically: without a Keenable key the Pulse shows labelled mock items; without boat and Anthropic keys release checks and agent tests start with "[MOCK"; the mock sandbox serves the local demo build; with MERGEYARD_MOCK=1 checkout goes to a labelled /checkout/mock page that moves no money; the CREEM split and Pro need platform keys that exist only on the key laptop, and live webhook delivery is UNVERIFIED; the live agent test did not work, so its report is a labelled mock; Premium sandbox access in the demo comes from a real Premium checkout or, if seeded, is said out loud as "seeded, no real payment"; seed users, votes, the idea and the jam are demo data. The embedded hosted sandbox is UNVERIFIED in a real browser.
 
-## Open CREEM risks (for a mentor, answer before submitting)
+## CREEM mentor answers (relayed by a human, not in writing from CREEM)
 
-1. May a platform take a revenue split from each developer's own CREEM store? CREEM bans marketplaces, and this may look like one.
-2. Is pay-what-you-want acceptable before the first release exists (the Backer tier opens when the project exists, not when a build does)?
-3. How is Pro classified? Services and AI products are restricted categories, and Pro includes agent tests and research.
+1. Commission: the platform's share is a real revenue split on each sale in the developer's store. Not a donation, never worded as one.
+2. Backer before the first release is framed as "thank you for joining this project's community", still a product the supporter receives (badge, devlogs, roadmap vote).
+3. Pro is described as a subscription for beta and early-access builds and sandbox testing.
+
+Answers came by word of mouth through a team member; confirm in writing if CREEM reviews the submission.
