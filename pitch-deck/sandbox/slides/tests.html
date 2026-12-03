@@ -1,0 +1,10 @@
+<section id="tests" data-transition="fade">
+<p class="eyebrow">TESTING AND HURDLES</p>
+<h2>Tests never touch the network.</h2>
+<div class="cards">
+<div class="card"><h3>How we test</h3><ul style="font-size:32px;line-height:1.45;color:#B8BDC9;margin:0;padding-left:36px"><li>Every partner call is behind an interface with a labelled mock</li><li>Hostile repoUrl and subdir rejected</li><li>Anonymous and non-Premium play refused</li><li>Every sandbox request sets noEnv and a TTL</li><li>Failed audit blocks publishing</li></ul></div>
+<div class="card"><h3>Hurdles became tests</h3><ul style="font-size:32px;line-height:1.45;color:#B8BDC9;margin:0;padding-left:36px"><li>a4-001: boat hosted URL redirects with a cookie</li><li>a4-002: failed work keeps quota</li><li>a4-005: agent test failed on expired login</li><li>Each has a redacted real fixture or a config check</li></ul></div>
+</div>
+<p class="foot">THE GATE RUNS ALL REGRESSION TESTS BEFORE EVERY PUSH</p>
+<aside>These are the real hurdles from the team log. The gate fails on a hurdle without a test.</aside>
+</section>

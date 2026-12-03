@@ -1,0 +1,239 @@
+<!doctype html><meta charset="utf-8"><title>Mergeyard pitch</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>:root{--ink:#14161C;--ink2:#1F2330;--line:#2E3446;--paper:#F4F1EA;--paper2:#E6E1D3;--paperline:#D2CBB8;--lime:#C6F432;--orange:#FF7A3D;--dim:#B8BDC9;--dimlight:#4A4F5C;--rust:#B8420F}
+body{font-family:'Space Grotesk',Arial,sans-serif}
+section{padding:128px 128px 160px;background:var(--ink);color:var(--paper)}
+section.light{background:var(--paper);color:var(--ink)}
+section.acc{background:var(--lime);color:var(--ink)}
+
+.eyebrow{font-family:'JetBrains Mono','Courier New',monospace;font-size:28px;font-weight:700;letter-spacing:4px;color:var(--lime);margin:0 0 24px}
+.light .eyebrow{color:var(--rust)}
+h1,h2,h3{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;margin:0}
+h2{font-size:88px;line-height:1.05}
+h2.q{font-size:64px;line-height:1.1}
+.lead{font-size:44px;line-height:1.3;color:var(--dim);margin:28px 0 0;width:1300px}
+.light .lead{color:var(--dimlight)}
+.foot{position:absolute;left:128px;bottom:64px;width:1664px;margin:0;font-family:'JetBrains Mono','Courier New',monospace;font-size:24px;font-weight:500;color:var(--dim)}
+.light .foot{color:var(--dimlight)}
+
+.cards{display:flex;gap:32px;margin-top:44px}
+.card{flex:1;display:flex;flex-direction:column;background:var(--ink2);border:2px solid var(--line);border-radius:28px;padding:36px}
+.light .card{background:var(--paper2);border-color:var(--paperline)}
+.card h3{font-size:44px;line-height:1.1;margin:0 0 16px;color:var(--paper)}
+.light .card h3{color:var(--ink)}
+.card p{font-size:32px;line-height:1.35;margin:0;color:var(--dim)}
+.light .card p{color:var(--dimlight)}
+.card .num{font-family:'JetBrains Mono','Courier New',monospace;font-size:28px;font-weight:700;color:var(--lime);margin:0 0 20px}
+.card p.tag{align-self:flex-start;margin:24px 0 0;padding:8px 18px;border-radius:999px;font-family:'JetBrains Mono','Courier New',monospace;font-size:24px;font-weight:700;color:var(--ink)}
+.card p.k{background:var(--lime)}
+.card p.c{background:var(--orange)}
+
+.strip{margin-top:28px;padding:28px 40px;border-radius:24px;background:var(--ink2);border:2px solid var(--lime);color:var(--paper)}
+.strip p{margin:0;font-size:32px;line-height:1.35;color:var(--paper)}
+.strip.lime{background:var(--lime)}
+.strip.lime p{color:var(--ink)}
+.light .strip{background:var(--ink)}
+
+@keyframes rise{from{opacity:0;transform:translateY(48px)}}
+@keyframes inL{from{opacity:0;transform:translateX(-520px)}}
+@keyframes inR{from{opacity:0;transform:translateX(520px)}}
+@keyframes pop{from{opacity:0;transform:scale(0.5)}}
+@keyframes drop{from{opacity:0;transform:translateY(-60px)}}
+.rise{animation:rise .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 140ms)}
+.inL{animation:inL .9s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 140ms)}
+.inR{animation:inR .9s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 140ms)}
+.pop{animation:pop .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 140ms)}
+.drop{animation:drop .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 140ms)}
+
+.cover h1{font-size:176px;line-height:1;letter-spacing:-4px;color:var(--paper)}
+.cover .lead{width:1400px}
+.merge{display:flex;align-items:center;gap:32px;margin-top:56px}
+.blk{width:380px;display:flex;align-items:center;justify-content:center;border-radius:28px;padding:36px 0}
+.blk p{margin:0;font-family:'JetBrains Mono','Courier New',monospace;font-size:64px;font-weight:700}
+.blk.a{background:var(--lime);color:var(--ink)}
+.blk.b{background:var(--orange);color:var(--ink)}
+.blk.a p,.blk.b p{color:var(--ink)}
+.op{margin:0;font-size:88px;font-weight:700;color:var(--paper)}
+.blk.r{width:540px;border:4px solid var(--lime);background:var(--ink2)}
+.blk.r p{font-size:56px;color:var(--lime)}
+
+.words{display:flex;gap:40px;margin-top:56px}
+.words p{margin:0;font-size:64px;font-weight:700;color:var(--lime)}
+.thanks h1{font-size:176px;line-height:1;letter-spacing:-4px;color:var(--paper)}
+.links{margin:56px 0 0;font-family:'JetBrains Mono','Courier New',monospace;font-size:32px;font-weight:700;line-height:1.6;color:var(--paper)}
+
+.qgrid{display:grid;grid-template-columns:1fr 1fr;gap:20px 64px;margin-top:48px}
+.qgrid p{margin:0;font-size:32px;line-height:1.3;color:var(--paper)}
+.big{font-size:176px;line-height:1;letter-spacing:-4px;color:var(--paper)}
+
+.tbl{margin-top:44px;font-size:32px;color:var(--paper)}
+.plan{width:100%;border-collapse:separate;border-spacing:0;font-size:32px;margin-top:8px}
+.plan th,.plan td{padding:14px 20px;text-align:center;border-bottom:2px solid var(--line)}
+.plan th:first-child,.plan td:first-child{text-align:left;color:var(--dim)}
+.plan th{font-family:'JetBrains Mono','Courier New',monospace;font-size:26px;letter-spacing:2px;color:var(--dim);padding-top:4px}
+.plan tr:last-child td{border-bottom:0}
+.plan .pro{color:var(--lime);font-weight:700}
+.plan th.pro{color:var(--lime)}
+.tier{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:14px 0;border-bottom:2px solid var(--line)}
+.tier:last-of-type{border-bottom:0}
+.tier h4{margin:0;font-size:36px;font-weight:700;color:var(--paper)}
+.tier p{margin:6px 0 0;font-size:28px;line-height:1.3;color:var(--dim)}
+.tier .price{flex:none;padding:10px 22px;border-radius:999px;background:var(--lime);color:var(--ink);font-family:'JetBrains Mono','Courier New',monospace;font-size:28px;font-weight:700}
+.tier .price.o{background:var(--orange)}
+
+.stat{margin-top:28px;display:flex;flex-direction:column}
+.stat .r{display:grid;grid-template-columns:520px 150px 1fr;align-items:center;gap:24px;padding:13px 0;border-bottom:2px solid var(--line)}
+.stat .r:last-child{border-bottom:0}
+.stat .f{font-size:30px;font-weight:700;color:var(--paper)}
+.stat .n{font-size:25px;line-height:1.3;color:var(--dim)}
+.stat .chip{justify-self:start;padding:6px 18px;border-radius:999px;font-family:'JetBrains Mono','Courier New',monospace;font-size:24px;font-weight:700;color:var(--ink);background:#3DDC84}
+.stat .chip.p{background:#FFD23F}
+
+.card{transition:opacity .35s,border-color .35s,box-shadow .35s}
+section.stepping .card{opacity:.3}
+section.stepping .card.hl{opacity:1;border-color:var(--lime);box-shadow:0 0 0 4px var(--lime)}
+.launch{display:inline-block;margin-top:56px;padding:36px 80px;border-radius:999px;background:var(--lime);color:var(--ink);font-family:"JetBrains Mono","Courier New",monospace;font-size:64px;font-weight:700;text-decoration:none}
+
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center}
+#stage section{display:none;position:absolute;inset:0;box-sizing:border-box;overflow:hidden;margin:0}
+#stage section.on{display:block}
+aside{display:none}
+#hud{position:fixed;right:12px;bottom:8px;color:#888;font:14px monospace;z-index:9}
+</style>
+<div id="stage"><section id="cover" class="cover" data-transition="fade">
+<p class="eyebrow">MERGEYARD · TECHNICAL DEEP DIVE</p>
+<h1>Running code<br>you did not write.</h1>
+<p class="lead">How Mergeyard checks, tests and serves untrusted community builds in isolated boat sandboxes.</p>
+<p class="foot">SANDBOX · CHECK · PLAY</p>
+<aside>Technical pitch. One topic: the sandbox. Developers upload a repository, we run it on our account. Everything here is about doing that safely.</aside>
+</section>
+<section id="threat" data-transition="fade">
+<p class="eyebrow">THREAT MODEL</p>
+<h2>Every release is untrusted code.</h2>
+<div class="cards">
+<div class="card"><h3>What could go wrong</h3><ul style="font-size:32px;line-height:1.45;color:#B8BDC9;margin:0;padding-left:36px"><li>Leaked API keys or private keys in the repo</li><li>Vulnerable dependencies (high or critical)</li><li>Install scripts that run on <code>npm install</code></li><li>A hostile repo URL or folder name reaching a shell</li><li>Developer code reading our keys or the network</li></ul></div>
+<div class="card"><h3>What we do about it</h3><ul style="font-size:32px;line-height:1.45;color:#B8BDC9;margin:0;padding-left:36px"><li>Clone and scan in a throwaway sandbox</li><li>Secret scan and <code>npm audit</code> block the release</li><li>Install with <code>--ignore-scripts</code></li><li>Validate every input before it reaches a shell</li><li>No environment variables, network allow-list, TTL</li></ul></div>
+</div>
+<p class="foot">THREAT MODEL · DEVELOPER CODE IS UNTRUSTED</p>
+<aside>Start with the threat. The developer’s repository is untrusted data and code. Each risk on the left has a specific control on the right; the next slides show each control.</aside>
+</section>
+<section id="pipeline" data-transition="fade">
+<p class="eyebrow">ARCHITECTURE</p>
+<h2>From release to verdict.</h2>
+<div class="cards">
+<div class="card"><p class="num">01</p><h3>Validate</h3><p>repoUrl and subdir checked against strict patterns</p></div>
+<div class="card"><p class="num">02</p><h3>Sandbox</h3><p>Fresh boat sandbox, no env, network allow-list</p></div>
+<div class="card"><p class="num">03</p><h3>Check</h3><p>Clone, install, audit, secret scan</p></div>
+<div class="card"><p class="num">04</p><h3>Smoke test</h3><p>Scripted page load and file check</p></div>
+<div class="card"><p class="num">05</p><h3>Verdict</h3><p>passed publishes; needs_fixes blocks</p></div>
+</div>
+<p class="foot">src/sandbox/release.ts · BLOCKING IS THE DEFAULT</p>
+<aside>Five stages. Anything unexpected, such as a missing scan result or an unreadable audit, counts as a failure. A release is published only when every stage passes.</aside>
+</section>
+<section id="input" data-transition="fade">
+<p class="eyebrow">INPUT VALIDATION</p>
+<h2>Nothing unchecked reaches a shell.</h2>
+<div class="cards">
+<div class="card"><h3>Repository URL</h3><ul style="font-size:32px;line-height:1.45;color:#B8BDC9;margin:0;padding-left:36px"><li>Only <code>https://github.com/&lt;owner&gt;/&lt;repo&gt;</code></li><li>Owner and repo match <code>[A-Za-z0-9_.-]+</code></li><li>No <code>.</code> or <code>..</code> segments</li></ul></div>
+<div class="card"><h3>Subdirectory and script</h3><ul style="font-size:32px;line-height:1.45;color:#B8BDC9;margin:0;padding-left:36px"><li>Each path segment matched, no <code>..</code>, max 100 characters</li><li>Values enter the setup script as single-quoted literals</li><li>Hostile inputs are rejected by tests</li></ul></div>
+</div>
+<p class="foot">src/sandbox/validate.ts</p>
+<aside>parseRepoUrl and parseSubdir return null on anything unexpected. buildCheckSetupScript throws instead of building a script from an invalid value. Single quotes are escaped, so a value cannot break out of its literal.</aside>
+</section>
+<section id="isolation" data-transition="fade">
+<p class="eyebrow">ISOLATION</p>
+<h2>The sandbox is disposable and keyless.</h2>
+<div class="cards">
+<div class="card"><h3>Per sandbox</h3><ul style="font-size:32px;line-height:1.45;color:#B8BDC9;margin:0;padding-left:36px"><li><code>noEnv: true</code>: none of our keys are passed in</li><li>Network allow-list: github.com, registry.npmjs.org, *.githubusercontent.com</li><li>TTL set on every create</li><li>Stopped and removed in a <code>finally</code> block</li></ul></div>
+<div class="card"><h3>In our process</h3><ul style="font-size:32px;line-height:1.45;color:#B8BDC9;margin:0;padding-left:36px"><li>boat key stays server-side, never logged</li><li>Sandbox URLs are secrets: returned only to an authorized user</li><li>Developer files are served and parsed, never executed by the smoke test</li><li>Install runs with <code>--ignore-scripts</code></li></ul></div>
+</div>
+<p class="foot">src/sandbox/boat-client.ts · release.ts · UNVERIFIED: network allow-list enforcement</p>
+<aside>Say plainly: we pass the allow-list in the request, but we have not proven that boat enforces it. The other controls are set by us in code and covered by tests.</aside>
+</section>
+<section id="check" data-transition="fade">
+<p class="eyebrow">RELEASE CHECK</p>
+<h2>Two scans, fail closed.</h2>
+<div class="cards">
+<div class="card"><h3>Secret scan</h3><ul style="font-size:32px;line-height:1.45;color:#B8BDC9;margin:0;padding-left:36px"><li><code>grep</code> over the repo for private-key headers and key prefixes</li><li>Any match blocks the release</li><li>Missing result also blocks</li></ul></div>
+<div class="card"><h3>Dependency audit</h3><ul style="font-size:32px;line-height:1.45;color:#B8BDC9;margin:0;padding-left:36px"><li><code>npm audit --json</code> when <code>package.json</code> exists</li><li>Any high or critical finding blocks</li><li>Unparseable output blocks</li></ul></div>
+</div>
+<p class="foot">LIVE: CHECK PASSED ON A REAL BOAT SANDBOX FOR games/snake2048</p>
+<aside>Verdict is checked, not secure. Live: the check cloned the real repo subfolder, scanned and audited it, published the release and cleaned up. Failure paths are covered by mocked tests.</aside>
+</section>
+<section id="smoke" data-transition="fade">
+<p class="eyebrow">AUTOMATED SMOKE TEST</p>
+<h2>Scripted, no AI, no code execution.</h2>
+<div class="cards">
+<div class="card"><h3>What it does</h3><ul style="font-size:32px;line-height:1.45;color:#B8BDC9;margin:0;padding-left:36px"><li>Serves the build on localhost inside the sandbox</li><li>Loads the start page and expects HTTP 200</li><li>Checks every local script, style and image is served</li><li><code>node --check</code> on scripts: syntax only</li></ul></div>
+<div class="card"><h3>What it does not do</h3><ul style="font-size:32px;line-height:1.45;color:#B8BDC9;margin:0;padding-left:36px"><li>It does not play the game</li><li>It does not run developer code</li><li>It is not an AI agent test</li><li>Report says exactly this</li></ul></div>
+</div>
+<p class="foot">LIVE: 6 s · START PAGE 200 · 3 FILES · 2 SCRIPTS · 0 PROBLEMS</p>
+<aside>We first built an AI agent test with Claude inside the sandbox. It never started because the sandbox’s Claude login had expired. We replaced it with a scripted test that needs no login. Regression test a4-005 keeps the failure case covered.</aside>
+</section>
+<section id="play" data-transition="fade">
+<p class="eyebrow">SANDBOX PLAY</p>
+<h2>Gate first, then one box.</h2>
+<div class="cards">
+<div class="card"><p class="num">401</p><h3>No persona</h3><p>Anonymous callers are refused</p></div>
+<div class="card"><p class="num">403</p><h3>No access</h3><p>Only the Premium tier opens the sandbox</p></div>
+<div class="card"><p class="num">409</p><h3>Not checked</h3><p>Unpublished or failed releases cannot be played</p></div>
+<div class="card"><p class="num">429</p><h3>No quota</h3><p>Sandbox minutes are charged after create and refunded on failure</p></div>
+</div><div class="strip"><p>One 10-minute box per release. Concurrent callers share the same pending creation. Timer plus expiry check stop the box. Hosted port is private; the URL carries a token.</p></div>
+<p class="foot">src/sandbox/play.ts · LIVE: PREMIUM 200 · MEMBER 403 · ANONYMOUS 401</p>
+<aside>Order of checks: identity, access, published and passed, then sandbox. We saw all three status codes live through the real handler.</aside>
+</section>
+<section id="launch" data-transition="fade">
+<p class="eyebrow">LIVE DEMO</p>
+<h2>Let’s see it run.</h2>
+<p class="lead">Release check, then Premium play, on the real app.</p>
+<a class="launch" href="http://localhost:3000" target="_blank" rel="noopener">▶ Start the demo</a>
+<p class="foot">OPENS HTTP://LOCALHOST:3000 IN A NEW TAB · RUN THE APP FIRST</p>
+<aside>Click the button. Come back and press the right arrow to continue.</aside>
+</section>
+<section id="demo-origin" data-transition="fade">
+<p class="eyebrow">FREE DEMO ORIGIN</p>
+<h2>Browser demos on a separate origin.</h2>
+<div class="cards">
+<div class="card"><h3>Demo server</h3><ul style="font-size:32px;line-height:1.45;color:#B8BDC9;margin:0;padding-left:36px"><li>Port 4001, its own origin, no cookies</li><li>Serves only allow-listed builds from <code>games/&lt;slug&gt;</code></li><li>GET and HEAD only</li><li>Refuses <code>..</code>, encoded, backslash and symlink escapes</li></ul></div>
+<div class="card"><h3>Embedding</h3><ul style="font-size:32px;line-height:1.45;color:#B8BDC9;margin:0;padding-left:36px"><li><code>&lt;iframe sandbox="allow-scripts"&gt;</code></li><li>No same-origin access to the app</li><li>Only checked stable builds</li><li>13 tests, also exercised with curl</li></ul></div>
+</div>
+<p class="foot">scripts/demo-server.mjs · UNVERIFIED: IFRAME RENDERING IN A REAL BROWSER</p>
+<aside>Hosted boat pages carry no X-Frame-Options, so they embed. The boat auth cookie is partitioned; whether the iframe works inside a real browser is not verified, with a new-tab fallback.</aside>
+</section>
+<section id="tests" data-transition="fade">
+<p class="eyebrow">TESTING AND HURDLES</p>
+<h2>Tests never touch the network.</h2>
+<div class="cards">
+<div class="card"><h3>How we test</h3><ul style="font-size:32px;line-height:1.45;color:#B8BDC9;margin:0;padding-left:36px"><li>Every partner call is behind an interface with a labelled mock</li><li>Hostile repoUrl and subdir rejected</li><li>Anonymous and non-Premium play refused</li><li>Every sandbox request sets noEnv and a TTL</li><li>Failed audit blocks publishing</li></ul></div>
+<div class="card"><h3>Hurdles became tests</h3><ul style="font-size:32px;line-height:1.45;color:#B8BDC9;margin:0;padding-left:36px"><li>a4-001: boat hosted URL redirects with a cookie</li><li>a4-002: failed work keeps quota</li><li>a4-005: agent test failed on expired login</li><li>Each has a redacted real fixture or a config check</li></ul></div>
+</div>
+<p class="foot">THE GATE RUNS ALL REGRESSION TESTS BEFORE EVERY PUSH</p>
+<aside>These are the real hurdles from the team log. The gate fails on a hurdle without a test.</aside>
+</section>
+<section id="status" data-transition="fade">
+<p class="eyebrow">HONEST STATUS</p>
+<h2>What ran for real.</h2>
+<div class="stat"><div class="r"><span class="f">Release check</span><span class="chip">LIVE</span><span class="n">Clone, secret scan, npm audit passed on a real boat sandbox; cleaned up.</span></div><div class="r"><span class="f">Smoke test</span><span class="chip">LIVE</span><span class="n">Real sandbox, 6 s, 0 problems. Not an AI test.</span></div><div class="r"><span class="f">Premium play and refusals</span><span class="chip">LIVE</span><span class="n">200 hosted for Premium, 403 member, 401 anonymous.</span></div><div class="r"><span class="f">Network allow-list</span><span class="chip p">UNVERIFIED</span><span class="n">Sent in the request; enforcement not proven.</span></div><div class="r"><span class="f">Iframe in a real browser</span><span class="chip p">UNVERIFIED</span><span class="n">Partitioned cookie; fallback is a new tab.</span></div><div class="r"><span class="f">Failing build live</span><span class="chip p">UNVERIFIED</span><span class="n">Block paths covered by unit tests with mocks.</span></div></div>
+<p class="foot">FROM TEAM LOGS, 3 DEC 2026 · LIVE MEANS A REAL CALL, NOT A CLAIM OF SECURITY</p>
+<aside>Be candid. Say checked, never secure.</aside>
+</section>
+<section id="thanks" class="thanks" data-transition="fade">
+<p class="eyebrow">THANK YOU</p>
+<h1>Thank you.</h1>
+<div class="words"><p>Validate it.</p><p>Isolate it.</p><p>Check it.</p><p>Serve it.</p></div>
+<p class="links">Repo: <a href="https://github.com/abdallahsrayeldine/Arctic-Hackathon" target="_blank" style="color:inherit">https://github.com/abdallahsrayeldine/Arctic-Hackathon</a><br>Demo video: <a href="https://www.youtube.com/watch?v=5ZSL2kwEzy0&amp;t=1s" target="_blank" style="color:inherit">https://www.youtube.com/watch?v=5ZSL2kwEzy0&amp;t=1s</a></p>
+<aside>Close and take questions.</aside>
+</section>
+</div><div id="hud"></div>
+<script>
+const S=[...document.querySelectorAll('#stage section')];let i=+(location.hash.slice(1)||0),st=0;
+function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`translate(-50%,-50%) scale(${k})`}
+function show(n){i=Math.max(0,Math.min(S.length-1,n));S.forEach(s=>s.classList.remove('on'));
+ const c=S[i].cloneNode(true);S[i].replaceWith(c);S[i]=c;c.classList.add('on');st=0;history.replaceState(null,'','#'+i);hud.textContent=(i+1)+'/'+S.length+'  '+c.id+'  (arrows, space)'}
+function step(n){const c=S[i];const cs=[...c.querySelectorAll('.card')];st=n;c.classList.toggle('stepping',n>0);cs.forEach((x,j)=>{x.classList.toggle('hl',j===n-1);x.style.animation='none'})}
+function next(){const k=+(S[i].dataset.steps||0);if(st<k)step(st+1);else show(i+1)}
+function prev(){if(st>0)step(st-1);else show(i-1)}
+addEventListener('keydown',e=>{if(['ArrowRight','ArrowDown',' ','PageDown'].includes(e.key))next();if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key))prev()});
+addEventListener('click',e=>{if(e.target.closest('a'))return;e.clientX>innerWidth/2?next():prev()});addEventListener('resize',fit);fit();show(i);
+</script>
