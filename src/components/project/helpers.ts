@@ -18,10 +18,10 @@ export function localDemoUrl(): string {
   return `${demoOrigin()}/${DEMO_SLUG}/`;
 }
 
-/** Free-demo URL. Only when the project names a demo release; the server allow-lists slugs, so nothing otherwise. */
+/** Free-demo URL. The demo server serves only allow-listed slugs, never release ids, so a project with a demo release shows the local checked build; no demo release, no frame. */
 export function demoUrl(demoReleaseId: string | null | undefined): string | null {
   if (!demoReleaseId) return null;
-  return `${demoOrigin()}/${encodeURIComponent(demoReleaseId)}/`;
+  return localDemoUrl();
 }
 
 type Reward = ProjectView["rewards"][number];
