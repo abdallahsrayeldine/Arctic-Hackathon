@@ -54,6 +54,13 @@ export function createFakeCore(): CoreService {
       const field = ({ research: "researchUsed", agentTest: "agentTestsUsed", sandboxMinutes: "sandboxMinutesUsed" } as const)[kind];
       d[field] = Math.max(0, d[field] - amount);
     },
+    async listIdeas(communityId) { return [...ideas.values()].filter((i) => i.communityId === communityId); },
+    async searchDevelopers(query) {
+      const words = query.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 2);
+      return [...devs.values()]
+        .map((d) => ({ id: d.id, name: users.get(d.userId)?.name ?? "Developer", bio: "", profileUrl: null as string | null }))
+        .filter((d) => words.some((w) => d.name.toLowerCase().includes(w)));
+    },
     async getResearch(k) { return research.get(k) ?? null; },
     async saveResearch(r) { research.set(r.key, r); },
     async createRelease(r) { const rel: Release = { ...r, id: `r_${releases.size + 1}`, checkStatus: "pending", published: false }; releases.set(rel.id, rel); return rel; },
