@@ -1,0 +1,225 @@
+// Owner: Agent 1. Others request changes through a "contract" PR (see docs/BASE_PLAN.md).
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id   String @id @default(cuid())
+  name String
+  role String @default("member") // member | supporter | developer
+}
+
+model Community {
+  id          String   @id @default(cuid())
+  name        String
+  kind        String   @default("general")
+  description String   @default("")
+  creatorId   String
+  createdAt   DateTime @default(now())
+}
+
+model Idea {
+  id          String   @id @default(cuid())
+  communityId String
+  authorId    String
+  title       String
+  body        String
+  voteTarget  Int      @default(25)
+  createdAt   DateTime @default(now())
+}
+
+model Vote {
+  userId String
+  ideaId String
+
+  @@id([userId, ideaId])
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  userId    String
+  ideaId    String
+  body      String
+  createdAt DateTime @default(now())
+}
+
+model Developer {
+  id                   String    @id @default(cuid())
+  userId               String    @unique
+  bio                  String    @default("")
+  storeId              String?   @unique
+  apiKeyEnc            String?
+  claimTokenEnc        String?
+  webhookSecretEnc     String?
+  storeExpiresAt       DateTime?
+  splitId              String?
+  commissionPercent    Int?
+  commissionAcceptedAt DateTime?
+  plan                 String    @default("free") // free | pro
+  planPeriodEnd        DateTime?
+  researchUsed         Int       @default(0)
+  agentTestsUsed       Int       @default(0)
+  sandboxMinutesUsed   Int       @default(0)
+}
+
+model Project {
+  id              String   @id @default(cuid())
+  developerId     String
+  communityId     String
+  ideaId          String?
+  name            String
+  summary         String   @default("")
+  repoUrl         String   @default("")
+  rightsConfirmed Boolean  @default(false)
+  demoReleaseId   String?
+  goalAmount      Int? // cents
+  goalTitle       String?
+  createdAt       DateTime @default(now())
+}
+
+model Reward {
+  id          String @id @default(cuid())
+  projectId   String
+  minAmount   Int // cents
+  description String
+  quantity    Int?
+}
+
+model RewardClaim {
+  rewardId    String
+  userId      String
+  saleEventId String
+
+  @@id([rewardId, saleEventId])
+}
+
+model Devlog {
+  id         String   @id @default(cuid())
+  projectId  String
+  title      String
+  body       String
+  visibility String   @default("public") // public | backers
+  createdAt  DateTime @default(now())
+}
+
+model Follow {
+  userId    String
+  projectId String
+
+  @@id([userId, projectId])
+}
+
+model Jam {
+  id          String   @id @default(cuid())
+  communityId String
+  theme       String
+  startsAt    DateTime
+  endsAt      DateTime
+}
+
+model JamEntry {
+  jamId     String
+  projectId String
+
+  @@id([jamId, projectId])
+}
+
+model JamVote {
+  jamId     String
+  projectId String
+  userId    String
+
+  @@id([jamId, projectId, userId])
+}
+
+model Tier {
+  projectId      String
+  kind           String // backer | beta | premium
+  creemProductId String
+  priceCents     Int
+
+  @@id([projectId, kind])
+}
+
+model Sale {
+  eventId         String   @id
+  userId          String
+  projectId       String
+  tier            String
+  amountCents     Int
+  commissionCents Int
+  splitStatus     String // split | calculated | reversed
+  createdAt       DateTime @default(now())
+}
+
+model Entitlement {
+  userId    String
+  projectId String
+  tier      String
+  status    String    @default("active") // active | revoked
+  periodEnd DateTime?
+
+  @@id([userId, projectId, tier])
+}
+
+model WebhookEvent {
+  eventId   String   @id
+  payload   String
+  createdAt DateTime @default(now())
+}
+
+model Release {
+  id          String   @id @default(cuid())
+  projectId   String
+  version     String
+  stage       String // beta | stable
+  repoUrl     String
+  subdir      String   @default("")
+  checkStatus String   @default("pending") // pending | running | passed | needs_fixes
+  published   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+}
+
+model SandboxRun {
+  id        String   @id @default(cuid())
+  releaseId String
+  boatId    String
+  state     String
+  url       String?
+  createdAt DateTime @default(now())
+}
+
+model TestReport {
+  id        String   @id @default(cuid())
+  releaseId String
+  promptId  String?
+  json      String
+  createdAt DateTime @default(now())
+}
+
+model Research {
+  key       String   @id // e.g. pulse:<ideaId>
+  type      String
+  json      String
+  sources   String // JSON array of URLs
+  createdAt DateTime @default(now())
+}
+
+model FeedItem {
+  id        String   @id @default(cuid())
+  projectId String
+  type      String
+  title     String
+  url       String?
+  createdAt DateTime @default(now())
+}
+
+model Discount {
+  ideaId String @id
+  code   String
+}
