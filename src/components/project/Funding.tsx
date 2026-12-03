@@ -1,12 +1,12 @@
 "use client";
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import type { ProjectView } from "../../contracts/api";
 import { PRICES } from "../../contracts/rules";
 import { api } from "../../web/api";
-import { formatMoney, parseEurosToCents, progressPercent } from "../../web/format";
+import { progressPercent } from "../../web/format";
 import { useAction } from "../../web/hooks";
-import { Badge, Button, Card, Field, FixtureBadge, Input, Money, Notice, ProgressBar } from "../ui";
-import { INVALID_PAYMENT_LINK, nextReward, rememberPendingCheckout, resolveCheckoutUrl, unlockedReward } from "./helpers";
+import { Badge, Button, Card, FixtureBadge, Money, Notice, ProgressBar } from "../ui";
+import { INVALID_PAYMENT_LINK, rememberPendingCheckout, resolveCheckoutUrl } from "./helpers";
 
 export function GoalCard({ goal }: { goal: ProjectView["goal"] }) {
   if (!goal) {
@@ -52,13 +52,13 @@ export function RewardsCard({ rewards }: { rewards: ProjectView["rewards"] }) {
 type Tier = "backer" | "beta" | "premium";
 
 function useCheckout(project: ProjectView) {
-  const action = useAction((b: { projectId: string; tier: Tier; amountCents?: number }) => api.checkout(b));
+  const action = useAction((b: { projectId: string; tier: Tier }) => api.checkout(b));
   const [redirecting, setRedirecting] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
-  async function go(tier: Tier, amountCents?: number) {
+  async function go(tier: Tier) {
     setLocalError(null);
     const hadAccess = tier === "premium" ? project.access.sandbox : tier === "beta" ? project.access.beta : project.access.backer;
-    const r = await action.run({ projectId: project.id, tier, ...(amountCents !== undefined ? { amountCents } : {}) });
+    const r = await action.run({ projectId: project.id, tier });
     if (!r.ok) return;
     const target = resolveCheckoutUrl(r.data.checkoutUrl, project.id, tier);
     if (!target) { setLocalError(INVALID_PAYMENT_LINK); return; }
@@ -70,53 +70,26 @@ function useCheckout(project: ProjectView) {
 }
 
 export function BackerCard({ project }: { project: ProjectView }) {
-  const [text, setText] = useState(formatMoney(PRICES.backerSuggested).replace("€", ""));
   const checkout = useCheckout(project);
-  const cents = parseEurosToCents(text);
-  const tooLow = cents !== null && cents < PRICES.backerMin;
-  const valid = cents !== null && !tooLow;
   const opened = project.tiers.some((t) => t.kind === "backer");
-  const unlocked = valid ? unlockedReward(project.rewards, cents) : null;
-  const upsell = valid ? nextReward(project.rewards, cents) : null;
-
-  function submit(e: FormEvent) {
-    e.preventDefault();
-    if (valid && cents !== null) void checkout.go("backer", cents);
-  }
+  const beforeRelease = !project.tiers.some((t) => t.kind === "beta");
 
   return (
     <Card title="Backer: pay what you want" action={project.access.backer ? <Badge tone="teal">You are a backer</Badge> : undefined}>
       <p className="mb-3 text-muted">
-        One-time payment. Gives a badge, backer devlogs, roadmap vote, rewards and every stable release.
-        Minimum <Money cents={PRICES.backerMin} />, suggested <Money cents={PRICES.backerSuggested} />.
+        {beforeRelease
+          ? "Thank you for joining this project’s community. You get a badge, backer devlogs, a roadmap vote and rewards, and the stable releases once they ship."
+          : "One-time payment. Gives a badge, backer devlogs, roadmap vote, rewards and every stable release."}
       </p>
-      <form onSubmit={submit} className="space-y-3">
-        <Field label="Your amount in euros" hint={tooLow ? undefined : "Pick any amount from the minimum up."}>
-          <div className="flex items-center gap-2">
-            <span className="font-display text-lg text-teal" aria-hidden>€</span>
-            <Input inputMode="decimal" value={text} onChange={(e) => setText(e.target.value)} aria-invalid={!valid} className="max-w-40" />
-          </div>
-        </Field>
-        {cents === null && <Notice tone="warn">Enter an amount like 10 or 12.50.</Notice>}
-        {tooLow && <Notice tone="warn">The minimum is {formatMoney(PRICES.backerMin)}.</Notice>}
-        {valid && (
-          <div className="text-sm">
-            {unlocked ? (
-              <p className="text-teal">This amount qualifies for the reward, if the payment goes through: {unlocked.description}</p>
-            ) : (
-              <p className="text-muted">No reward qualifies at this amount.</p>
-            )}
-            {upsell && <p className="text-muted">Next reward at {formatMoney(upsell.minAmountCents)}: {upsell.description}</p>}
-          </div>
-        )}
-        {!opened && <Notice tone="warn">The developer has not opened the Backer tier yet; checkout may be refused.</Notice>}
-        {checkout.error && <Notice tone="error">{checkout.error}</Notice>}
-        <div className="flex flex-wrap items-center gap-3">
-          <Button type="submit" loading={checkout.pending} disabled={!valid}>Back this project</Button>
-          <FixtureBadge show={checkout.fixture} />
-          {valid && cents !== null && <span className="text-sm text-muted">Your chosen amount: <Money cents={cents} strong /> (sent with the checkout request; the payment page shows the final price)</span>}
-        </div>
-      </form>
+      <p className="mb-3 text-sm text-muted">
+        You choose the amount on the payment page: minimum <Money cents={PRICES.backerMin} />, suggested <Money cents={PRICES.backerSuggested} />. Rewards are granted from the amount you actually pay.
+      </p>
+      {!opened && <div className="mb-3"><Notice tone="warn">The developer has not opened the Backer tier yet; checkout will be refused.</Notice></div>}
+      {checkout.error && <div className="mb-3"><Notice tone="error">{checkout.error}</Notice></div>}
+      <div className="flex flex-wrap items-center gap-3">
+        <Button loading={checkout.pending} disabled={!opened} onClick={() => void checkout.go("backer")}>Back this project</Button>
+        <FixtureBadge show={checkout.fixture} />
+      </div>
     </Card>
   );
 }

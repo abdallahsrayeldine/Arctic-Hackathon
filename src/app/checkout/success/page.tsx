@@ -28,9 +28,9 @@ function SuccessInner() {
   // Resolve which project/tier to check: query first, then what this tab remembered before redirecting.
   useEffect(() => {
     const pending = readPendingCheckout();
-    const qp = sp.get("p");
+    const qp = sp.get("projectId") ?? sp.get("p");
     const qt = sp.get("tier");
-    if (!qp && (sp.get("kind") === "pro" || (pending?.kind === "pro"))) { setTarget({ kind: "pro" }); return; }
+    if (!qp && (sp.get("pro") === "1" || sp.get("kind") === "pro" || (pending?.kind === "pro"))) { setTarget({ kind: "pro" }); return; }
     const tp = pending?.kind === "tier" ? pending : null;
     const tier: Tier = qt === "beta" || qt === "premium" || qt === "backer" ? qt : tp?.tier ?? "backer";
     const projectId = qp ?? tp?.projectId ?? null;

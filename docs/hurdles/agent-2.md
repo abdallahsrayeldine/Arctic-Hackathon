@@ -17,3 +17,9 @@
 - cause: UI built `<demo origin>/<releaseId>/`; scripts/demo-server.mjs serves only allow-listed slugs such as snake2048.
 - fix: frames point at the local checked build slug only (`demoUrl` returns the slug URL when a demo release exists).
 - test: tests/regressions/a2-003-demo-url-slug.test.ts
+
+## H-A2-004 UI guessed Agent 3's CREEM contract while it was still fixtures
+- symptom: after A3 merged, the success page would not have found the project (it read ?p= and ?kind=pro; the server sends ?projectId=..&tier=.. and ?pro=1), the Backer card sent an amount the server ignores, and mock-mode checkouts would land on a page that did not exist.
+- cause: the UI was built against fixtures before the real routes existed; the real contract was only knowable from A3's code.
+- fix: success page reads the real params; Backer card no longer sends or promises an amount (CREEM's pay-what-you-want page sets it); /checkout/mock page added and labelled; money routes no longer fall back to fixtures, so a missing route is an error, never a fake store or checkout.
+- test: tests/regressions/a2-004-creem-success-url-and-real-money.test.ts
