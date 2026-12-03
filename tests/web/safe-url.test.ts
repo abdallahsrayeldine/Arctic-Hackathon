@@ -39,7 +39,7 @@ describe("resolveCheckoutUrl", () => {
 describe("demo urls", () => {
   it("only builds a slug url when a demo release is set", () => {
     expect(demoUrl(null)).toBeNull();
-    expect(demoUrl("rel_1")).toMatch(/\/rel_1\/$/);
+    expect(demoUrl("rel_1")).toBe(localDemoUrl());
     expect(localDemoUrl()).toMatch(new RegExp(`/${DEMO_SLUG}/$`));
   });
 });

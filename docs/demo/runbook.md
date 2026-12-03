@@ -67,7 +67,7 @@ Legend: REAL = verified against a real partner or the real database; LOCAL = rea
 | `/developer` releases, check, agent test | boat, Claude (Agent 4) | LOCAL with "[MOCK" text; boat and Claude individually verified; full pipeline live UNVERIFIED |
 | `/p/<id>` goal, rewards, devlogs, follow | A1 routes | LOCAL (seed is demo data) |
 | `/p/<id>` Backer payment, Beta Pass, Premium buttons | `/api/checkout` (Agent 3) | Not on main when written. UNVERIFIED |
-| `/p/<id>` free browser demo | `demoReleaseId`, demo server | The frame needs a `demoReleaseId`, which the seed does not set. Fallback: open `http://localhost:4001/snake2048/` directly. Demo server itself runs locally and was tested with curl; iframe in a real browser UNVERIFIED. Known mismatch (Agent 2 code): the frame URL is built as `<origin>/<releaseId>/` but the demo server serves only allow-listed slugs such as `snake2048`, so the frame would 404 for a release id |
+| `/p/<id>` free browser demo | `demoReleaseId`, demo server | The frame needs a `demoReleaseId`, which the seed does not set. Fallback: open `http://localhost:4001/snake2048/` directly. Demo server itself runs locally and was tested with curl; iframe in a real browser UNVERIFIED. The frame always points at the local checked build `http://localhost:4001/snake2048/` (fixed, H-A2-003); iframe in a real browser UNVERIFIED for the app page, the game itself was loaded and played in a headless browser. |
 | `/checkout/success` | polls the project | LOCAL logic; grants nothing from the URL |
 | `/play/<releaseId>` | `/api/play` | LOCAL with mock sandbox (the mock play page embeds the local Snake x 2048 build); refusal for non-Premium verified over HTTP; hosted boat page in an iframe UNVERIFIED (partitioned cookie) |
 | `/jams` | A1 jam routes | Routes verified; the `/jams` page now exists and the Nav link works (not yet re-checked in a browser) |
@@ -80,3 +80,16 @@ Legend: REAL = verified against a real partner or the real database; LOCAL = rea
 ## Before recording
 
 See `docs/demo/video-script.md`, "Pre-recording checklist". Seed content is demo data; say so on camera.
+
+
+## Recording build that was actually clicked through (headless browser, 3 Dec)
+```
+# Git Bash, repo root. Fixtures fill in ONLY for routes that are not on main yet (CREEM store, checkout, Pro, tiers).
+npm run db:push && npm run db:seed
+NEXT_PUBLIC_FIXTURES=1 MERGEYARD_MOCK=1 npm run build
+NEXT_PUBLIC_FIXTURES=1 MERGEYARD_MOCK=1 npm start          # http://localhost:3000
+node scripts/demo-server.mjs                                # second terminal, http://localhost:4001
+```
+Seen working in this setup: onboarding (consent, "calculated, not yet split", fixture badge), Back this project (fixture checkout page: "no real payment happened, access is not granted"), release create with labelled mock check and mock agent test, Community Pulse refresh as Dev (labelled mock, sources), game loads and reacts to keys.
+Mixed state to expect: after the fixture store is created the real /api/me still says "no store" (the fixture is not saved). Say "fixture" out loud at that step, or run the CREEM routes for real once A3 has merged.
+Before recording: stop any old servers on 3000, 4001 and delete prisma/dev.db then run db:push and db:seed again (each Pulse refresh as Dev uses one of the five monthly research runs).

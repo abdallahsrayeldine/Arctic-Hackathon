@@ -3,7 +3,7 @@ import { api } from "../../web/api";
 import { useAction, useApi } from "../../web/hooks";
 import type { ResearchView } from "../../contracts/api";
 import { Badge, Button, Card, Empty, FixtureBadge, Loading, Notice } from "../ui";
-import { researchLabel, researchSource } from "../../web/research-label";
+import { hasResearchResults, researchLabel, researchSource } from "../../web/research-label";
 import { ResearchGroups, formatWhen } from "./ResearchGroups";
 
 /** Community Pulse: sourced likes, dislikes and requests from Keenable web research. */
@@ -20,7 +20,7 @@ export function PulsePanel({ ideaId }: { ideaId: string }) {
       </p>
       {view && (
         <p className="mb-4 flex flex-wrap items-center gap-2 text-sm text-muted">
-          {view.items.length > 0 ? (
+          {hasResearchResults(view.items) ? (
             <>
               <span>Generated {formatWhen(view.generatedAt)}</span>
               <Badge tone={view.cached ? "neutral" : "teal"}>{view.cached ? "cached" : "fresh"}</Badge>
