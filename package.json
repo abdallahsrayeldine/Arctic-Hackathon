@@ -10,9 +10,9 @@
     "gate": "bash scripts/gate.sh",
     "sync": "bash scripts/sync.sh",
     "ship": "bash scripts/ship.sh",
-    "db:push": "DATABASE_URL=\"${DATABASE_URL:-file:./dev.db}\" prisma db push",
-    "db:seed": "DATABASE_URL=\"${DATABASE_URL:-file:./dev.db}\" tsx scripts/seed.ts",
-    "prepare": "git config core.hooksPath .githooks 2>/dev/null || true",
+    "db:push": "node scripts/with-db-env.mjs prisma db push",
+    "db:seed": "node scripts/with-db-env.mjs tsx scripts/seed.ts",
+    "prepare": "node scripts/setup-hooks.mjs",
     "postinstall": "prisma generate"
   },
   "dependencies": {
