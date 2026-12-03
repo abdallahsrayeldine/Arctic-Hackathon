@@ -22,6 +22,8 @@ export interface CreemCheckoutInput {
   successUrl: string;
   metadata: Record<string, string>;
   requestId?: string;
+  /** One-time products only (CREEM `custom_price`, cents): the Backer pay-what-you-want amount. */
+  customPriceCents?: number;
 }
 
 export interface CreemSplit {
