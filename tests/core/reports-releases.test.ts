@@ -42,6 +42,12 @@ describe("createReport", () => {
     expect(await db.report.findUnique({ where: { id: r.id } })).toMatchObject({ projectId: P, userId: U.member, reason: "Uses assets without permission" });
   });
 
+  it("parallel reports cannot beat the cap", async () => {
+    const results = await Promise.allSettled(Array.from({ length: MAX_REPORTS_PER_USER_PROJECT + 3 }, (_, i) => createReport(db, U.member, P, `parallel ${i}`)));
+    expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(MAX_REPORTS_PER_USER_PROJECT);
+    expect(await db.report.count({ where: { projectId: P, userId: U.member } })).toBe(MAX_REPORTS_PER_USER_PROJECT);
+  });
+
   it("404 for an unknown project; 429 after the per-user cap, other users unaffected", async () => {
     await expect(createReport(db, U.member, "nope", "reason")).rejects.toMatchObject({ status: 404, code: "not_found" });
     for (let i = 0; i < MAX_REPORTS_PER_USER_PROJECT; i++) await createReport(db, U.member, P, `reason ${i}`);
@@ -85,6 +91,19 @@ describe("listReleases visibility", () => {
     await core.grantEntitlement(U.supporter, P, "premium", new Date(Date.now() + DAY));
     expect((await listReleases(db, core, P, U.supporter)).map((r) => r.id)).toEqual([stable.id, beta.id]);
     await core.grantEntitlement(U.supporter, P, "premium", new Date(Date.now() - DAY));
+    expect(await listReleases(db, core, P, U.supporter)).toEqual([]);
+  });
+
+  it("Beta Pass sees beta and stable; a revoked entitlement sees nothing; equal timestamps keep a stable order", async () => {
+    const same = new Date();
+    const r1 = await db.release.create({ data: { projectId: P, version: "0.1.0", stage: "beta", repoUrl: "https://github.com/x/y", checkStatus: "passed", published: true, createdAt: same } });
+    const r2 = await db.release.create({ data: { projectId: P, version: "0.2.0", stage: "stable", repoUrl: "https://github.com/x/y", checkStatus: "passed", published: true, createdAt: same } });
+    await core.grantEntitlement(U.supporter, P, "beta", null);
+    const ids = (await listReleases(db, core, P, U.supporter)).map((r) => r.id);
+    expect(ids).toHaveLength(2);
+    expect(ids).toEqual([r1.id, r2.id].sort().reverse()); // createdAt tie: id desc
+    expect(await listReleases(db, core, P, U.supporter)).toEqual(await listReleases(db, core, P, U.supporter));
+    await core.revokeEntitlement(U.supporter, P, "beta", null);
     expect(await listReleases(db, core, P, U.supporter)).toEqual([]);
   });
 
