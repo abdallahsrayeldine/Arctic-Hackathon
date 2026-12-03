@@ -1,1 +1,37 @@
-<!doctype html><meta charset="utf-8"><title>Placeholder game</title><h1>Snake x 2048 (placeholder)</h1><p>Agent 2 replaces this with the merged game.</p>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Snake x 2048</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+  <header>
+    <h1>SNAKE <span>x</span> 2048</h1>
+    <div class="scores">
+      <div class="box"><small>SCORE</small><b id="score">0</b></div>
+      <div class="box"><small>BEST (session)</small><b id="best">0</b></div>
+    </div>
+  </header>
+  <div class="board-wrap">
+    <canvas id="board" width="520" height="520" aria-label="Snake x 2048 board"></canvas>
+    <div id="overlay" class="overlay hidden">
+      <h2 id="overlay-title">GAME OVER</h2>
+      <p id="overlay-text"></p>
+      <button id="restart" type="button">Restart (space)</button>
+    </div>
+  </div>
+  <p class="help">Arrows / WASD or swipe. Eat tiles; touching equal neighbours in your tail merge and double. P pauses. Space restarts.</p>
+  <div class="dpad" aria-label="Direction pad">
+    <button type="button" data-dir="up" aria-label="Up">&#9650;</button>
+    <button type="button" data-dir="left" aria-label="Left">&#9664;</button>
+    <button type="button" data-dir="down" aria-label="Down">&#9660;</button>
+    <button type="button" data-dir="right" aria-label="Right">&#9654;</button>
+  </div>
+</main>
+<script src="logic.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
