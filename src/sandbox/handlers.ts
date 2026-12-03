@@ -36,7 +36,7 @@ async function viewOf(d: HandlerDeps, rel: Release, withReport: boolean): Promis
 /** The caller's developer record when they own the project, else a ready error response. */
 async function owner(core: CoreService, req: Request, projectId: string): Promise<{ res: Response } | { dev: { id: string }; uid: string }> {
   const uid = userIdFrom(req);
-  if (!uid || !(await core.getUser(uid))) return { res: err(401, "unauthorized", "Pick a persona first.") };
+  if (!uid || !(await core.getUser(uid))) return { res: err(401, "unauthenticated", "Pick a persona first.") };
   const dev = await core.getDeveloperByUser(uid);
   const project = await core.getProject(projectId);
   if (!project) return { res: err(404, "not_found", "Project not found.") };
@@ -67,7 +67,7 @@ export function createHandlers(d: HandlerDeps) {
 
     async get(req: Request, id: string): Promise<Response> {
       const uid = userIdFrom(req);
-      if (!uid || !(await d.core.getUser(uid))) return err(401, "unauthorized", "Pick a persona first.");
+      if (!uid || !(await d.core.getUser(uid))) return err(401, "unauthenticated", "Pick a persona first.");
       const rel = await d.core.getRelease(id);
       if (!rel) return err(404, "not_found", "Release not found.");
       const project = await d.core.getProject(rel.projectId);
