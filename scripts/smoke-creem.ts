@@ -102,6 +102,8 @@ async function main() {
   if (backer) {
     await step("create checkout URL for Backer", () =>
       creem.createCheckout(dev.apiKey, { productId: backer.id, successUrl: `${appUrl}/checkout/success`, metadata: { userId: "smoke-user", projectId: "smoke-project", tier: "backer" }, requestId: `smoke-${Date.now()}` }), (r) => `${r.id} ${r.checkoutUrl}`);
+    await step("create Backer checkout with custom_price 2500 (pay what you want amount)", () =>
+      creem.createCheckout(dev.apiKey, { productId: backer.id, successUrl: `${appUrl}/checkout/success`, metadata: { userId: "smoke-user", projectId: "smoke-project", tier: "backer" }, requestId: `smoke-pwyw-${Date.now()}`, customPriceCents: 2500 }), (r) => `${r.id} ${r.checkoutUrl}`);
   }
 
   await step("register webhook (APP_URL based; CREEM may require HTTPS)", () =>

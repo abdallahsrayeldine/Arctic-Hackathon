@@ -96,6 +96,31 @@ describe("POST /api/checkout", () => {
   });
 });
 
+describe("POST /api/checkout pay what you want (issue #19 item 1)", () => {
+  const handler = (creem: CreemClient) => createCheckoutHandler(() => ({ core, creem, appUrl: APP, requestId: () => "req-1" }));
+  it("passes the Backer amountCents to CREEM as the custom price", async () => {
+    await setup();
+    await core.setTier({ projectId: SEED.project, kind: "backer", creemProductId: "prod_backer", priceCents: 300 });
+    const { creem, checkouts } = fakeCreem();
+    expect((await handler(creem)(post({ projectId: SEED.project, tier: "backer", amountCents: 2500 }), undefined)).status).toBe(200);
+    expect(checkouts[0]!.c.customPriceCents).toBe(2500);
+  });
+  it("rejects a Backer amount below the 300 cent minimum and creates no checkout", async () => {
+    await setup();
+    await core.setTier({ projectId: SEED.project, kind: "backer", creemProductId: "prod_backer", priceCents: 300 });
+    const { creem, checkouts } = fakeCreem();
+    expect((await handler(creem)(post({ projectId: SEED.project, tier: "backer", amountCents: 299 }), undefined)).status).toBe(400);
+    expect(checkouts).toHaveLength(0);
+  });
+  it("ignores amountCents for fixed-price tiers", async () => {
+    await setup("pro", null);
+    await core.setTier({ projectId: SEED.project, kind: "beta", creemProductId: "prod_beta", priceCents: 800 });
+    const { creem, checkouts } = fakeCreem();
+    expect((await handler(creem)(post({ projectId: SEED.project, tier: "beta", amountCents: 100000 }), undefined)).status).toBe(200);
+    expect(checkouts[0]!.c.customPriceCents).toBeUndefined();
+  });
+});
+
 describe("POST /api/developers/pro/checkout", () => {
   const handler = (creem: CreemClient, env: Record<string, string | undefined>) =>
     createProCheckoutHandler(() => ({ core, creem, appUrl: APP, env, requestId: () => "req-2" }));
