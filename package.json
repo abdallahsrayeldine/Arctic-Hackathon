@@ -13,7 +13,8 @@
     "db:push": "node scripts/with-db-env.mjs prisma db push",
     "db:seed": "node scripts/with-db-env.mjs tsx scripts/seed.ts",
     "prepare": "node scripts/setup-hooks.mjs",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "db:seed:fallback": "node scripts/with-db-env.mjs tsx scripts/seed-fallback.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.16.0",

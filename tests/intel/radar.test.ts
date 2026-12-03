@@ -10,7 +10,8 @@ const kn = (mode: "live" | "mock", hit: (q: string) => string[]): KeenableClient
 });
 function mk(quotaOk = true, withList = true) {
   const core: any = createFakeCore();
-  if (withList) core.listIdeas = vi.fn(async () => ideas);
+  // The fake core now implements listIdeas, so a core WITHOUT it must be made explicit.
+  core.listIdeas = withList ? vi.fn(async () => ideas) : undefined;
   core.consumeQuota = vi.fn().mockResolvedValue({ ok: quotaOk, remaining: 1 });
   core.refundQuota = vi.fn().mockResolvedValue(undefined);
   return core;
