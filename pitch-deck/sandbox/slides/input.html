@@ -1,0 +1,10 @@
+<section id="input" data-transition="fade">
+<p class="eyebrow">INPUT VALIDATION</p>
+<h2>Nothing unchecked reaches a shell.</h2>
+<div class="cards">
+<div class="card"><h3>Repository URL</h3><ul style="font-size:32px;line-height:1.45;color:#B8BDC9;margin:0;padding-left:36px"><li>Only <code>https://github.com/&lt;owner&gt;/&lt;repo&gt;</code></li><li>Owner and repo match <code>[A-Za-z0-9_.-]+</code></li><li>No <code>.</code> or <code>..</code> segments</li></ul></div>
+<div class="card"><h3>Subdirectory and script</h3><ul style="font-size:32px;line-height:1.45;color:#B8BDC9;margin:0;padding-left:36px"><li>Each path segment matched, no <code>..</code>, max 100 characters</li><li>Values enter the setup script as single-quoted literals</li><li>Hostile inputs are rejected by tests</li></ul></div>
+</div>
+<p class="foot">src/sandbox/validate.ts</p>
+<aside>parseRepoUrl and parseSubdir return null on anything unexpected. buildCheckSetupScript throws instead of building a script from an invalid value. Single quotes are escaped, so a value cannot break out of its literal.</aside>
+</section>
