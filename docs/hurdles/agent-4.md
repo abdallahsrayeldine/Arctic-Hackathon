@@ -11,3 +11,9 @@
 - cause: refundQuota (added by A1 after review issue #20) was never called; Pulse saved an empty result; source URL matching was exact apart from a trailing slash
 - fix: refund on every failure path in pulse.ts, handlers.ts, play.ts; empty result is bad_output and keeps the cache; tolerant URL match (scheme, www, fragment); mock read falls back to pulse:<id>; mock play uses the demo slug; reports read back from core.getTestReport
 - test: tests/regressions/a4-002-failed-work-keeps-quota.test.ts
+
+## H-A4-003 Radar said "similar found" for any search hit
+- symptom: every idea read "similar found" with loosely related links; "no close match found" was almost unreachable; mock claimed similarity; an unknown community burned a research run
+- cause: the verdict was links.length > 0 with no relevance check
+- fix: a hit counts only if its title or snippet contains every part of the idea (both games, or the whole title); mock verdict says "(mock)"; no ideas means no charge and no cache row
+- test: tests/regressions/a4-003-radar-verdict-needs-relevance.test.ts
