@@ -21,6 +21,8 @@ export interface CoreService {
 
   /** true the first time an event id is seen. */
   claimEvent(eventId: string, payload: string): Promise<boolean>;
+  /** Optional (A3, additive): undo claimEvent when processing threw, so CREEM's retry can reprocess. A1: delete the WebhookEvent row. */
+  releaseEvent?(eventId: string): Promise<void>;
   /** Idempotent on eventId. Also grants rewards and moves the funding goal. */
   recordSale(sale: SaleInput): Promise<{ duplicate: boolean }>;
   reverseSale(eventId: string): Promise<void>;
