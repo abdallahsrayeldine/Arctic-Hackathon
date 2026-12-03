@@ -19,7 +19,7 @@ export function parseReport(raw: string): { ok: true; report: TestReportT } | { 
 }
 
 export function mockReport(): TestReportT {
-  return { summary: "[MOCK - not a real test] No real agent test was run: boat/Claude Code not configured.", bugs: [], fun_notes: "[mock] no play notes." };
+  return { summary: "[MOCK - not a real test] No real smoke test was run: boat is not configured.", bugs: [], fun_notes: "[mock] no play notes." };
 }
 
 export function toReportView(report: TestReportT | null, findings: string[]): ReleaseView["report"] {

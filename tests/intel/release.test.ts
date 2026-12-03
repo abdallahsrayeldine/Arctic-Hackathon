@@ -85,13 +85,14 @@ describe("agent test", () => {
     const c = (await (await s.h.create(req(rel()))).json()).data; await s.settle();
     return { s, id: c.id as string };
   }
-  it("saves a valid report, states untrusted-data in prompt, uses noEnv-capable second sandbox", async () => {
+  it("saves a valid report from the scripted smoke test (no AI prompt), uses a second sandbox", async () => {
     const { s, id } = await made({ "/home/user/secrets.txt": "", "/home/user/report.json": good });
     const res = await s.h.test(req({}), id);
     expect(res.status).toBe(200);
     const d = (await res.json()).data;
     expect(d.report.summary).toBe("fun"); expect(d.report.funNotes).toBe("nice"); expect(d.report.bugs[0].title).toBe("t");
-    expect(s.prompts[0]).toMatch(/UNTRUSTED DATA/);
+    expect(s.prompts.length).toBe(0); // no AI prompt: the test is a fixed script
+    expect((s.boat.exec as any).mock.calls.some((c: any[]) => String(c[1]).startsWith("python3 /home/user/smoke.py"))).toBe(true);
     expect(s.creates.length).toBe(2);
     expect(s.removed).toEqual(["sb1", "sb2"]);
   });
