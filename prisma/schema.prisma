@@ -65,6 +65,7 @@ model Developer {
   researchUsed         Int       @default(0)
   agentTestsUsed       Int       @default(0)
   sandboxMinutesUsed   Int       @default(0)
+  quotaPeriodStart     DateTime  @default(now()) // counters reset when this is before the current month
 }
 
 model Project {
