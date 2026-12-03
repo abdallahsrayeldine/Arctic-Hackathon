@@ -5,3 +5,9 @@
 - cause: boat hosted URLs answer 302 plus Set-Cookie _port_auth (Secure, HttpOnly, Partitioned) and serve the page only when the cookie is sent; plain fetch drops it
 - fix: src/sandbox/hosted-probe.ts follows redirects with a cookie jar; smoke-boat uses it. Real result: final 200, no X-Frame-Options, no CSP frame-ancestors
 - test: tests/regressions/a4-001-boat-hosted-cookie-redirect.test.ts
+
+## H-A4-002 Failed work kept the developer's quota, and a bad refresh replaced a good Pulse
+- symptom: after a failed Pulse refresh, agent test or play, Free quota stayed spent (5 research, 1 agent test, 30 sandbox minutes); a refresh with zero valid items overwrote the real Pulse; mock play URL used the release id and 404ed on the demo server; the real Pulse was invisible in mock mode
+- cause: refundQuota (added by A1 after review issue #20) was never called; Pulse saved an empty result; source URL matching was exact apart from a trailing slash
+- fix: refund on every failure path in pulse.ts, handlers.ts, play.ts; empty result is bad_output and keeps the cache; tolerant URL match (scheme, www, fragment); mock read falls back to pulse:<id>; mock play uses the demo slug; reports read back from core.getTestReport
+- test: tests/regressions/a4-002-failed-work-keeps-quota.test.ts
