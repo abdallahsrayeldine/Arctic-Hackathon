@@ -9,7 +9,7 @@ Statuses below: **verified** = run by Agent 1 on a real machine; **UNVERIFIED** 
 2. `git clone` the repo, then `npm install`.
    - Windows: run npm from **Git Bash**, or run `npm config set script-shell "C:\Program Files\Git\usr\bin\bash.exe"` once. `gate`, `sync` and `ship` call `bash` (verified).
 3. `cp .env.example .env.local` (do not overwrite an existing one) and fill in the keys you hold. Missing keys give labelled mocks, never a crash.
-   - `ENCRYPTION_KEY`: 64 hex characters (32 random bytes). Generate once: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`, paste it into `.env.local`, and never commit or share it. Required for `npm run start` (production mode refuses to run without it). In `npm run dev` it falls back to a public development key and warns, so do not store real store keys that way.
+   - `ENCRYPTION_KEY`: 64 hex characters (32 random bytes). Generate once: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`, paste it into `.env.local`, and never commit or share it. Required for `npm run start`: in production mode the app starts without it, but the first time a store key or webhook secret is encrypted or decrypted it throws, so set it before onboarding a developer. In `npm run dev` it falls back to a public development key and warns, so do not store real store keys that way.
    - `APP_URL=http://localhost:3000`, `DEMO_ORIGIN=http://localhost:4001`.
    - Partner keys (`CREEM_PLATFORM_*`, `KEENABLE_API_KEY`, `ANTHROPIC_API_KEY`, `BOAT_API_KEY`) only on the laptop that holds them.
 4. Create and seed the database:
