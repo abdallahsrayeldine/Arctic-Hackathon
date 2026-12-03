@@ -23,7 +23,7 @@ Statuses below: **verified** = run by Agent 1 on a real machine; **UNVERIFIED** 
 The SQLite file is `prisma/dev.db` (gitignored). It survives restarts and rebuilds; back it up by copying the file while the app is stopped. To reset to a clean demo: stop the app, delete `prisma/dev.db`, then `npm run db:push && npm run db:seed`.
 
 ## 3. Start the app
-Development: `npm run dev` (http://localhost:3000).
+Development: `npm run dev` (http://localhost:3000). Dev mode compiles each route on first use; on the Windows test laptop the first `POST /api/releases` took about 3 minutes while the partner SDKs compiled. For the demo use build + start (below), which compiles everything up front.
 Demo/recording (faster and closer to production):
 ```
 npm run build
@@ -42,10 +42,10 @@ Each developer store (backer payments), one terminal per store, with the store i
 ```
 creem listen --forward-to http://localhost:3000/api/webhooks/creem/<storeId>
 ```
-Keep the laptop awake and online while recording. (Agent 3 owns the webhook routes; UNVERIFIED until `scripts/smoke-creem.ts` has passed for real.)
+Keep the laptop awake and online while recording. On Windows, stop the dev server before running `npm run gate` or `npm run ship`: a running server locks the Prisma engine DLL and `prisma generate` fails with EPERM. (Agent 3 owns the webhook routes; UNVERIFIED until `scripts/smoke-creem.ts` has passed for real.)
 
 ## 6. Check it works
-With the app running: `npx tsx scripts/smoke-flow.ts` (UNVERIFIED: written but not yet run against a live server) walks the demo path against `APP_URL` and prints pass/fail per step. It needs the seeded database and no partner keys for the steps owned by Agent 1; steps that depend on CREEM, Keenable or boat print "skipped (mock or missing key)" when those keys are absent.
+With the app running: `npx tsx scripts/smoke-flow.ts` (verified once on 3 Dec 2026 against `npm run dev` with the seeded database: 13 PASS, 1 SKIP for CREEM, 0 FAIL) walks the demo path against `APP_URL` and prints pass/fail per step. It needs the seeded database and no partner keys for the steps owned by Agent 1; steps that depend on CREEM, Keenable or boat print "skipped (mock or missing key)" when those keys are absent.
 
 ## 7. Before recording
 - Persona switcher (cookie `my_uid`): Mia = member, Sam = supporter, Dev = developer.
