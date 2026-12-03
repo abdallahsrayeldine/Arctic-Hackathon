@@ -221,8 +221,8 @@ export function createMockCreemClient(): CreemClient {
   };
 }
 
-/** Mock when MERGEYARD_MOCK=1 or the platform key is missing, else the real client against the CREEM test API. */
+/** Mock only when MERGEYARD_MOCK=1. Developer stores are keyless sandboxes, so the real client needs no platform key. */
 export function getCreemClient(): CreemClient {
-  if (process.env.MERGEYARD_MOCK === "1" || !process.env.CREEM_PLATFORM_API_KEY) return createMockCreemClient();
+  if (process.env.MERGEYARD_MOCK === "1") return createMockCreemClient();
   return createCreemClient({});
 }

@@ -1,0 +1,37 @@
+{
+  "_note": "shape from docs.creem.io, not yet a live capture (UNVERIFIED)",
+  "id": "evt_refund_backer_1",
+  "eventType": "refund.created",
+  "created_at": 1767442000000,
+  "object": {
+    "id": "ref_5Hn2vP8cQ1sYtW6",
+    "object": "refund",
+    "status": "succeeded",
+    "refund_amount": 1250,
+    "refund_currency": "EUR",
+    "reason": "requested_by_customer",
+    "mode": "test",
+    "created_at": 1767442000000,
+    "transaction": { "id": "tran_refund_src_1", "object": "transaction", "amount": 1250, "currency": "EUR", "status": "refunded", "mode": "test" },
+    "subscription": null,
+    "checkout": {
+      "id": "ch_1QyIQHyEu2DJ6NQAAAAAAA",
+      "object": "checkout",
+      "status": "completed",
+      "metadata": { "userId": "u_supporter", "projectId": "p_snake2048", "tier": "backer" },
+      "mode": "test"
+    },
+    "order": {
+      "id": "ord_4aDwWXjMLpes4Kj4XqNnUA",
+      "object": "order",
+      "customer": "cus_3pZgYQ7yqTwq0b5kKqWlVt",
+      "product": "prod_backer_test",
+      "amount": 1250,
+      "currency": "EUR",
+      "status": "refunded",
+      "type": "onetime",
+      "mode": "test"
+    },
+    "customer": { "id": "cus_3pZgYQ7yqTwq0b5kKqWlVt", "object": "customer", "email": "supporter@example.test", "name": "Sam", "country": "FI", "mode": "test" }
+  }
+}

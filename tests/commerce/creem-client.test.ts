@@ -4,7 +4,7 @@ import { createCreemClient, createMockCreemClient, getCreemClient } from "../../
 import { CreemError } from "../../src/commerce/creem-types";
 
 const fx = (n: string) => JSON.parse(readFileSync(`tests/commerce/fixtures/${n}.json`, "utf8"));
-const KEY = "creem_test_SECRETKEY999";
+const KEY = "creem_test_FAKE-SECRET-999";
 
 type Call = { url: string; method: string; headers: Record<string, string>; body: any };
 function fakeFetch(responses: Array<{ status?: number; body?: unknown; headers?: Record<string, string> }>) {
@@ -34,7 +34,7 @@ describe("real client requests", () => {
     expect(calls[0].headers["User-Agent"]).toBe("mergeyard/0.1");
     expect(calls[0].headers["x-api-key"]).toBeUndefined();
     expect(s.storeId).toBe("sto_fixture1");
-    expect(s.apiKey).toBe("creem_test_FIXTUREKEY123");
+    expect(s.apiKey).toBe("creem_test_FAKE-KEY-123");
     expect(s.claimUrl).toBe("https://creem.io/claim");
     expect(s.expiresAt).toEqual(new Date("2026-12-10T11:27:13.000Z"));
   });
@@ -107,7 +107,7 @@ describe("real client requests", () => {
   it("createWebhook: POST /v1/webhooks, returns id and secret", async () => {
     const { client, calls } = mk([{ body: fx("creem-webhooks") }]);
     const r = await client.createWebhook(KEY, { url: "http://localhost:3000/api/webhooks/creem/sto_dev1", events: ["checkout.completed", "subscription.paid"] });
-    expect(r).toEqual({ id: "wh_fixture1", secret: "whsec_FIXTURESECRET789" });
+    expect(r).toEqual({ id: "wh_fixture1", secret: "whsec_FAKE-SECRET-789" });
     expect(calls[0].url).toBe("https://test-api.creem.io/v1/webhooks");
     expect(calls[0].body).toEqual({ url: "http://localhost:3000/api/webhooks/creem/sto_dev1", name: "Mergeyard", delivery_mode: "http", events: ["checkout.completed", "subscription.paid"] });
   });
@@ -212,10 +212,10 @@ describe("mock client and factory", () => {
     process.env.CREEM_PLATFORM_API_KEY = "creem_test_x";
     expect(getCreemClient().mode).toBe("mock");
   });
-  it("getCreemClient returns the mock when the platform key is missing", () => {
+  it("getCreemClient returns real without a platform key (developer stores are keyless sandboxes)", () => {
     delete process.env.MERGEYARD_MOCK;
     delete process.env.CREEM_PLATFORM_API_KEY;
-    expect(getCreemClient().mode).toBe("mock");
+    expect(getCreemClient().mode).toBe("real");
   });
   it("getCreemClient returns real with key and no mock flag", () => {
     delete process.env.MERGEYARD_MOCK;
