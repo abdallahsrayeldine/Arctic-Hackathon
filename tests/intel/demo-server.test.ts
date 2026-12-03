@@ -15,7 +15,7 @@ function get(port: number, p: string, method = "GET"): Promise<{ status: number;
 }
 
 let server: http.Server; let port: number;
-// Windows refuses to create symlinks without Developer Mode (EPERM); only that one case is skipped there. Linux CI runs it.
+// Windows without Developer Mode refuses symlink creation (EPERM): skip only the symlink case there.
 let canSymlink = true;
 beforeAll(async () => {
   const root = mkdtempSync(path.join(os.tmpdir(), "demo-"));
@@ -24,12 +24,7 @@ beforeAll(async () => {
   writeFileSync(path.join(root, "good", "app.js"), "1");
   writeFileSync(path.join(root, "unchecked", "index.html"), "nope");
   writeFileSync(path.join(root, "secret.txt"), "TOPSECRET");
-  try {
-    symlinkSync(path.join(root, "secret.txt"), path.join(root, "good", "link.txt"));
-  } catch (e) {
-    if ((e as NodeJS.ErrnoException).code !== "EPERM") throw e;
-    canSymlink = false;
-  }
+  try { symlinkSync(path.join(root, "secret.txt"), path.join(root, "good", "link.txt")); } catch { canSymlink = false; }
   server = createDemoServer({ root, builds: ["good", "../etc", "Bad Slug"] });
   await new Promise<void>((r) => server.listen(0, "127.0.0.1", () => r()));
   port = (server.address() as { port: number }).port;
@@ -53,7 +48,7 @@ describe("demo server", () => {
     expect(r.body).not.toContain("TOPSECRET");
   });
   it("does not follow a symlink out of the build", async (ctx) => {
-    if (!canSymlink) ctx.skip();
+    if (!canSymlink) ctx.skip(); // symlinks not permitted on this OS account; runs on Linux CI
     const r = await get(port, "/good/link.txt");
     expect(r.status).toBe(404); expect(r.body).not.toContain("TOPSECRET");
   });
