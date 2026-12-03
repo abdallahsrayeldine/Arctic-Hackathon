@@ -1,6 +1,7 @@
 // HTTP contract. Web (Agent 2) builds against this; route owners implement it.
 // Success: { ok: true, data }. Failure: { ok: false, error: { code, message } } with a 4xx/5xx status.
 import { z } from "zod";
+import { PRICES } from "./rules";
 export type ApiResult<T> = { ok: true; data: T } | { ok: false; error: { code: string; message: string } };
 
 export const Body = {
@@ -15,7 +16,8 @@ export const Body = {
   jamEntry: z.object({ projectId: z.string() }),
   jamVote: z.object({ projectId: z.string() }),
   developerStore: z.object({ commissionPercent: z.number().int().min(5).max(10), consent: z.literal(true) }),
-  checkout: z.object({ projectId: z.string(), tier: z.enum(["backer", "beta", "premium"]) }),
+  // amountCents: Backer pay-what-you-want amount in cents (min PRICES.backerMin). Ignored for beta/premium, which have fixed prices.
+  checkout: z.object({ projectId: z.string(), tier: z.enum(["backer", "beta", "premium"]), amountCents: z.number().int().min(PRICES.backerMin).optional() }),
   radar: z.object({ communityId: z.string() }),
   developerSearch: z.object({ query: z.string().min(3) }),
   release: z.object({ projectId: z.string(), version: z.string().min(1), stage: z.enum(["beta", "stable"]), repoUrl: z.string().url(), subdir: z.string().default(""), rightsConfirmed: z.literal(true) }),
@@ -29,6 +31,8 @@ export interface ProjectView {
   rewards: { id: string; minAmountCents: number; description: string; remaining: number | null }[];
   access: { backer: boolean; stable: boolean; beta: boolean; sandbox: boolean };
   following: boolean; demoReleaseId: string | null;
+  /** Published releases, newest first, so the UI can find a build to play or try without browser state. Access to play is still decided by `access`. */
+  releases?: { id: string; version: string; stage: "beta" | "stable" }[];
 }
 export interface DashboardView {
   developer: { id: string; plan: "free" | "pro"; hasStore: boolean; commissionPercent: number | null; claimUrl: string | null; claimToken: string | null; splitStatus: "split" | "calculated" | "missing" };

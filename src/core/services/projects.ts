@@ -70,11 +70,12 @@ async function goalView(db: Db, project: { id: string; goalAmount: number | null
 type ProjectRow = NonNullable<Awaited<ReturnType<Db["project"]["findUnique"]>>>;
 
 async function toView(db: Db, core: CoreService, p: ProjectRow, userId: string | null): Promise<ProjectView> {
-  const [goal, tiers, rewards, following] = await Promise.all([
+  const [goal, tiers, rewards, following, published] = await Promise.all([
     goalView(db, p),
     db.tier.findMany({ where: { projectId: p.id }, orderBy: { priceCents: "asc" } }),
     db.reward.findMany({ where: { projectId: p.id }, orderBy: { minAmount: "asc" } }),
     userId ? db.follow.findUnique({ where: { userId_projectId: { userId, projectId: p.id } } }) : Promise.resolve(null),
+    db.release.findMany({ where: { projectId: p.id, published: true }, orderBy: [{ createdAt: "desc" }, { id: "desc" }] }),
   ]);
   const access = { backer: false, stable: false, beta: false, sandbox: false };
   if (userId) {
@@ -86,6 +87,7 @@ async function toView(db: Db, core: CoreService, p: ProjectRow, userId: string |
     tiers: tiers.map((t) => ({ kind: t.kind as TierKind, priceCents: t.priceCents })),
     rewards: rewards.map(toRewardView),
     access, following: following !== null, demoReleaseId: p.demoReleaseId,
+    releases: published.map((r) => ({ id: r.id, version: r.version, stage: r.stage as "beta" | "stable" })),
   };
 }
 
