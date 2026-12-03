@@ -365,7 +365,7 @@ describe("round trips", () => {
 
   it("saves research and returns its json and sources, replacing on a second save", async () => {
     const db = await freshDb(); const c = createPrismaCore(db);
-    const key = `pulse:${SEED.idea}`;
+    const key = "research:acceptance-test"; // not the seeded pulse:i_snake2048 key
     expect(await c.getResearch(key)).toBeNull();
     const r = { key, type: "pulse", json: { score: 0.8, notes: ["a", "b"], nested: { ok: true } }, sources: ["https://example.com/a", "https://example.com/b"] };
     await c.saveResearch(r);
