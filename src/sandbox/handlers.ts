@@ -9,7 +9,7 @@ import { getIntel } from "../intel";
 import { parseRepoUrl, parseSubdir } from "./validate";
 import { newStore, runAgentTest, runCheck, type ReleaseDeps } from "./release";
 import { play, type PlayBoxes, type PlayDeps } from "./play";
-import { toReportView } from "./report";
+import { TestReport, toReportView } from "./report";
 
 const json = (status: number, body: unknown) => Response.json(body, { status });
 const ok = (data: unknown, status = 200) => json(status, { ok: true, data });
@@ -20,10 +20,16 @@ export interface HandlerDeps extends ReleaseDeps {
   boxes: PlayBoxes; demoOrigin: string; now: () => number;
 }
 
+async function persistedReport(d: HandlerDeps, id: string) {
+  const r = await d.core.getTestReport(id).catch(() => null);
+  const parsed = r ? TestReport.safeParse(r.json) : null;
+  return parsed?.success ? parsed.data : null;
+}
+
 async function viewOf(d: HandlerDeps, rel: Release, withReport: boolean): Promise<ReleaseView> {
   return {
     id: rel.id, version: rel.version, stage: rel.stage, checkStatus: rel.checkStatus, published: rel.published,
-    report: withReport ? toReportView(d.store.reports.get(rel.id) ?? null, d.store.findings.get(rel.id) ?? []) : null,
+    report: withReport ? toReportView(d.store.reports.get(rel.id) ?? (await persistedReport(d, rel.id)), d.store.findings.get(rel.id) ?? []) : null,
   };
 }
 
@@ -81,8 +87,15 @@ export function createHandlers(d: HandlerDeps) {
       running.add(id);
       let r: Awaited<ReturnType<typeof runAgentTest>>;
       try {
-        // Quota is charged after the sandbox is created; a later failure is not refunded (core has no refund).
-        r = await runAgentTest(d, rel, async () => (await d.core.consumeQuota(o.dev.id, "agentTest", 1)).ok);
+        // Quota is charged after the sandbox is created; any later failure refunds it.
+        let charged = false;
+        try {
+          r = await runAgentTest(d, rel, async () => { const ok = (await d.core.consumeQuota(o.dev.id, "agentTest", 1)).ok; charged = charged || ok; return ok; });
+        } catch (e) {
+          if (charged) await d.core.refundQuota(o.dev.id, "agentTest", 1).catch(() => {});
+          throw e;
+        }
+        if (!r.ok && charged) await d.core.refundQuota(o.dev.id, "agentTest", 1).catch(() => {});
       } finally { running.delete(id); }
       if (!r.ok && r.code === "quota_exceeded") return err(429, "quota_exceeded", "No agent tests left this month.");
       if (!r.ok) return err(502, r.code, r.code === "invalid_report" ? "The test agent produced an invalid report." : "The agent test could not run.");

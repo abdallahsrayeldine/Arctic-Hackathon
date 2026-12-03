@@ -69,10 +69,11 @@ async function start(d: PlayDeps, releaseId: string, developerId: string, repoUr
 
   if (d.boat.mode === "mock") {
     if (!(await charge())) return noQuota();
-    const url = `${d.demoOrigin.replace(/\/$/, "")}/${encodeURIComponent(releaseId)}/`;
+    const url = `${d.demoOrigin.replace(/\/$/, "")}/${encodeURIComponent(process.env.DEMO_SLUG || "snake2048")}/`; // the demo server serves slugs, not release ids
     return register({ boxId: "mock", url, kind: "mock", expiresAt });
   }
   let boxId: string | null = null;
+  let charged = false;
   try {
     // Spec has no ttl field, so the timer above and the expiry check on the next call stop the box.
     const box = await d.boat.create({ labels: { purpose: "play", release: releaseId }, setupScript: buildPlayScript(repoUrl, subdir), hostedPorts: [{ port: PLAY_PORT, title: "game" }] });
@@ -85,11 +86,13 @@ async function start(d: PlayDeps, releaseId: string, developerId: string, repoUr
       await d.sleep(d.pollMs);
     }
     if (!(await charge())) { await drop(d, { boxId }); return noQuota(); }
+    charged = true;
     await d.core.saveSandboxRun({ releaseId, boatId: box.id, state: "play", url: null });
     const url = await d.boat.host(box.id, PLAY_PORT);
     return register({ boxId: box.id, url, kind: "hosted", expiresAt });
   } catch {
     if (boxId) await drop(d, { boxId });
+    if (charged) await d.core.refundQuota(developerId, "sandboxMinutes", PLAY_MINUTES).catch(() => {});
     return fail(502, "sandbox_unavailable", "The sandbox could not be started.");
   }
 }
