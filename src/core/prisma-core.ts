@@ -3,7 +3,7 @@ import type { Prisma } from "@prisma/client";
 import type { CoreService } from "../contracts/core";
 import { LIMITS, tierGrants } from "../contracts/rules";
 import type { Developer, Idea, Plan, Project, QuotaKind, Release, StoredResearch, Tier, User } from "../contracts/types";
-import { getPrisma, type Db } from "./db";
+import { getPrisma, serialTx, type Db } from "./db";
 
 const COUNTER = { research: "researchUsed", agentTest: "agentTestsUsed", sandboxMinutes: "sandboxMinutesUsed" } as const;
 
@@ -25,20 +25,6 @@ async function retryBusy<T>(fn: () => Promise<T>): Promise<T> {
       await new Promise((r) => setTimeout(r, 10 * (attempt + 1) + Math.random() * 20));
     }
   }
-}
-
-/**
- * SQLite has one writer. Parallel interactive transactions queue inside Prisma and can hit its maxWait/timeout on a slow
- * machine (H-A1-002), so within this process write transactions run one at a time through a per-client queue.
- */
-const TX_OPTIONS = { maxWait: 15_000, timeout: 15_000 } as const;
-const queues = new WeakMap<object, Promise<unknown>>();
-function serialTx<T>(db: Db, fn: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T> {
-  const run = () => db.$transaction(fn, TX_OPTIONS);
-  const prev = queues.get(db) ?? Promise.resolve();
-  const next = prev.then(run, run);
-  queues.set(db, next.catch(() => undefined));
-  return next;
 }
 
 const monthStartUtc = (now: Date) => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
