@@ -1,0 +1,23 @@
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0f1115;color:#e8e6e1;font-family:ui-monospace,"Cascadia Mono",Consolas,Menlo,monospace;overflow:hidden;touch-action:none}
+#app{max-width:640px;margin:0 auto;padding:10px 12px;display:flex;flex-direction:column;align-items:center;height:100%}
+header{display:flex;justify-content:space-between;align-items:center;width:100%;gap:12px;margin-bottom:8px}
+h1{margin:0;font-size:clamp(18px,4vw,28px);letter-spacing:.14em;color:#f5a524;text-shadow:3px 3px 0 #5a3a05}
+h1 span{color:#2dd4bf}
+.scores{display:flex;gap:8px}
+.box{background:#171a21;border:1px solid #2a2f3a;padding:4px 10px;text-align:center;min-width:72px}
+.box small{display:block;font-size:9px;letter-spacing:.12em;color:#8b92a1}
+.box b{font-size:20px;color:#2dd4bf}
+.board-wrap{position:relative;width:min(100%,calc(100vh - 190px),520px);aspect-ratio:1}
+canvas{width:100%;height:100%;display:block;image-rendering:pixelated;border:2px solid #f5a524;box-shadow:0 0 0 4px #0f1115,0 0 24px rgba(245,165,36,.25)}
+.overlay{position:absolute;inset:0;background:rgba(15,17,21,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
+.overlay.hidden{display:none}
+.overlay h2{margin:0;color:#ef4444;letter-spacing:.2em;font-size:28px}
+.overlay p{margin:0;color:#c8ccd4}
+button{font:inherit;background:#f5a524;color:#1a1204;border:0;padding:10px 18px;font-weight:700;cursor:pointer;box-shadow:3px 3px 0 #5a3a05}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #5a3a05}
+.help{font-size:11px;color:#8b92a1;text-align:center;margin:8px 0}
+.dpad{display:none;grid-template-columns:repeat(3,56px);grid-template-areas:". up ." "left down right";gap:6px}
+.dpad [data-dir=up]{grid-area:up}.dpad [data-dir=left]{grid-area:left}.dpad [data-dir=down]{grid-area:down}.dpad [data-dir=right]{grid-area:right}
+.dpad button{padding:10px 0;background:#171a21;color:#2dd4bf;border:1px solid #2dd4bf;box-shadow:none;font-size:18px}
+@media (pointer:coarse),(max-width:700px){.dpad{display:grid}.board-wrap{width:min(100%,calc(100vh - 290px),520px)}}
