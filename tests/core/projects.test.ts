@@ -335,3 +335,15 @@ describe("HTTP routes", () => {
     expect((await (await goal.POST(new Request("http://t/x", as(U.developer, { method: "POST", body: gl })), ctx(P))).json()).data).toEqual({ title: "G", amountCents: 70_000, raisedCents: 0 });
   });
 });
+
+describe("ProjectView.releases", () => {
+  it("lists only published releases, newest first, for anyone", async () => {
+    const hidden = await db.release.create({ data: { projectId: P, version: "0.0.1", stage: "beta", repoUrl: "https://github.com/x/y", subdir: "", checkStatus: "needs_fixes", published: false } });
+    const older = await db.release.create({ data: { projectId: P, version: "0.1.0", stage: "beta", repoUrl: "https://github.com/x/y", subdir: "", checkStatus: "passed", published: true, createdAt: new Date(Date.now() - 60_000) } });
+    const newer = await db.release.create({ data: { projectId: P, version: "0.2.0", stage: "stable", repoUrl: "https://github.com/x/y", subdir: "", checkStatus: "passed", published: true } });
+    const anon = await getProjectView(db, core, P, null);
+    expect(anon.releases).toEqual([{ id: newer.id, version: "0.2.0", stage: "stable" }, { id: older.id, version: "0.1.0", stage: "beta" }]);
+    expect(JSON.stringify(anon)).not.toContain(hidden.id);
+    expect(anon.access.sandbox).toBe(false); // listing a build grants no access
+  });
+});
