@@ -11,15 +11,15 @@ Replace the in-memory fake with a real Prisma-backed CoreService, expose the com
 <preflight>
 Ask your human before coding:
 1. Is Node 22+ installed and `gh auth status` logged in?
-2. Where will the final demo run: (a) the laptop that holds the keys (Recommended, fastest), (b) a Verda VM they have credit and SSH access for, (c) not decided?
-3. If a public URL is needed: may you use a tunnel tool on this machine?
+2. Deployment is decided (BASE_PLAN <deployment>): the app runs on the laptop that holds the keys. Is that this laptop? If not, whose is it?
+3. If it is this laptop: may you build and run the app here for the demo, with Agent 3's `creem listen` forwarding webhooks?
 4. Does the human want you to generate ENCRYPTION_KEY into .env.local?
 No partner keys are required for your work.
 </preflight>
 
 <read_first>docs/BASE_PLAN.md, src/contracts/*, src/core/*, tests/fakes/core-contract.ts, prisma/schema.prisma</read_first>
 
-<owns>prisma/, src/core/, scripts/seed.ts, scripts/gate.sh, sync.sh, ship.sh, check-*.mjs, .github/, .githooks/, package.json, next.config.mjs, Dockerfile, deploy/, tests/core/, API routes marked A1.</owns>
+<owns>prisma/, src/core/, scripts/seed.ts, scripts/gate.sh, sync.sh, ship.sh, check-*.mjs, .github/, .githooks/, package.json, next.config.mjs, deploy/, tests/core/, API routes marked A1.</owns>
 
 <slices>
 S1 (target 14:50) Prisma CoreService.
@@ -37,9 +37,9 @@ S2 (target 15:10) API: session, communities, ideas, vote (one per user, toggle),
 - Project creation enforces LIMITS[plan].projects.
 - After a project is created, the client calls A3's /api/projects/[id]/tiers; do not call CREEM from core.
 S3 (target 15:30) P1 data: goal, rewards (granted when amount >= minAmount and quantity remains; highest qualifying reward only), devlogs (backers-only filtered by hasAccess "backer"), follows + feed, Merge Jams (entries only by the project's developer; one vote per member per entry; only between start and end).
-S4 (target 15:45) Run and deploy.
+S4 (target 15:45) Run the demo.
 - `npm run dev` from a fresh clone must work with only .env.local copied from the example.
-- Per preflight: deploy notes in deploy/README.md; webhooks reach local dev with `creem listen --forward-to` or the chosen public URL. Persist the SQLite file.
+- deploy/README.md: exact steps to run the demo on the key laptop (build, start, seed, demo server, `creem listen --forward-to` per store). Persist the SQLite file. No public deploy of the app.
 - A smoke script scripts/smoke-flow.ts that walks the demo path against a running server and prints pass/fail per step.
 S5 (after 16:00) Integration owner: sync, run the flow, file hurdles with the owning agent via docs/log, fix only your layer. Keep README run steps true (tell A2).
 </slices>
