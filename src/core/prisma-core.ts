@@ -222,6 +222,14 @@ export function createPrismaCore(db: Db = getPrisma()): CoreService {
       return { ok: res.count === 1, remaining: Math.max(0, limit - used) };
     },
 
+    async refundQuota(developerId, kind: QuotaKind, amount) {
+      if (amount <= 0) return;
+      const field = COUNTER[kind];
+      // Two conditional updates so the counter never goes below zero, even when calls race.
+      await db.developer.updateMany({ where: { id: developerId, [field]: { gte: amount } } as Prisma.DeveloperWhereInput, data: { [field]: { decrement: amount } } as Prisma.DeveloperUpdateManyMutationInput });
+      await db.developer.updateMany({ where: { id: developerId, [field]: { gt: 0, lt: amount } } as Prisma.DeveloperWhereInput, data: { [field]: 0 } as Prisma.DeveloperUpdateManyMutationInput });
+    },
+
     async getResearch(key) {
       const r = await db.research.findUnique({ where: { key } });
       return r ? ({ key: r.key, type: r.type, json: JSON.parse(r.json), sources: JSON.parse(r.sources) } as StoredResearch) : null;
@@ -251,6 +259,10 @@ export function createPrismaCore(db: Db = getPrisma()): CoreService {
     },
     async saveTestReport(report) {
       await db.testReport.create({ data: { releaseId: report.releaseId, promptId: report.promptId, json: JSON.stringify(report.json ?? null) } });
+    },
+    async getTestReport(releaseId) {
+      const r = await db.testReport.findFirst({ where: { releaseId }, orderBy: [{ createdAt: "desc" }, { id: "desc" }] });
+      return r ? { promptId: r.promptId, json: JSON.parse(r.json) } : null;
     },
     async addFeedItem(item) {
       await db.feedItem.create({ data: { projectId: item.projectId, type: item.type, title: item.title, url: item.url } });
