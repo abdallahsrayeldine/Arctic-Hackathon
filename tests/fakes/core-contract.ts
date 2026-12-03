@@ -50,5 +50,20 @@ export function coreContract(name: string, make: () => Promise<CoreService>) {
       await c.saveTestReport({ releaseId: rel.id, promptId: "p2", json: { summary: "second" } });
       expect(await c.getTestReport(rel.id)).toEqual({ promptId: "p2", json: { summary: "second" } });
     });
+    it("lists the ideas of a community", async () => {
+      const c = await make();
+      const ideas = await c.listIdeas!(SEED.communities.modding);
+      expect(ideas.map((i) => i.id)).toContain(SEED.idea);
+      expect(ideas.every((i) => i.communityId === SEED.communities.modding)).toBe(true);
+      expect(await c.listIdeas!("c_nowhere")).toEqual([]);
+    });
+    it("finds platform developers by name without exposing emails", async () => {
+      const c = await make();
+      const found = await c.searchDevelopers!("dev");
+      expect(found.map((d) => d.id)).toContain(SEED.developer);
+      for (const d of found) expect(Object.keys(d).sort()).toEqual(["bio", "id", "name", "profileUrl"]);
+      expect(await c.searchDevelopers!("zzzzqqqq")).toEqual([]);
+      expect(await c.searchDevelopers!("a")).toEqual([]);
+    });
   });
 }
