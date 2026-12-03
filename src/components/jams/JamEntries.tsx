@@ -4,17 +4,26 @@ import { useState } from "react";
 import { api } from "../../web/api";
 import type { JamEntryItem, JamItem } from "../../web/api";
 import { useAction, useApi } from "../../web/hooks";
-import { Badge, Button, Card, Empty, ErrorState, FixtureBadge, Loading, Notice, Select } from "../ui";
+import { Badge, Button, Card, Empty, ErrorState, Loading, Notice, Select } from "../ui";
 
 function EntryRow({ jam, entry, open, onVoted }: { jam: JamItem; entry: JamEntryItem; open: boolean; onVoted: () => void }) {
-  const vote = useAction(() => api.voteJam(jam.id, entry.projectId));
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(entry.voted === true);
 
   async function onVote() {
-    const r = await vote.run();
+    setPending(true);
+    setError(null);
+    const r = await api.voteJam(jam.id, entry.projectId);
+    setPending(false);
     if (r.ok) {
       setDone(true);
       onVoted();
+    } else if (r.error.code === "already_voted") {
+      // HTTP 409: this member already voted on this entry, so show it as voted, not as an error.
+      setDone(true);
+    } else {
+      setError(r.error.message);
     }
   }
 
@@ -28,14 +37,13 @@ function EntryRow({ jam, entry, open, onVoted }: { jam: JamItem; entry: JamEntry
           <p className="text-sm text-muted">{entry.votes ?? 0} {(entry.votes ?? 0) === 1 ? "vote" : "votes"}</p>
         </div>
         <div className="flex items-center gap-2">
-          <FixtureBadge show={vote.fixture} />
-          <Button variant="teal" loading={vote.pending} disabled={!open || done} onClick={onVote}
+          <Button variant="teal" loading={pending} disabled={!open || done} onClick={onVote}
             title={open ? undefined : "Voting is only open while the jam is open"}>
             {done ? "Voted" : "Vote"}
           </Button>
         </div>
       </div>
-      {vote.error && <Notice tone="error">{vote.error}</Notice>}
+      {error && <Notice tone="error">{error}</Notice>}
     </li>
   );
 }
@@ -56,7 +64,7 @@ function EnterJam({ jam, onEntered }: { jam: JamItem; onEntered: () => void }) {
   }
 
   return (
-    <Card title="Enter with a project" action={<FixtureBadge show={mine.fixture || enter.fixture} />}>
+    <Card title="Enter with a project">
       {mine.loading && !mine.data && <Loading label="Loading your projects" />}
       {mine.error && <Notice tone="warn">Developers only: switch to the Dev persona to enter a project. ({mine.error})</Notice>}
       {mine.data && eligible.length === 0 && (
@@ -87,7 +95,7 @@ export function JamEntries({ jam, onChanged }: { jam: JamItem; onChanged: () => 
 
   return (
     <div className="space-y-4">
-      <Card title={`Entries: ${jam.theme}`} action={<FixtureBadge show={entries.fixture} />}>
+      <Card title={`Entries: ${jam.theme}`}>
         {entries.loading && !entries.data && <Loading label="Loading entries" />}
         {entries.error && <ErrorState message={entries.error} onRetry={entries.reload} />}
         {entries.data && entries.data.length === 0 && (

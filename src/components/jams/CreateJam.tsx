@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { api } from "../../web/api";
 import { useAction, useApi } from "../../web/hooks";
-import { Button, Card, Field, FixtureBadge, Input, Notice, Select } from "../ui";
+import { Button, Card, Field, Input, Notice, Select } from "../ui";
 
 export function CreateJam({ defaultCommunityId, onCreated }: { defaultCommunityId?: string; onCreated: () => void }) {
   const communities = useApi(() => api.communities(), []);
@@ -33,7 +33,7 @@ export function CreateJam({ defaultCommunityId, onCreated }: { defaultCommunityI
   }
 
   return (
-    <Card title="Create jam" action={<FixtureBadge show={create.fixture} />}>
+    <Card title="Create jam">
       <form onSubmit={submit} className="space-y-4">
         <Field label="Community" hint="Only the community's creator can start a jam.">
           <Select value={communityId || communities.data?.[0]?.id || ""} onChange={(e) => setCommunityId(e.target.value)} disabled={!communities.data}>

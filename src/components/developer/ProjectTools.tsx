@@ -4,7 +4,7 @@ import type { ProjectView } from "../../contracts/api";
 import { api } from "../../web/api";
 import { formatMoney, parseEurosToCents, progressPercent } from "../../web/format";
 import { useAction, useApi } from "../../web/hooks";
-import { Badge, Button, Empty, ErrorState, Field, FixtureBadge, Input, Loading, Money, Notice, ProgressBar, Select, Textarea } from "../ui";
+import { Badge, Button, Empty, ErrorState, Field, Input, Loading, Money, Notice, ProgressBar, Select, Textarea } from "../ui";
 
 type Props = { project: ProjectView; onChanged?: () => void };
 
@@ -29,7 +29,6 @@ function GoalEditor({ project, onChanged }: Props) {
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-2">
         <h4 className="font-semibold text-ink">Funding goal</h4>
-        <FixtureBadge show={save.fixture} />
       </div>
       {goal ? (
         <div>
@@ -84,7 +83,6 @@ function RewardsEditor({ project, onChanged }: Props) {
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-2">
         <h4 className="font-semibold text-ink">Rewards</h4>
-        <FixtureBadge show={add.fixture} />
       </div>
       {rewards.length === 0 ? (
         <p className="text-sm text-muted">No rewards yet.</p>
@@ -138,7 +136,6 @@ function DevlogsEditor({ project, onChanged }: Props) {
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-2">
         <h4 className="font-semibold text-ink">Devlogs</h4>
-        <FixtureBadge show={logs.fixture || add.fixture} />
       </div>
       {logs.loading && !logs.data && <Loading label="Loading devlogs" />}
       {logs.error && <ErrorState message={logs.error} onRetry={logs.reload} />}
