@@ -11,3 +11,9 @@
 - cause: recordSale/reverseSale use interactive `$transaction`s. SQLite has one writer, so parallel transactions queue inside Prisma and hit its 2 s `maxWait` / 5 s `timeout` on a slow runner; the retry wrapper cannot help once the lock is held by a dead-but-open transaction.
 - fix: src/core/prisma-core.ts runs write transactions through a per-client in-process queue (one at a time) and gives them a longer maxWait/timeout. Cross-process contention (app + seed script) is still covered by the busy retry.
 - test: tests/regressions/a1-002-sqlite-transactions-overlap.test.ts
+
+## H-A1-003 Free project limit let parallel creates through (flaky race guard)
+- symptom: tests/core/projects.test.ts "parallel creates cannot beat the Free limit" failed intermittently (more than one project created for a Free developer).
+- cause: the first fix created the row, then kept the oldest `limit` rows by createdAt and deleted its own row if it was not among them. Prisma stamps createdAt before the insert waits for SQLite's single writer, so a later insert can carry an earlier timestamp and two creates can both survive.
+- fix: createProject counts and inserts inside the per-client write queue (`serialTx`, now in src/core/db.ts, shared with the Prisma core), so parallel creates cannot interleave; the guard that deleted rows is gone.
+- test: tests/regressions/a1-003-project-limit-race.test.ts
