@@ -1,0 +1,22 @@
+{
+  "_note": "shape from docs.creem.io, not yet a live capture (UNVERIFIED)",
+  "id": "evt_plat_paid_1",
+  "eventType": "subscription.paid",
+  "created_at": 1767441800000,
+  "object": {
+    "id": "sub_pro_8Zq1mT5nR7yLw3Kc",
+    "object": "subscription",
+    "product": "prod_pro_test",
+    "customer": { "id": "cus_dev_pro_1", "object": "customer", "email": "dev@example.test", "name": "Dev", "country": "FI", "mode": "test" },
+    "collection_method": "charge_automatically",
+    "status": "active",
+    "current_period_start_date": "2026-12-03T10:00:00.000Z",
+    "current_period_end_date": "2030-01-03T10:00:00.000Z",
+    "canceled_at": null,
+    "created_at": "2026-12-03T10:00:00.000Z",
+    "updated_at": "2026-12-03T10:00:00.000Z",
+    "last_transaction": { "id": "tran_2mEw7yKq1xVb9Lz", "object": "transaction", "amount": 800, "amount_paid": 800, "currency": "EUR", "type": "invoice", "status": "paid", "customer": null, "mode": "test" },
+    "metadata": { "developerId": "d_dev" },
+    "mode": "test"
+  }
+}

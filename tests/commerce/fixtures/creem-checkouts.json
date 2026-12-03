@@ -1,0 +1,13 @@
+{
+  "_source": "hand-built from docs.creem.io create-checkout schema, NOT a live response",
+  "id": "ch_fixture1",
+  "mode": "sandbox",
+  "object": "checkout",
+  "status": "pending",
+  "request_id": "req_1",
+  "product": "prod_fixture1",
+  "units": 1,
+  "checkout_url": "https://creem.io/test/checkout/prod_fixture1/ch_fixture1",
+  "success_url": "http://localhost:3000/checkout/success",
+  "metadata": { "userId": "u1", "projectId": "p1", "tier": "backer" }
+}

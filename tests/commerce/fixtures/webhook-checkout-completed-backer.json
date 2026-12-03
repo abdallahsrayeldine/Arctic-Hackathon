@@ -1,0 +1,45 @@
+{
+  "_note": "shape from docs.creem.io, not yet a live capture (UNVERIFIED)",
+  "id": "evt_5WHHcZPv7VS0YUsberIuOz",
+  "eventType": "checkout.completed",
+  "created_at": 1767441600000,
+  "object": {
+    "id": "ch_1QyIQHyEu2DJ6NQAAAAAAA",
+    "object": "checkout",
+    "request_id": "req_backer_1",
+    "status": "completed",
+    "mode": "test",
+    "order": {
+      "id": "ord_4aDwWXjMLpes4Kj4XqNnUA",
+      "object": "order",
+      "customer": "cus_3pZgYQ7yqTwq0b5kKqWlVt",
+      "product": "prod_backer_test",
+      "amount": 1250,
+      "amount_paid": 1250,
+      "currency": "EUR",
+      "status": "paid",
+      "type": "onetime",
+      "mode": "test",
+      "created_at": "2026-12-03T10:00:00.000Z",
+      "updated_at": "2026-12-03T10:00:00.000Z"
+    },
+    "product": {
+      "id": "prod_backer_test",
+      "object": "product",
+      "name": "Backer",
+      "price": 300,
+      "currency": "EUR",
+      "billing_type": "onetime",
+      "mode": "test"
+    },
+    "customer": {
+      "id": "cus_3pZgYQ7yqTwq0b5kKqWlVt",
+      "object": "customer",
+      "email": "supporter@example.test",
+      "name": "Sam",
+      "country": "FI",
+      "mode": "test"
+    },
+    "metadata": { "userId": "u_supporter", "projectId": "p_snake2048", "tier": "backer" }
+  }
+}
