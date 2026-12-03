@@ -15,21 +15,23 @@
       <div class="box"><small>BEST (session)</small><b id="best">0</b></div>
     </div>
   </header>
-  <div class="board-wrap">
-    <canvas id="board" width="520" height="520" aria-label="Snake x 2048 board"></canvas>
-    <div id="overlay" class="overlay hidden">
-      <h2 id="overlay-title">GAME OVER</h2>
-      <p id="overlay-text"></p>
-      <button id="restart" type="button">Restart (space)</button>
+  <div class="stage">
+    <div class="board-wrap">
+      <canvas id="board" width="520" height="520" aria-label="Snake x 2048 board"></canvas>
+      <div id="overlay" class="overlay">
+        <h2 id="overlay-title">READY</h2>
+        <p id="overlay-text"></p>
+        <button id="restart" type="button">Start (space)</button>
+      </div>
     </div>
   </div>
-  <p class="help">Arrows / WASD or swipe. Eat tiles; touching equal neighbours in your tail merge and double. P pauses. Space restarts.</p>
   <div class="dpad" aria-label="Direction pad">
     <button type="button" data-dir="up" aria-label="Up">&#9650;</button>
     <button type="button" data-dir="left" aria-label="Left">&#9664;</button>
     <button type="button" data-dir="down" aria-label="Down">&#9660;</button>
     <button type="button" data-dir="right" aria-label="Right">&#9654;</button>
   </div>
+  <p class="help">Arrows / WASD or swipe. Eat tiles; equal neighbours in your tail merge and double. P pauses. Space starts / restarts.</p>
 </main>
 <script src="logic.js"></script>
 <script src="game.js"></script>

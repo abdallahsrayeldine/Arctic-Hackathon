@@ -3,7 +3,7 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../../../web/api";
 import { Button, Card, Loading, Notice, Page, PageHeader } from "../../../components/ui";
-import { accessFlagFor, readPendingCheckout } from "../../../components/project/helpers";
+import { accessFlagFor, isPersonaError, PERSONA_HINT, readPendingCheckout } from "../../../components/project/helpers";
 
 const POLL_MS = 2000;
 const MAX_POLLS = 30; // about 60 seconds
@@ -46,7 +46,8 @@ function SuccessInner() {
       const r = await api.project(projectId);
       if (cancelled.current) return;
       if (r.ok && r.data.access[flag]) { setState({ s: "granted" }); return; }
-      if (!r.ok && (r.error.code === "not_found" || r.error.code === "unauthorized")) { setState({ s: "error", message: r.error.message }); return; }
+      if (!r.ok && isPersonaError(r.error.code)) { setState({ s: "error", message: PERSONA_HINT }); return; }
+      if (!r.ok && r.error.code === "not_found") { setState({ s: "error", message: r.error.message }); return; }
       await new Promise((res) => setTimeout(res, POLL_MS));
     }
     if (!cancelled.current) setState({ s: "timeout" });
@@ -60,7 +61,7 @@ function SuccessInner() {
       const r = await api.me();
       if (cancelled.current) return;
       if (r.ok && r.data.developer.plan === "pro") { setState({ s: "granted" }); return; }
-      if (!r.ok && r.error.code === "unauthorized") { setState({ s: "error", message: r.error.message }); return; }
+      if (!r.ok && isPersonaError(r.error.code)) { setState({ s: "error", message: PERSONA_HINT }); return; }
       await new Promise((res) => setTimeout(res, POLL_MS));
     }
     if (!cancelled.current) setState({ s: "timeout" });

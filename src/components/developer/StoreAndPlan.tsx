@@ -27,7 +27,7 @@ export function StoreCard({ dev }: { dev: DashboardView["developer"] }) {
               <a href={safeHttpUrl(dev.claimUrl)!} target="_blank" rel="noopener noreferrer" className="break-all text-teal underline-offset-2 hover:underline">
                 Claim your store
               </a>
-              {dev.claimToken ? <span className="text-muted"> (claim token held on the server)</span> : null}
+              {dev.claimToken ? <span className="text-muted"> A claim token was issued for this store. It is not shown on this page.</span> : null}
             </p>
           ) : (
             <p className="text-sm text-muted">No claim link available.</p>

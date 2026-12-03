@@ -1,11 +1,11 @@
 "use client";
 import { useState } from "react";
-import type { ProjectView, ReleaseView } from "../../contracts/api";
+import type { ProjectView } from "../../contracts/api";
 import { PRICES } from "../../contracts/rules";
 import { api } from "../../web/api";
-import type { DevlogItem, WebResult } from "../../web/api";
-import { useAction, useApi } from "../../web/hooks";
-import { Badge, Button, Card, Empty, ErrorState, Field, Loading, Money, Notice, Textarea } from "../ui";
+import type { DevlogItem } from "../../web/api";
+import { useAction } from "../../web/hooks";
+import { Badge, Button, Card, Empty, Field, Money, Notice, Textarea } from "../ui";
 import { demoUrl, newestPublishedBeta } from "./helpers";
 
 export function AccessBadges({ access }: { access: ProjectView["access"] }) {
@@ -111,11 +111,16 @@ export function DemoFrame({ releaseId }: { releaseId: string }) {
   );
 }
 
-export function PlayCard({ projectId, access }: { projectId: string; access: ProjectView["access"] }) {
-  const releases = useApi(() => (access.sandbox ? api.projectReleases(projectId) : Promise.resolve<WebResult<ReleaseView[]>>({ ok: true, data: [] })), [projectId, access.sandbox]);
-  const q = `?p=${encodeURIComponent(projectId)}`;
+/** Releases come from ProjectView.releases (published ones, newest first). Never from browser state. */
+export function publishedReleases(project: ProjectView) {
+  return project.releases ?? [];
+}
 
-  if (!access.sandbox) {
+export function PlayCard({ project }: { project: ProjectView }) {
+  const releases = publishedReleases(project);
+  const q = `?p=${encodeURIComponent(project.id)}`;
+
+  if (!project.access.sandbox) {
     return (
       <Card title="Play the beta">
         <div className="mb-2 flex items-center gap-2"><Badge tone="amber">Premium</Badge><Badge>locked</Badge></div>
@@ -125,18 +130,36 @@ export function PlayCard({ projectId, access }: { projectId: string; access: Pro
       </Card>
     );
   }
-  const newest = newestPublishedBeta(releases.data ?? []);
+  const newest = newestPublishedBeta(releases.map((r) => ({ ...r, published: true })));
   return (
     <Card title="Play the beta" action={<Badge tone="teal">Premium: sandbox access</Badge>}>
-      {releases.loading && !releases.data && <Loading label="Loading releases" />}
-      {releases.error && <ErrorState message={releases.error} onRetry={releases.reload} />}
-      {releases.data && newest && (
+      {newest ? (
         <div className="space-y-2">
           <p className="text-muted">Newest published beta: version {newest.version}.</p>
           <Button href={`/play/${encodeURIComponent(newest.id)}${q}`}>Play beta {newest.version}</Button>
         </div>
+      ) : releases.length === 0 ? (
+        <Empty title="No published release yet" hint="The developer has not published a release for this project." />
+      ) : (
+        <Empty title="No published beta yet" hint="Only stable releases are published so far." />
       )}
-      {releases.data && !newest && <Empty title="No published beta yet" hint="The developer has not published a beta release for this project." />}
+    </Card>
+  );
+}
+
+export function StableBuilds({ project }: { project: ProjectView }) {
+  const stable = publishedReleases(project).filter((r) => r.stage === "stable");
+  if (!project.access.stable || stable.length === 0) return null;
+  return (
+    <Card title="Stable builds">
+      <ul className="space-y-1">
+        {stable.map((r) => (
+          <li key={r.id} className="flex items-center gap-2 text-sm">
+            <span className="font-semibold text-ink">v{r.version}</span><Badge tone="teal">stable</Badge><Badge>checked</Badge>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-2 text-xs text-muted">Included with your access. The developer shares how to run it.</p>
     </Card>
   );
 }

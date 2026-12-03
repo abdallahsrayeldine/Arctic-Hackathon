@@ -1,23 +1,34 @@
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:#0f1115;color:#e8e6e1;font-family:ui-monospace,"Cascadia Mono",Consolas,Menlo,monospace;overflow:hidden;touch-action:none}
-#app{max-width:640px;margin:0 auto;padding:10px 12px;display:flex;flex-direction:column;align-items:center;height:100%}
-header{display:flex;justify-content:space-between;align-items:center;width:100%;gap:12px;margin-bottom:8px}
-h1{margin:0;font-size:clamp(18px,4vw,28px);letter-spacing:.14em;color:#f5a524;text-shadow:3px 3px 0 #5a3a05}
+#app{max-width:640px;margin:0 auto;padding:8px 10px;display:flex;flex-direction:column;align-items:center;height:100vh;height:100dvh;gap:6px}
+header{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;width:100%;gap:4px 12px;flex:none}
+h1{margin:0;font-size:clamp(16px,5vw,28px);letter-spacing:.12em;color:#f5a524;text-shadow:2px 2px 0 #5a3a05;white-space:nowrap}
 h1 span{color:#2dd4bf}
-.scores{display:flex;gap:8px}
-.box{background:#171a21;border:1px solid #2a2f3a;padding:4px 10px;text-align:center;min-width:72px}
-.box small{display:block;font-size:9px;letter-spacing:.12em;color:#8b92a1}
-.box b{font-size:20px;color:#2dd4bf}
-.board-wrap{position:relative;width:min(100%,calc(100vh - 190px),520px);aspect-ratio:1}
-canvas{width:100%;height:100%;display:block;image-rendering:pixelated;border:2px solid #f5a524;box-shadow:0 0 0 4px #0f1115,0 0 24px rgba(245,165,36,.25)}
-.overlay{position:absolute;inset:0;background:rgba(15,17,21,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
+.scores{display:flex;gap:6px}
+.box{background:#171a21;border:1px solid #2a2f3a;padding:3px 8px;text-align:center;min-width:64px}
+.box small{display:block;font-size:9px;letter-spacing:.1em;color:#8b92a1;white-space:nowrap}
+.box b{font-size:clamp(14px,4vw,20px);color:#2dd4bf}
+/* The stage takes all remaining height; the board is the largest square that fits it. */
+.stage{flex:1 1 0;min-height:0;width:100%;container-type:size;display:flex;align-items:center;justify-content:center}
+.board-wrap{position:relative;width:min(100cqw,100cqh);height:min(100cqw,100cqh);container-type:size;padding:4px}
+canvas{width:100%;height:100%;display:block;image-rendering:pixelated;border:2px solid #f5a524;box-shadow:0 0 18px rgba(245,165,36,.25)}
+.overlay{position:absolute;inset:4px;background:rgba(15,17,21,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(4px,2.5cqw,12px);text-align:center;padding:clamp(6px,4cqw,20px);overflow:hidden;border:2px solid transparent}
 .overlay.hidden{display:none}
-.overlay h2{margin:0;color:#ef4444;letter-spacing:.2em;font-size:28px}
-.overlay p{margin:0;color:#c8ccd4}
+.overlay h2{margin:0;color:#ef4444;letter-spacing:.14em;font-size:clamp(14px,6.5cqw,28px)}
+.overlay h2.ok{color:#2dd4bf}
+.overlay p{margin:0;color:#c8ccd4;font-size:clamp(10px,3.4cqw,15px);line-height:1.35}
 button{font:inherit;background:#f5a524;color:#1a1204;border:0;padding:10px 18px;font-weight:700;cursor:pointer;box-shadow:3px 3px 0 #5a3a05}
 button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #5a3a05}
-.help{font-size:11px;color:#8b92a1;text-align:center;margin:8px 0}
-.dpad{display:none;grid-template-columns:repeat(3,56px);grid-template-areas:". up ." "left down right";gap:6px}
+.overlay button{font-size:clamp(11px,3.6cqw,15px);padding:clamp(5px,2cqw,10px) clamp(10px,4cqw,18px)}
+.help{flex:none;font-size:clamp(9px,2.6vw,11px);line-height:1.3;color:#8b92a1;text-align:center;margin:0}
+.dpad{display:none;flex:none;grid-template-columns:repeat(3,minmax(40px,52px));grid-template-areas:". up ." "left down right";gap:4px}
 .dpad [data-dir=up]{grid-area:up}.dpad [data-dir=left]{grid-area:left}.dpad [data-dir=down]{grid-area:down}.dpad [data-dir=right]{grid-area:right}
-.dpad button{padding:10px 0;background:#171a21;color:#2dd4bf;border:1px solid #2dd4bf;box-shadow:none;font-size:18px}
-@media (pointer:coarse),(max-width:700px){.dpad{display:grid}.board-wrap{width:min(100%,calc(100vh - 290px),520px)}}
+.dpad button{padding:7px 0;background:#171a21;color:#2dd4bf;border:1px solid #2dd4bf;box-shadow:none;font-size:16px;line-height:1}
+@media (pointer:coarse),(max-width:700px){.dpad{display:grid}}
+/* Short frames (such as the 310x380 embed): one row of four buttons to leave room for the board. */
+@media (max-height:480px){
+  #app{padding:5px 8px;gap:4px}
+  .box small{font-size:8px}.box{padding:2px 6px;min-width:56px}
+  .dpad{grid-template-columns:repeat(4,minmax(36px,56px));grid-template-areas:"left up down right"}
+  .dpad button{padding:5px 0}
+}

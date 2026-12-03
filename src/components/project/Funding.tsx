@@ -6,7 +6,7 @@ import { api } from "../../web/api";
 import { progressPercent } from "../../web/format";
 import { useAction } from "../../web/hooks";
 import { Badge, Button, Card, Money, Notice, ProgressBar } from "../ui";
-import { INVALID_PAYMENT_LINK, rememberPendingCheckout, resolveCheckoutUrl } from "./helpers";
+import { INVALID_PAYMENT_LINK, nextReward, parseBackerAmount, rememberPendingCheckout, resolveCheckoutUrl, suggestedBackerText, unlockedReward } from "./helpers";
 
 export function GoalCard({ goal }: { goal: ProjectView["goal"] }) {
   if (!goal) {
@@ -52,13 +52,14 @@ export function RewardsCard({ rewards }: { rewards: ProjectView["rewards"] }) {
 type Tier = "backer" | "beta" | "premium";
 
 function useCheckout(project: ProjectView) {
-  const action = useAction((b: { projectId: string; tier: Tier }) => api.checkout(b));
+  const action = useAction((b: { projectId: string; tier: Tier; amountCents?: number }) => api.checkout(b));
   const [redirecting, setRedirecting] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
-  async function go(tier: Tier) {
+  /** amountCents is sent for the backer tier only; beta and premium have fixed prices and never send it. */
+  async function go(tier: Tier, amountCents?: number) {
     setLocalError(null);
     const hadAccess = tier === "premium" ? project.access.sandbox : tier === "beta" ? project.access.beta : project.access.backer;
-    const r = await action.run({ projectId: project.id, tier });
+    const r = await action.run(tier === "backer" && amountCents !== undefined ? { projectId: project.id, tier, amountCents } : { projectId: project.id, tier });
     if (!r.ok) return;
     const target = resolveCheckoutUrl(r.data.checkoutUrl, project.id, tier);
     if (!target) { setLocalError(INVALID_PAYMENT_LINK); return; }
@@ -73,6 +74,11 @@ export function BackerCard({ project }: { project: ProjectView }) {
   const checkout = useCheckout(project);
   const opened = project.tiers.some((t) => t.kind === "backer");
   const beforeRelease = !project.tiers.some((t) => t.kind === "beta");
+  const [amountText, setAmountText] = useState(suggestedBackerText());
+  const amount = parseBackerAmount(amountText);
+  const chosenCents = amount.status === "ok" ? amount.cents : null;
+  const reward = unlockedReward(project.rewards, chosenCents);
+  const upsell = amount.status === "ok" ? nextReward(project.rewards, chosenCents) : null;
 
   return (
     <Card title="Backer: pay what you want" action={project.access.backer ? <Badge tone="teal">You are a backer</Badge> : undefined}>
@@ -81,13 +87,27 @@ export function BackerCard({ project }: { project: ProjectView }) {
           ? "Thank you for joining this project’s community. You get a badge, backer devlogs, a roadmap vote and rewards, and the stable releases once they ship."
           : "One-time payment. Gives a badge, backer devlogs, roadmap vote, rewards and every stable release."}
       </p>
-      <p className="mb-3 text-sm text-muted">
-        You choose the amount on the payment page: minimum <Money cents={PRICES.backerMin} />, suggested <Money cents={PRICES.backerSuggested} />. Rewards are granted from the amount you actually pay.
-      </p>
+      <label className="mb-1 block text-sm font-semibold" htmlFor="backer-amount">Amount in euros</label>
+      <div className="mb-2 flex items-center gap-2">
+        <span className="text-muted" aria-hidden>€</span>
+        <input
+          id="backer-amount" type="text" inputMode="decimal" value={amountText} onChange={(e) => setAmountText(e.target.value)}
+          className="w-32 rounded-lg border border-line bg-surface-2 px-3 py-2 text-ink" aria-describedby="backer-amount-help"
+        />
+      </div>
+      <p id="backer-amount-help" className="mb-3 text-xs text-muted">Minimum <Money cents={PRICES.backerMin} />, suggested <Money cents={PRICES.backerSuggested} />.</p>
+      {amount.status !== "ok" && <div className="mb-3"><Notice tone="warn">{amount.message}</Notice></div>}
+      {chosenCents !== null && (
+        <p className="mb-3 text-sm text-muted">
+          Your chosen amount: <Money cents={chosenCents} strong /> goes to the payment page as the price.
+          {reward && <> This amount qualifies for the reward, if the payment goes through: {reward.description}.</>}
+          {upsell && <> The next reward starts at <Money cents={upsell.minAmountCents} />: {upsell.description}.</>}
+        </p>
+      )}
       {!opened && <div className="mb-3"><Notice tone="warn">The developer has not opened the Backer tier yet; checkout will be refused.</Notice></div>}
       {checkout.error && <div className="mb-3"><Notice tone="error">{checkout.error}</Notice></div>}
       <div className="flex flex-wrap items-center gap-3">
-        <Button loading={checkout.pending} disabled={!opened} onClick={() => void checkout.go("backer")}>Back this project</Button>
+        <Button loading={checkout.pending} disabled={!opened || chosenCents === null} onClick={() => { if (chosenCents !== null) void checkout.go("backer", chosenCents); }}>Back this project</Button>
       </div>
     </Card>
   );

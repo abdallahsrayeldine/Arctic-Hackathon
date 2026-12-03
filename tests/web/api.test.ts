@@ -62,7 +62,6 @@ describe("api methods", () => {
     ["project", () => api.project("p_1"), "GET", "/api/projects/p_1", undefined],
     ["createProject", () => api.createProject({ communityId: "c", ideaId: null, name: "Nm", summary: "s", repoUrl: "https://x.io/r" }), "POST", "/api/projects", { communityId: "c", ideaId: null, name: "Nm", summary: "s", repoUrl: "https://x.io/r" }],
     ["follow", () => api.follow("p_1"), "POST", "/api/projects/p_1/follow", {}],
-    ["projectReleases", () => api.projectReleases("p_1"), "GET", "/api/projects/p_1/releases", undefined],
     ["reportProject", () => api.reportProject("p_1", "no rights to this art"), "POST", "/api/projects/p_1/report", { reason: "no rights to this art" }],
     ["feed", () => api.feed(), "GET", "/api/feed", undefined],
     ["devlogs", () => api.devlogs("p_1"), "GET", "/api/projects/p_1/devlogs", undefined],
@@ -78,11 +77,13 @@ describe("api methods", () => {
     ["createStore", () => api.createStore({ commissionPercent: 7, consent: true }), "POST", "/api/developers/store", { commissionPercent: 7, consent: true }],
     ["proCheckout", () => api.proCheckout(), "POST", "/api/developers/pro/checkout", {}],
     ["checkout", () => api.checkout({ projectId: "p_1", tier: "backer" }), "POST", "/api/checkout", { projectId: "p_1", tier: "backer" }],
+    ["checkout with amountCents", () => api.checkout({ projectId: "p_1", tier: "backer", amountCents: 2500 }), "POST", "/api/checkout", { projectId: "p_1", tier: "backer", amountCents: 2500 }],
     ["openBackerTier", () => api.openBackerTier("p_1"), "POST", "/api/projects/p_1/tiers", {}],
     ["pulse", () => api.pulse("i_1"), "GET", "/api/ideas/i_1/pulse", undefined],
     ["refreshPulse", () => api.refreshPulse("i_1"), "POST", "/api/ideas/i_1/pulse", {}],
     ["radar", () => api.radar("c_modding"), "POST", "/api/radar", { communityId: "c_modding" }],
     ["createRelease", () => api.createRelease({ projectId: "p", version: "1", stage: "beta", repoUrl: "https://x.io/r", subdir: "", rightsConfirmed: true }), "POST", "/api/releases", { projectId: "p", version: "1", stage: "beta", repoUrl: "https://x.io/r", subdir: "", rightsConfirmed: true }],
+    ["projectReleases", () => api.projectReleases("p_1"), "GET", "/api/projects/p_1/releases", undefined],
     ["release", () => api.release("r_1"), "GET", "/api/releases/r_1", undefined],
     ["testRelease", () => api.testRelease("r_1"), "POST", "/api/releases/r_1/test", {}],
     ["play", () => api.play("r_1"), "POST", "/api/play/r_1", {}],
@@ -105,7 +106,7 @@ describe("api methods", () => {
     for (const r of [
       await api.createStore({ commissionPercent: 10, consent: true }), await api.checkout({ projectId: "p", tier: "backer" }),
       await api.proCheckout(), await api.openBackerTier("p"), await api.pulse("i_snake2048"), await api.radar("c"),
-      await api.projectReleases("p"), await api.reportProject("p", "reason"), await api.communities(), await api.me(),
+      await api.reportProject("p", "reason"), await api.communities(), await api.me(),
     ]) {
       expect(r.ok).toBe(false);
       if (!r.ok) expect(r.error.code).toBe("bad_response");

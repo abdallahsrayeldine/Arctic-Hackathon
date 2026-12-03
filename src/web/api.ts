@@ -95,8 +95,6 @@ export const api = {
   project: (projectId: string) => get<ProjectView>(`/api/projects/${id(projectId)}`),
   createProject: (b: z.infer<typeof Body.project>) => post<ProjectView>("/api/projects", b),
   follow: (projectId: string) => post<{ following: boolean }>(`/api/projects/${id(projectId)}/follow`, {}),
-  /** Releases of one project (owner sees all, others only published ones they can access). */
-  projectReleases: (projectId: string) => get<ReleaseView[]>(`/api/projects/${id(projectId)}/releases`),
   /** Report a project for missing rights to share code or assets. */
   reportProject: (projectId: string, reason: string) => post<{ id: string; createdAt: string }>(`/api/projects/${id(projectId)}/report`, { reason }),
   feed: () => get<FeedItem[]>("/api/feed"),
@@ -120,7 +118,7 @@ export const api = {
   // Commerce (A3). Real CREEM routes only; a missing route is an error, never a stand-in.
   createStore: (b: { commissionPercent: number; consent: true }) => post<StoreResult>("/api/developers/store", b),
   proCheckout: () => post<CheckoutView>("/api/developers/pro/checkout", {}),
-  checkout: (b: { projectId: string; tier: "backer" | "beta" | "premium" }) => post<CheckoutView>("/api/checkout", b),
+  checkout: (b: { projectId: string; tier: "backer" | "beta" | "premium"; amountCents?: number }) => post<CheckoutView>("/api/checkout", b),
   openBackerTier: (projectId: string) => post<unknown>(`/api/projects/${id(projectId)}/tiers`, {}),
 
   // Intelligence (A4).
@@ -128,6 +126,7 @@ export const api = {
   refreshPulse: (ideaId: string) => post<ResearchView>(`/api/ideas/${id(ideaId)}/pulse`, {}),
   radar: (communityId: string) => post<ResearchView>("/api/radar", { communityId }),
   createRelease: (b: z.infer<typeof Body.release>) => post<ReleaseView>("/api/releases", b),
+  projectReleases: (projectId: string) => get<ReleaseView[]>(`/api/projects/${id(projectId)}/releases`),
   release: (releaseId: string) => get<ReleaseView>(`/api/releases/${id(releaseId)}`),
   testRelease: (releaseId: string) => post<ReleaseView>(`/api/releases/${id(releaseId)}/test`, {}),
   play: (releaseId: string) => post<PlayView>(`/api/play/${id(releaseId)}`, {}),
