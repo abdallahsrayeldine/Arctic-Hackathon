@@ -2,6 +2,7 @@
 import { api } from "../../web/api";
 import { useAction, useApi } from "../../web/hooks";
 import { Badge, Button, Card, Notice } from "../ui";
+import { ResearchProgress } from "./ResearchProgress";
 import { radarVerdict, researchLabel, researchSource } from "../../web/research-label";
 import { ResearchGroups, formatWhen } from "./ResearchGroups";
 
@@ -24,6 +25,7 @@ export function IdeaRadar({ communityId }: { communityId: string }) {
       ) : (
         !me.loading && <p className="text-sm text-muted">Developers run research; you see the latest result.</p>
       )}
+      {radar.pending && <div className="mt-4"><ResearchProgress pending what="Idea Radar" /></div>}
       {radar.error && <div className="mt-4"><Notice tone="error">{radar.error}</Notice></div>}
       {view && (
         <div className="mt-5 space-y-4">
