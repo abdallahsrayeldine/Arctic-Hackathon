@@ -15,7 +15,7 @@ export function createFakeCore(): CoreService {
   const devs = new Map([[dev.id, dev]]);
   const projects = new Map<string, Project>([[SEED.project, { id: SEED.project, developerId: dev.id, communityId: SEED.communities.modding, ideaId: SEED.idea, name: "Snake 2048", repoUrl: "", rightsConfirmed: true, demoReleaseId: null }]]);
   const tiers = new Map<string, Tier>(), events = new Set<string>(), sales = new Map<string, SaleInput>();
-  const ents = new Map<string, Date | null | "revoked">(), research = new Map<string, StoredResearch>(), releases = new Map<string, Release>();
+  const reports = new Map<string, { promptId: string | null; json: unknown }>(), ents = new Map<string, Date | null | "revoked">(), research = new Map<string, StoredResearch>(), releases = new Map<string, Release>();
   const ek = (u: string, p: string, t: TierKind) => `${u}|${p}|${t}`;
   const need = <T>(v: T | undefined, what: string): T => { if (v === undefined) throw new Error(`not found: ${what}`); return v; };
   return {
@@ -49,13 +49,19 @@ export function createFakeCore(): CoreService {
       d[field] += amount;
       return { ok: true, remaining: limit - d[field] };
     },
+    async refundQuota(id, kind, amount) {
+      const d = need(devs.get(id), id);
+      const field = ({ research: "researchUsed", agentTest: "agentTestsUsed", sandboxMinutes: "sandboxMinutesUsed" } as const)[kind];
+      d[field] = Math.max(0, d[field] - amount);
+    },
     async getResearch(k) { return research.get(k) ?? null; },
     async saveResearch(r) { research.set(r.key, r); },
     async createRelease(r) { const rel: Release = { ...r, id: `r_${releases.size + 1}`, checkStatus: "pending", published: false }; releases.set(rel.id, rel); return rel; },
     async getRelease(id) { return releases.get(id) ?? null; },
     async updateRelease(id, patch) { return Object.assign(need(releases.get(id), id), patch); },
     async saveSandboxRun() {},
-    async saveTestReport() {},
+    async saveTestReport(r) { reports.set(r.releaseId, { promptId: r.promptId, json: r.json }); },
+    async getTestReport(id) { return reports.get(id) ?? null; },
     async addFeedItem() {},
   };
 }

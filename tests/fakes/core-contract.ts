@@ -34,5 +34,21 @@ export function coreContract(name: string, make: () => Promise<CoreService>) {
       await c.setDeveloperPlan(SEED.developer, "pro", null);
       expect((await c.consumeQuota(SEED.developer, "agentTest", 1)).ok).toBe(true);
     });
+    it("refunds quota without going below zero", async () => {
+      const c = await make();
+      expect((await c.consumeQuota(SEED.developer, "sandboxMinutes", 20)).remaining).toBe(10);
+      await c.refundQuota(SEED.developer, "sandboxMinutes", 5);
+      expect((await c.consumeQuota(SEED.developer, "sandboxMinutes", 0)).remaining).toBe(15);
+      await c.refundQuota(SEED.developer, "sandboxMinutes", 500);
+      expect((await c.consumeQuota(SEED.developer, "sandboxMinutes", 0)).remaining).toBe(30);
+    });
+    it("returns the latest saved test report for a release", async () => {
+      const c = await make();
+      const rel = await c.createRelease({ projectId: p, version: "0.1.0", stage: "beta", repoUrl: "https://example.com/r", subdir: "" });
+      expect(await c.getTestReport(rel.id)).toBeNull();
+      await c.saveTestReport({ releaseId: rel.id, promptId: "p1", json: { summary: "first" } });
+      await c.saveTestReport({ releaseId: rel.id, promptId: "p2", json: { summary: "second" } });
+      expect(await c.getTestReport(rel.id)).toEqual({ promptId: "p2", json: { summary: "second" } });
+    });
   });
 }
