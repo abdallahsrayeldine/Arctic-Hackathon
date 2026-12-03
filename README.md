@@ -17,12 +17,15 @@ Pitch site: TBD | Demo video (YouTube): TBD
 
 ## Screenshots
 
-TODO (the human takes these at 1280x720 on the seeded database and saves them in `public/screenshots/`):
+Taken at 1280x720 against the seeded database, in mock mode (no partner keys). Seed content is demo data.
 
-1. TODO `community-pulse.png`: `/idea/i_snake2048?c=c_modding` with the votes and the sourced Community Pulse.
-2. TODO `onboarding.png`: `/developer/onboard` with the commission slider, money example and consent.
-3. TODO `project.png`: `/p/p_snake2048` with the goal bar, reward and pay-what-you-want Backer card.
-4. TODO `developer-dashboard.png`: `/developer` with plan, usage and the sales table showing Mergeyard's share and split status.
+| | |
+|---|---|
+| ![Home](public/screenshots/home.png) | ![Community](public/screenshots/community.png) |
+| ![Idea with Community Pulse panel](public/screenshots/idea.png) | ![Project](public/screenshots/project.png) |
+| ![Store onboarding](public/screenshots/onboard.png) | ![Developer dashboard](public/screenshots/developer.png) |
+
+The Community Pulse panel shows sourced results only after a developer runs the research (Keenable key, or labelled mock data). The seeded idea starts with no research.
 
 ## Quick start
 
