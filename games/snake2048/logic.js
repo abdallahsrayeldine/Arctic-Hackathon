@@ -28,6 +28,7 @@
       tiles: [],
       score: 0,
       over: false,
+      started: false, // the game waits (ready state) until the first direction input
       lastMerge: 0,
       rng: rng,
     };
@@ -77,6 +78,28 @@
     return true;
   }
 
+  // Leave the ready state. With a direction, the snake is turned to face it (tail placed behind the head),
+  // so any first input works, even one opposite to the initial heading. Returns false if nothing started.
+  function begin(st, dir) {
+    if (st.started || st.over) return false;
+    if (dir !== undefined && dir !== null) {
+      var d = DIRS[dir];
+      if (!d) return false;
+      var head = st.cells[0], tx = head.x - d.x, ty = head.y - d.y;
+      if (st.cells.length === 2 && tx >= 0 && ty >= 0 && tx < st.size && ty < st.size) {
+        for (var i = st.tiles.length - 1; i >= 0; i--) if (st.tiles[i].x === tx && st.tiles[i].y === ty) st.tiles.splice(i, 1);
+        st.cells[1] = { x: tx, y: ty };
+        st.dir = dir;
+        while (st.tiles.length < 2 && spawnTile(st)) { /* keep two tiles on the board */ }
+      } else setDirection(st, dir);
+    }
+    st.started = true;
+    return true;
+  }
+
+  // The shell ticks only once started, while not over and not paused.
+  function shouldTick(st, paused) { return !!st.started && !st.over && !paused; }
+
   // Advance one tick. Returns {moved, ate, merged, over}.
   function step(st, dir) {
     if (st.over) return { moved: false, ate: false, merged: 0, over: true };
@@ -111,5 +134,5 @@
     return { moved: true, ate: ate, merged: merged, over: false };
   }
 
-  return { newGame: newGame, step: step, setDirection: setDirection, mergeBody: mergeBody, spawnTile: spawnTile, makeRng: makeRng, DIRS: DIRS };
+  return { newGame: newGame, begin: begin, shouldTick: shouldTick, step: step, setDirection: setDirection, mergeBody: mergeBody, spawnTile: spawnTile, makeRng: makeRng, DIRS: DIRS };
 });

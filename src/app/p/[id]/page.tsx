@@ -6,7 +6,7 @@ import { api } from "../../../web/api";
 import { useAction, useApi } from "../../../web/hooks";
 import { Badge, Button, Card, ErrorState, Loading, Notice, Page, PageHeader } from "../../../components/ui";
 import { BackerCard, GoalCard, RewardsCard, TierCard } from "../../../components/project/Funding";
-import { AccessBadges, DemoFrame, Devlogs, PlayCard, ReportButton } from "../../../components/project/Community";
+import { AccessBadges, DemoFrame, Devlogs, PlayCard, ReportButton, StableBuilds } from "../../../components/project/Community";
 
 export default function ProjectPage() {
   const params = useParams<{ id: string }>();
@@ -58,7 +58,8 @@ export default function ProjectPage() {
         </div>
         <div className="space-y-6">
           <RewardsCard rewards={p.rewards} />
-          <PlayCard projectId={p.id} access={p.access} />
+          <PlayCard project={p} />
+          <StableBuilds project={p} />
           {p.demoReleaseId && <DemoFrame releaseId={p.demoReleaseId} />}
           <Card title="Rights">
             <p className="text-sm text-muted">

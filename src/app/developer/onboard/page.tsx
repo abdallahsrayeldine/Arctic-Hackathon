@@ -46,7 +46,7 @@ function StoreResultCard({ result }: { result: StoreResult }) {
           )}
           <p className="text-sm text-muted">
             {result.claimToken
-              ? "A claim token was issued and is stored on the server. It is not shown here."
+              ? "A claim token was issued for this store. It is not shown on this page."
               : "No claim token was issued."}
           </p>
         </div>

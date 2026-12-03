@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { safeCheckoutTarget, safeHttpUrl } from "../../src/web/safe-url";
-import { parsePendingCheckout, playSandbox, resolveCheckoutUrl, demoUrl, DEMO_SLUG, localDemoUrl } from "../../src/components/project/helpers";
+import { parsePendingCheckout, playSandbox, resolveCheckoutUrl, demoUrl, DEMO_SLUG, localDemoUrl, isPersonaError, parseBackerAmount, suggestedBackerText, newestPublishedBeta } from "../../src/components/project/helpers";
 
 describe("safeHttpUrl", () => {
   it("accepts absolute http(s) only", () => {
@@ -62,5 +62,27 @@ describe("parsePendingCheckout", () => {
     expect(parsePendingCheckout("nope")).toBeNull();
     expect(parsePendingCheckout(null)).toBeNull();
     expect(parsePendingCheckout(JSON.stringify({ tier: "beta" }))).toBeNull();
+  });
+});
+
+describe("persona error codes", () => {
+  it("treats all auth style codes alike", () => {
+    for (const c of ["unauthenticated", "unauthorized", "forbidden", "not_developer", "403"]) expect(isPersonaError(c)).toBe(true);
+    for (const c of ["not_found", "network", "", null, undefined]) expect(isPersonaError(c)).toBe(false);
+  });
+});
+
+describe("parseBackerAmount", () => {
+  it("prefills the suggested amount and rejects below the minimum", () => {
+    expect(suggestedBackerText()).toBe("10.00");
+    expect(parseBackerAmount("10.00")).toEqual({ status: "ok", cents: 1000 });
+    expect(parseBackerAmount("2,99").status).toBe("below_min");
+    expect(parseBackerAmount("").status).toBe("invalid");
+  });
+});
+
+describe("newestPublishedBeta with ProjectView.releases", () => {
+  it("treats entries without a published flag as published", () => {
+    expect(newestPublishedBeta([{ id: "a", version: "1.0.0", stage: "stable" }, { id: "b", version: "0.2.0", stage: "beta" }])?.id).toBe("b");
   });
 });

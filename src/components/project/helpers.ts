@@ -1,5 +1,7 @@
 // Small pure helpers for the project / play / checkout pages.
 import type { ProjectView } from "../../contracts/api";
+import { PRICES } from "../../contracts/rules";
+import { formatMoney, parseEurosToCents } from "../../web/format";
 import { safeCheckoutTarget, safeHttpUrl } from "../../web/safe-url";
 
 export { safeHttpUrl, safeCheckoutTarget };
@@ -95,6 +97,31 @@ export function accessFlagFor(tier: TierName): keyof ProjectView["access"] {
   return tier === "premium" ? "sandbox" : tier === "beta" ? "beta" : "backer";
 }
 
+/** Error codes that mean "wrong or missing persona". Polling will never succeed, so the success page stops. */
+const PERSONA_ERROR_CODES = new Set(["unauthenticated", "unauthorized", "forbidden", "not_developer", "401", "403"]);
+export function isPersonaError(code: string | null | undefined): boolean {
+  return !!code && PERSONA_ERROR_CODES.has(code.toLowerCase());
+}
+export const PERSONA_HINT = "Pick the matching persona (Dev for Pro, the buyer for a project) and reload.";
+
+/** Backer pay-what-you-want field: the suggested amount as the prefilled text. */
+export function suggestedBackerText(): string {
+  return (PRICES.backerSuggested / 100).toFixed(2);
+}
+
+export type BackerAmount =
+  | { status: "ok"; cents: number }
+  | { status: "below_min"; cents: number; message: string }
+  | { status: "invalid"; message: string };
+
+/** Parse the euro text the supporter typed. Never throws; only "ok" may be sent to the server. */
+export function parseBackerAmount(input: string): BackerAmount {
+  const cents = parseEurosToCents(input);
+  if (cents === null) return { status: "invalid", message: `Enter an amount in euros, for example ${suggestedBackerText()}.` };
+  if (cents < PRICES.backerMin) return { status: "below_min", cents, message: `The minimum is ${formatMoney(PRICES.backerMin)}.` };
+  return { status: "ok", cents };
+}
+
 export const INVALID_PAYMENT_LINK = "The payment link was not a valid web address.";
 
 /** Sandbox attribute for the play iframe: same-origin or non-hosted frames get scripts only. */
@@ -117,11 +144,11 @@ function compareVersions(a: string, b: string): number {
   return 0;
 }
 
-/** Newest published beta from the server's release list: highest version; on a tie the later list entry. */
-export function newestPublishedBeta<R extends { version: string; stage: string; published: boolean }>(releases: R[]): R | null {
+/** Newest published beta: highest version; on a tie the later list entry. ProjectView.releases lists only PUBLISHED releases (no `published` flag), so a missing flag counts as published. */
+export function newestPublishedBeta<R extends { version: string; stage: string; published?: boolean }>(releases: R[]): R | null {
   let best: R | null = null;
   for (const r of releases) {
-    if (r.stage !== "beta" || !r.published) continue;
+    if (r.stage !== "beta" || r.published === false) continue;
     if (!best || compareVersions(r.version, best.version) >= 0) best = r;
   }
   return best;

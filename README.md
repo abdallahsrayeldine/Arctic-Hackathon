@@ -11,7 +11,7 @@ Pitch site: TBD | Demo video (YouTube): TBD
 - Any member creates a community (free). Members post ideas, vote and comment.
 - Community Pulse (Keenable web research) lists what people like, dislike and ask for, every item with a source link. Idea Radar checks for similar projects and says "similar found" or "no close match found".
 - A developer joins free, picks a 5-10% commission, consents, and gets their own CREEM store. The commission is a real CREEM revenue split on every sale in that store.
-- Supporters join a project's community as Backers (pay what you want, from EUR 3, chosen on the CREEM checkout page) or subscribe (Beta Pass EUR 8/month, Premium EUR 15/month). Every payment buys something; there is no donate button. A Backer before the first release is a thank-you for joining the project's community.
+- Supporters join a project's community as Backers (pay what you want, from EUR 3: the amount is typed on the project page and sent as `amountCents`) or subscribe (Beta Pass EUR 8/month, Premium EUR 15/month). Every payment buys something; there is no donate button. A Backer before the first release is a thank-you for joining the project's community.
 - Releases are checked in an isolated boat sandbox and tested by a Claude agent; a failed check blocks publishing. Premium supporters play the beta in the sandbox.
 - Mergeyard earns from Pro (EUR 29/month, a subscription for beta and early-access builds and sandbox testing: unlimited projects, higher limits, the Premium tier) and the chosen commission.
 
@@ -25,7 +25,7 @@ Taken at 1280x720 against the seeded database, in mock mode (no partner keys), b
 | ![Idea with Community Pulse panel](public/screenshots/idea.png) | ![Project](public/screenshots/project.png) |
 | ![Store onboarding](public/screenshots/onboard.png) | ![Developer dashboard](public/screenshots/developer.png) |
 
-The Community Pulse panel shows sourced results only after a developer runs the research (Keenable key, or labelled mock data). The seeded idea starts with no research.
+The Community Pulse panel shows sourced results only after a developer runs the research (Keenable key, or labelled mock data). The seeded idea starts with no research ("no run yet"). Only developers see the "Refresh research" and "Run Idea Radar" buttons; other members see "Developers run research; you see the latest result."
 
 ## Quick start
 
@@ -41,11 +41,13 @@ node scripts/demo-server.mjs          # free demo games, http://localhost:4001
 
 Every button in the UI calls a real API route; there is no sample-data or fixture mode. If a route is missing or fails, the screen shows the server's real error.
 
-Known dependency: the UI calls `GET /api/projects/[id]/releases` (release list, "Play beta" link) and `POST /api/projects/[id]/report` (report button), which Agent 1 was asked to add and which were not on main when this was written. Until they exist those two places show a real 404 error. After pulling main check `ls src/app/api/projects/[id]`.
+The release list, the "Play beta" link and the free demo frame come from `ProjectView.releases` (published releases, newest first; `GET /api/projects/[id]`), so no extra route is needed.
+
+Known dependency: the Report button calls `POST /api/projects/[id]/report`, which Agent 1 was asked to add and which was not on main when this was written. Until it is on main, a click shows the server's real 404 error; nothing is recorded, so reporting is not a working safeguard yet. After pulling main check `ls src/app/api/projects/[id]` for `report`.
 
 For development use `npm run dev`. Run the checks with `npm run gate`. Details, environment variables and a per-screen table of what is real or mocked: `docs/demo/runbook.md` and `deploy/README.md`.
 
-Money routes are real. Without `MERGEYARD_MOCK`, onboarding creates a real CREEM test-mode sandbox store (no key needed) and "Back this project" opens a real CREEM test checkout ("This is a test checkout: no real payment is taken") with a pay-what-you-want "Choose your price" dialog. With `MERGEYARD_MOCK=1` the server sends users to `/checkout/mock`, a labelled page that moves no money and grants nothing.
+Money routes are real. Without `MERGEYARD_MOCK`, onboarding creates a real CREEM test-mode sandbox store (no key needed) and "Back this project" opens a real CREEM test checkout ("This is a test checkout: no real payment is taken") with a pay-what-you-want "Choose your price" dialog. The amount typed in our UI is sent as `amountCents` (min EUR 3) and Agent 3's code passes it to CREEM as the custom price (`customPriceCents`); a live check that CREEM charges that exact amount is pending (UNVERIFIED). With `MERGEYARD_MOCK=1` the server sends users to `/checkout/mock`, a labelled page that moves no money and grants nothing.
 
 Access after payment arrives only through the signed CREEM webhook. CREEM rejects a localhost webhook URL (hurdle H-A3-002), so on the key laptop run `creem listen --forward-to http://localhost:3000/api/webhooks/creem/<storeId>` and put the secret it prints into `CREEM_LISTEN_WEBHOOK_SECRET` in `.env.local`. There is no public deploy of the app.
 
@@ -66,13 +68,13 @@ One Next.js 15 (App Router) and TypeScript app with Tailwind 4, Prisma 6 on SQLi
 
 The Premium sandbox demo needs a Premium entitlement: a real Premium checkout plus its webhook, or the optional `npm run db:seed:fallback` (run after `db:seed`), which gives Sam Premium and seeded releases without any payment and must be described as "seeded, no real payment". Commission, Backer framing and Pro wording follow answers relayed by a human from CREEM mentors, not confirmed in writing by CREEM.
 
-Mergeyard says "checked", not "secure". Releases need the developer's right to share code and assets: a required checkbox at publish and a report button. There is no automated licence checker (team decision).
+Mergeyard says "checked", not "secure". Releases need the developer's right to share code and assets: a required checkbox at publish and a Report button on the project page. The Report button calls `POST /api/projects/[id]/report`; until that route is on main the click shows the server's 404 and nothing is recorded, so reporting is not yet a working safeguard (UNVERIFIED). There is no automated licence checker (team decision).
 
 ## Verified on 3 Dec
 
 In a headless browser against `npm run build && npm start` in real mode (no `MERGEYARD_MOCK`), on a copy of the seeded database plus `npm run db:seed:fallback`, on a laptop with no Keenable, boat or Claude key: community, idea, comment, vote and new idea; Idea Radar (labelled mock data); Community Pulse refresh (real route, returned the server's quota message after 5 runs); developer goal, reward and devlog editors; release creation (the check passed, as a labelled mock check); real CREEM test-mode store creation (split "calculated, not yet split" because `CREEM_PLATFORM_STORE_ID` is empty there); Open Backer tier and Beta Pass opening on the first release (real CREEM test products); supporter checkout redirect to the real CREEM test checkout ("Choose your price", minimum EUR 3); follow; jam entry and vote; the play page for Sam with the fallback seed (kind mock, a "mock sandbox" label embedding the local Snake x 2048 build). The persona dropdown lists users from `GET /api/session?list=1` with the seeded "Voter N" accounts hidden (Dev, Sam, Mia).
 
-NOT verified: webhook delivery and access after payment, the split with real platform keys, Pro checkout (503 without a platform key), real Keenable, boat and Claude calls (the key holder must run them), the iframe of a hosted boat page, and the release list, "Play beta" link and report button (they need the two Agent 1 routes above).
+NOT verified: webhook delivery and access after payment, the split with real platform keys, Pro checkout (503 without a platform key), real Keenable, boat and Claude calls (the key holder must run them), the iframe of a hosted boat page, the report button (it needs the Agent 1 report route above), and that the typed pay-what-you-want amount becomes the CREEM charge. The release list, "Play beta" link and free demo frame now read `ProjectView.releases`; this change was type-checked and unit-tested but not re-run in a browser.
 
 ## Credits
 

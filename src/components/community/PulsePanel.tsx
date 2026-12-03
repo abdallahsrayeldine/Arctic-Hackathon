@@ -10,6 +10,8 @@ import { ResearchGroups, formatWhen } from "./ResearchGroups";
 export function PulsePanel({ ideaId }: { ideaId: string }) {
   const pulse = useApi(() => api.pulse(ideaId), [ideaId]);
   const refresh = useAction((id: string) => api.refreshPulse(id));
+  const me = useApi(() => api.currentUser(), []);
+  const isDeveloper = me.data?.role === "developer";
   const view: ResearchView | null = refresh.data ?? pulse.data;
   const limitHit = !!refresh.error && /limit|quota|upgrade|pro/i.test(refresh.error);
   return (
@@ -25,14 +27,20 @@ export function PulsePanel({ ideaId }: { ideaId: string }) {
               <Badge tone={view.cached ? "neutral" : "teal"}>{view.cached ? "cached" : "fresh"}</Badge>
             </>
           ) : (
-            <span>Not researched yet. A developer can run it.</span>
+            <span>No run yet.</span>
           )}
           {researchSource(view.items) === "mock" && <Badge tone="violet">mock</Badge>}
         </p>
       )}
       <div className="mb-4 flex items-center gap-3">
-        <Button variant="ghost" loading={refresh.pending} onClick={() => refresh.run(ideaId)}>Refresh research</Button>
-        <span className="text-sm text-muted">Each fresh run uses one research run from the developer plan.</span>
+        {isDeveloper ? (
+          <>
+            <Button variant="ghost" loading={refresh.pending} onClick={() => refresh.run(ideaId)}>Refresh research</Button>
+            <span className="text-sm text-muted">Each fresh run uses one research run from the developer plan.</span>
+          </>
+        ) : (
+          !me.loading && <span className="text-sm text-muted">Developers run research; you see the latest result.</span>
+        )}
       </div>
       {refresh.error && (
         <div className="mb-4">
@@ -44,11 +52,11 @@ export function PulsePanel({ ideaId }: { ideaId: string }) {
       {pulse.loading && !view && <Loading label="Loading pulse" />}
       {pulse.error && !view && (
         <Notice tone="warn">
-          Could not load the pulse: {pulse.error}. You can try &quot;Refresh research&quot;.
+          Could not load the pulse: {pulse.error}.
         </Notice>
       )}
       {!pulse.loading && !pulse.error && view && view.items.length === 0 && (
-        <Empty title="No pulse yet" hint="Nothing found for this idea. Try Refresh research." />
+        <Empty title="No run yet" hint={isDeveloper ? "No research has run for this idea. Try Refresh research." : "No research has run for this idea yet."} />
       )}
       {view && view.items.length > 0 && <ResearchGroups items={view.items} />}
     </Card>

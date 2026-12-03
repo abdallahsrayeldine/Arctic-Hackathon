@@ -28,4 +28,45 @@ describe("snake2048 logic", () => {
     s.tiles = [];
     expect(L.step(s).over).toBe(true);
   });
+  it("a new game is in the ready state and does not tick until begun", () => {
+    const s = L.newGame({ size: 10, rng: L.makeRng(4) });
+    expect(s.started).toBe(false);
+    expect(L.shouldTick(s, false)).toBe(false);
+    expect(L.begin(s)).toBe(true);
+    expect(s.started).toBe(true);
+    expect(L.shouldTick(s, false)).toBe(true);
+    expect(L.shouldTick(s, true)).toBe(false);
+    s.over = true;
+    expect(L.shouldTick(s, false)).toBe(false);
+  });
+  it("begin only works once and rejects unknown directions", () => {
+    const s = L.newGame({ size: 10, rng: L.makeRng(5) });
+    expect(L.begin(s, "sideways")).toBe(false);
+    expect(s.started).toBe(false);
+    expect(L.begin(s, "right")).toBe(true);
+    expect(L.begin(s, "up")).toBe(false);
+    expect(s.dir).toBe("right");
+  });
+  it("any first direction starts the game, turning the snake to face it", () => {
+    for (const dir of ["up", "down", "left", "right"]) {
+      const s = L.newGame({ size: 10, rng: L.makeRng(6) });
+      expect(L.begin(s, dir)).toBe(true);
+      expect(s.dir).toBe(dir);
+      const head = s.cells[0];
+      const tail = s.cells[1];
+      expect(head.x - tail.x).toBe(L.DIRS[dir].x);
+      expect(head.y - tail.y).toBe(L.DIRS[dir].y);
+      expect(s.tiles.length).toBeGreaterThanOrEqual(2);
+      for (const t of s.tiles) {
+        expect(s.cells.some((c: { x: number; y: number }) => c.x === t.x && c.y === t.y)).toBe(false);
+      }
+      expect(L.step(s).moved).toBe(true);
+    }
+  });
+  it("an untouched ready game never reaches the wall", () => {
+    const s = L.newGame({ size: 10, rng: L.makeRng(7) });
+    for (let i = 0; i < 50; i++) if (L.shouldTick(s, false)) L.step(s);
+    expect(s.over).toBe(false);
+    expect(s.cells[0]).toEqual({ x: 5, y: 5 });
+  });
 });
