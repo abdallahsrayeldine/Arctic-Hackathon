@@ -11,9 +11,9 @@ export function makeFinderHandlers(getDeps: () => FinderDeps) {
   return {
     async POST(req: Request) {
       const uid = userFrom(req);
-      if (!uid) return fail("unauthorized", "Pick a persona first", 401);
+      if (!uid) return fail("unauthenticated", "Pick a persona first", 401);
       const d = getDeps();
-      if (!(await d.core.getUser(uid))) return fail("unauthorized", "Unknown user", 401);
+      if (!(await d.core.getUser(uid))) return fail("unauthenticated", "Unknown user", 401);
       const body = Body.developerSearch.safeParse(await req.json().catch(() => null));
       if (!body.success) return fail("bad_request", "query must be at least 3 characters", 400);
       try { return ok(await runFinder({ query: body.data.query, keenable: d.keenable, core: d.core })); }
