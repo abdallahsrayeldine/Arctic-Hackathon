@@ -5,6 +5,10 @@ export interface CoreService {
   getUser(id: string): Promise<User | null>;
   getIdea(id: string): Promise<Idea | null>;
   getDeveloper(id: string): Promise<Developer | null>;
+  /** Optional (added for Idea Radar): ideas of a community. Callers must cope when absent. */
+  listIdeas?(communityId: string): Promise<Idea[]>;
+  /** Optional (added for Developer Finder): platform developers matching a text query; no emails. */
+  searchDevelopers?(query: string): Promise<{ id: string; name: string; bio: string; profileUrl: string | null }[]>;
   getDeveloperByUser(userId: string): Promise<Developer | null>;
   getDeveloperByStoreId(storeId: string): Promise<Developer | null>;
   saveDeveloperStore(developerId: string, store: DeveloperStore): Promise<void>;
