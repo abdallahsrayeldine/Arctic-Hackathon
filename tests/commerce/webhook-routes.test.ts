@@ -54,9 +54,9 @@ describe("developer store route", () => {
     expect(await t.core.hasAccess(SEED.users.supporter, SEED.project, "stable")).toBe(true);
   });
 
-  it("also accepts the `creem listen` session secret", async () => {
+  it("rejects the `creem listen` secret for a store that has its own secret (accepted only without one: a3-002)", async () => {
     const raw = JSON.stringify(fixture("checkout-completed-backer"));
-    expect((await devHandler()(post(raw, LISTEN_SECRET), ctx())).status).toBe(200);
+    expect((await devHandler()(post(raw, LISTEN_SECRET), ctx())).status).toBe(401);
   });
 
   it("the same delivery twice: 200 duplicate, one grant", async () => {
@@ -139,6 +139,7 @@ describe("platform route", () => {
   });
 
   it("no beta tier yet: nothing opened", async () => {
+    t = makeTestCore({ openTiers: false });
     await platHandler()(post(JSON.stringify(fixture("platform-subscription-paid-pro")), PLATFORM_SECRET));
     expect(opened).toEqual([]);
   });

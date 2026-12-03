@@ -8,6 +8,7 @@ import { COMMISSION } from "../contracts/rules";
 import type { Developer, TierKind } from "../contracts/types";
 import { decrypt } from "../core/crypto";
 import { fail, ok } from "../core/http";
+import { isProActive } from "./service";
 import { verifyAgainstAny } from "./signature";
 
 export interface CreemEvent { id: string; eventType: string; created_at?: number | string; object?: any }
@@ -78,6 +79,16 @@ async function trust(core: CoreService, developer: Developer, metadata: Record<s
   return { developer, userId, projectId, tier: tier as TierKind };
 }
 
+/** The paid product must be the one stored for that tier (never trust metadata.tier alone); Premium needs an active Pro developer. */
+async function purchaseProblem(core: CoreService, t: Trusted, obj: Record<string, any>, now: Date): Promise<string | null> {
+  const productId = str(obj.product) ?? str(asObj(obj.product).id) ?? str(asObj(obj.order).product);
+  const stored = await core.getTier(t.projectId, t.tier);
+  if (!stored) return "tier not open";
+  if (!productId || productId !== stored.creemProductId) return "product does not match tier";
+  if (t.tier === "premium" && !isProActive(t.developer, now)) return "premium requires an active Pro developer";
+  return null;
+}
+
 export async function handleDeveloperStoreEvent(deps: WebhookDeps, storeId: string, event: CreemEvent, raw: string = JSON.stringify(event)): Promise<WebhookResult> {
   const { core } = deps;
   if (!validEvent(event)) return ignored("malformed event");
@@ -93,6 +104,9 @@ export async function handleDeveloperStoreEvent(deps: WebhookDeps, storeId: stri
       }
       const t = await trust(core, developer, asObj(obj.metadata));
       if (typeof t === "string") return ignored(t);
+      if (t.tier !== "backer") return ignored("only Backer is sold as a one-time checkout");
+      const problem = await purchaseProblem(core, t, obj, now);
+      if (problem) return ignored(problem);
       const order = asObj(obj.order);
       const amountCents = posInt(order.amount_paid) ?? posInt(order.amount);
       if (!amountCents) return ignored("no amount");
@@ -111,6 +125,8 @@ export async function handleDeveloperStoreEvent(deps: WebhookDeps, storeId: stri
       const t = await trust(core, developer, asObj(obj.metadata));
       if (typeof t === "string") return ignored(t);
       if (t.tier === "backer") return ignored("backer is not a subscription tier");
+      const problem = await purchaseProblem(core, t, obj, now);
+      if (problem) return ignored(problem);
       const tx = asObj(obj.last_transaction);
       const amountCents = posInt(tx.amount_paid) ?? posInt(tx.amount) ?? (await core.getTier(t.projectId, t.tier))?.priceCents ?? null;
       if (!amountCents) return ignored("no amount");
@@ -221,14 +237,15 @@ async function respond(run: () => Promise<WebhookResult>, event: CreemEvent): Pr
 }
 
 export function createDeveloperWebhookHandler(getDeps: () => WebhookDeps) {
-  return async (req: Request, ctx: { params: Promise<{ storeId: string }> | { storeId: string } }): Promise<Response> => {
+  return async (req: Request, ctx: { params: Promise<{ storeId: string }> }): Promise<Response> => {
     const deps = getDeps();
     const { storeId } = await ctx.params;
     const developer = await deps.core.getDeveloperByStoreId(storeId);
     if (!developer) return fail("not_found", "Not found.", 404);
     let own: string | null = null;
     try { own = developer.webhookSecretEnc ? (deps.decryptSecret ?? decrypt)(developer.webhookSecretEnc) : null; } catch { own = null; }
-    const parsed = await readEvent(req, candidateSecrets(deps, own));
+    // The creem listen session secret only stands in for a store whose own webhook could not be registered (H-A3-002).
+    const parsed = await readEvent(req, own ? [own] : candidateSecrets(deps, null));
     if (parsed instanceof Response) return parsed;
     return respond(() => handleDeveloperStoreEvent(deps, storeId, parsed.event, parsed.raw), parsed.event);
   };

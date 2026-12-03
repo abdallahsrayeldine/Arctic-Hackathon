@@ -259,3 +259,42 @@ describe("platform store: Pro plan", () => {
     expect((await t.core.getDeveloper(SEED.developer))?.plan).toBe("free");
   });
 });
+
+describe("developer store: only the stored product grants (review finding)", () => {
+  it("a one-time checkout claiming tier premium grants nothing", async () => {
+    const t = makeTestCore();
+    const e = withId(fixture("checkout-completed-backer"), "evt_fake_premium");
+    e.object.metadata.tier = "premium";
+    const r = await handleDeveloperStoreEvent({ core: t.core, now: () => NOW }, DEV_STORE, e);
+    expect(r.status).toBe("ignored");
+    expect(t.calls.grants).toHaveLength(0);
+  });
+  it("a checkout for a product that is not the stored Backer product grants nothing", async () => {
+    const t = makeTestCore();
+    const e = withId(fixture("checkout-completed-backer"), "evt_other_product");
+    e.object.product = { ...e.object.product, id: "prod_made_up" };
+    if (e.object.order) e.object.order.product = "prod_made_up";
+    const r = await handleDeveloperStoreEvent({ core: t.core, now: () => NOW }, DEV_STORE, e);
+    expect(r).toMatchObject({ status: "ignored", reason: "product does not match tier" });
+    expect(newSales(t)).toHaveLength(0);
+  });
+  it("subscription.paid for Premium is ignored while the developer is Free", async () => {
+    const t = makeTestCore();
+    const e = withId(fixture("subscription-paid-beta"), "evt_premium_free_dev");
+    e.object.metadata.tier = "premium";
+    e.object.product = "prod_premium_test";
+    const r = await handleDeveloperStoreEvent({ core: t.core, now: () => NOW }, DEV_STORE, e);
+    expect(r).toMatchObject({ status: "ignored", reason: "premium requires an active Pro developer" });
+    expect(t.calls.grants).toHaveLength(0);
+  });
+  it("subscription.paid for Premium grants when the developer is Pro", async () => {
+    const t = makeTestCore();
+    await t.core.setDeveloperPlan(SEED.developer, "pro", PERIOD_END);
+    const e = withId(fixture("subscription-paid-beta"), "evt_premium_pro_dev");
+    e.object.metadata.tier = "premium";
+    e.object.product = "prod_premium_test";
+    const r = await handleDeveloperStoreEvent({ core: t.core, now: () => NOW }, DEV_STORE, e);
+    expect(r.status).toBe("processed");
+    expect(t.calls.grants[0]?.tier).toBe("premium");
+  });
+});
