@@ -164,6 +164,7 @@ export function createCreemClient(opts: CreemClientOptions = {}): CreemClient {
     async createCheckout(apiKey, c: CreemCheckoutInput) {
       const body: Record<string, unknown> = { product_id: c.productId };
       if (c.requestId) body.request_id = c.requestId;
+      if (c.customPriceCents !== undefined) body.custom_price = c.customPriceCents;
       body.success_url = c.successUrl;
       body.metadata = c.metadata;
       const r = await request("/v1/checkouts", { method: "POST", apiKey, body, schema: checkoutResponse });
