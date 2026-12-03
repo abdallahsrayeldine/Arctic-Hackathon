@@ -1,0 +1,39 @@
+{
+  "name": "mergeyard",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "vitest run",
+    "gate": "bash scripts/gate.sh",
+    "sync": "bash scripts/sync.sh",
+    "ship": "bash scripts/ship.sh",
+    "db:push": "DATABASE_URL=\"${DATABASE_URL:-file:./dev.db}\" prisma db push",
+    "db:seed": "DATABASE_URL=\"${DATABASE_URL:-file:./dev.db}\" tsx scripts/seed.ts",
+    "prepare": "git config core.hooksPath .githooks 2>/dev/null || true",
+    "postinstall": "prisma generate"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0",
+    "@prisma/client": "^6.19.3",
+    "creem": "^2.3.0",
+    "next": "^15.5.29",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^22.20.7",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "postcss": "^8.5.34",
+    "prisma": "^6.19.3",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.7"
+  }
+}

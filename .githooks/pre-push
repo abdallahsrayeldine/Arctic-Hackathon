@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+while read -r _ _ remote_ref _; do
+  if [[ $remote_ref == refs/heads/main && -z ${ALLOW_MAIN_PUSH:-} ]]; then
+    echo "Direct pushes to main are blocked. Use: npm run ship -- \"title\""; exit 1
+  fi
+done
+[[ -z $(git status --porcelain) ]] || echo "warning: uncommitted changes are included in this gate run but not in the push"
+exec bash scripts/gate.sh

@@ -1,0 +1,38 @@
+// Every CoreService implementation must pass this. Agent 1 runs it against Prisma too.
+import { describe, expect, it } from "vitest";
+import type { CoreService } from "../../src/contracts/core";
+import { SEED } from "../../src/contracts/seed-ids";
+
+export function coreContract(name: string, make: () => Promise<CoreService>) {
+  describe(`CoreService contract: ${name}`, () => {
+    const u = SEED.users.supporter, p = SEED.project;
+    it("claims an event only once", async () => {
+      const c = await make();
+      expect(await c.claimEvent("evt_1", "{}")).toBe(true);
+      expect(await c.claimEvent("evt_1", "{}")).toBe(false);
+    });
+    it("records a sale only once", async () => {
+      const c = await make();
+      const s = { eventId: "evt_2", userId: u, projectId: p, tier: "backer" as const, amountCents: 1000, commissionCents: 90, splitStatus: "calculated" as const };
+      expect((await c.recordSale(s)).duplicate).toBe(false);
+      expect((await c.recordSale(s)).duplicate).toBe(true);
+    });
+    it("applies tier access rules and revocation", async () => {
+      const c = await make();
+      await c.grantEntitlement(u, p, "backer", null);
+      expect(await c.hasAccess(u, p, "stable")).toBe(true);
+      expect(await c.hasAccess(u, p, "beta")).toBe(false);
+      await c.grantEntitlement(u, p, "premium", new Date(Date.now() + 60_000));
+      expect(await c.hasAccess(u, p, "sandbox")).toBe(true);
+      await c.revokeEntitlement(u, p, "premium", null);
+      expect(await c.hasAccess(u, p, "sandbox")).toBe(false);
+    });
+    it("enforces the Free quota and raises it on Pro", async () => {
+      const c = await make();
+      expect((await c.consumeQuota(SEED.developer, "agentTest", 1)).ok).toBe(true);
+      expect((await c.consumeQuota(SEED.developer, "agentTest", 1)).ok).toBe(false);
+      await c.setDeveloperPlan(SEED.developer, "pro", null);
+      expect((await c.consumeQuota(SEED.developer, "agentTest", 1)).ok).toBe(true);
+    });
+  });
+}
