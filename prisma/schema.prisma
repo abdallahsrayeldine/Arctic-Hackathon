@@ -108,6 +108,16 @@ model Devlog {
   createdAt  DateTime @default(now())
 }
 
+model Report {
+  id        String   @id @default(cuid())
+  projectId String
+  userId    String
+  reason    String
+  createdAt DateTime @default(now())
+
+  @@index([projectId, userId])
+}
+
 model Follow {
   userId    String
   projectId String
