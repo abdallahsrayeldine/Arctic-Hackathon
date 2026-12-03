@@ -133,11 +133,6 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
   );
 }
 
-export function FixtureBadge({ show }: { show?: boolean }) {
-  if (!show) return null;
-  return <Badge tone="violet">fixture data</Badge>;
-}
-
 export function ProgressBar({ percent, label, tone = "amber" }: { percent: number; label?: string; tone?: "amber" | "teal" }) {
   const p = Math.max(0, Math.min(100, Number.isFinite(percent) ? percent : 0));
   return (

@@ -82,7 +82,7 @@ export function resolveCheckoutUrl(url: string, projectId: string, tier: string)
   const ok = safeCheckoutTarget(url);
   if (!ok) return null;
   if (ok.startsWith("/") && ok.startsWith("/checkout/success")) {
-    // Fixture / local success page: tell it which project and tier to check.
+    // Our own success page: tell it which project and tier to check.
     const u = new URL(ok, "http://local.invalid");
     if (!u.searchParams.has("p")) u.searchParams.set("p", projectId);
     if (!u.searchParams.has("tier")) u.searchParams.set("tier", tier);
@@ -103,4 +103,26 @@ export function playSandbox(kind: "hosted" | "desktop" | "mock", url: string, pa
   let sameOrigin = false;
   try { sameOrigin = pageOrigin !== null && new URL(url).origin === pageOrigin; } catch { /* treat as cross-origin */ }
   return sameOrigin ? "allow-scripts" : "allow-scripts allow-same-origin allow-forms allow-popups";
+}
+
+function versionParts(v: string): number[] {
+  return v.replace(/^v/i, "").split(/[.\-+]/).map((p) => (/^\d+$/.test(p) ? Number(p) : 0));
+}
+function compareVersions(a: string, b: string): number {
+  const x = versionParts(a), y = versionParts(b);
+  for (let i = 0; i < Math.max(x.length, y.length); i++) {
+    const d = (x[i] ?? 0) - (y[i] ?? 0);
+    if (d !== 0) return d;
+  }
+  return 0;
+}
+
+/** Newest published beta from the server's release list: highest version; on a tie the later list entry. */
+export function newestPublishedBeta<R extends { version: string; stage: string; published: boolean }>(releases: R[]): R | null {
+  let best: R | null = null;
+  for (const r of releases) {
+    if (r.stage !== "beta" || !r.published) continue;
+    if (!best || compareVersions(r.version, best.version) >= 0) best = r;
+  }
+  return best;
 }

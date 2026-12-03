@@ -5,13 +5,13 @@ import { useAction } from "../../web/hooks";
 import type { DashboardView } from "../../contracts/api";
 import { LIMITS, PRICES } from "../../contracts/rules";
 import { formatMoney, progressPercent, splitStatusLabel } from "../../web/format";
-import { Badge, Button, Card, FixtureBadge, Notice, ProgressBar } from "../ui";
+import { Badge, Button, Card, Notice, ProgressBar } from "../ui";
 import { INVALID_PAYMENT_LINK, rememberPendingPro } from "../project/helpers";
 import { safeCheckoutTarget, safeHttpUrl } from "../../web/safe-url";
 
-export function StoreCard({ dev, fixture }: { dev: DashboardView["developer"]; fixture: boolean }) {
+export function StoreCard({ dev }: { dev: DashboardView["developer"] }) {
   return (
-    <Card title="Store" action={<FixtureBadge show={fixture} />}>
+    <Card title="Store">
       {dev.hasStore ? (
         <div className="space-y-3">
           <div className="flex flex-wrap items-center gap-3">
@@ -43,7 +43,7 @@ export function StoreCard({ dev, fixture }: { dev: DashboardView["developer"]; f
   );
 }
 
-export function PlanCard({ dev, fixture }: { dev: DashboardView["developer"]; fixture: boolean }) {
+export function PlanCard({ dev }: { dev: DashboardView["developer"] }) {
   const [note, setNote] = useState<string | null>(null);
   const [linkError, setLinkError] = useState<string | null>(null);
   const checkout = useAction(() => api.proCheckout());
@@ -55,10 +55,6 @@ export function PlanCard({ dev, fixture }: { dev: DashboardView["developer"]; fi
     setLinkError(null);
     const r = await checkout.run();
     if (!r.ok) return;
-    if (r.fixture) {
-      setNote("Fixture mode: no real checkout was opened.");
-      return;
-    }
     const target = safeCheckoutTarget(r.data.checkoutUrl);
     if (!target) { setLinkError(INVALID_PAYMENT_LINK); return; }
     rememberPendingPro();
@@ -67,7 +63,7 @@ export function PlanCard({ dev, fixture }: { dev: DashboardView["developer"]; fi
   }
 
   return (
-    <Card title="Plan" action={<FixtureBadge show={fixture || checkout.fixture} />}>
+    <Card title="Plan">
       <div className="space-y-3">
         <div className="flex items-center gap-3">
           <Badge tone={isPro ? "teal" : "neutral"}>{isPro ? "Pro" : "Free"}</Badge>

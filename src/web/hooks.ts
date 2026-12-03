@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { WebResult } from "./api";
 
 export function useApi<T>(load: () => Promise<WebResult<T>>, deps: unknown[] = []) {
-  const [state, setState] = useState<{ data: T | null; error: string | null; loading: boolean; fixture: boolean }>({ data: null, error: null, loading: true, fixture: false });
+  const [state, setState] = useState<{ data: T | null; error: string | null; loading: boolean }>({ data: null, error: null, loading: true });
   const [tick, setTick] = useState(0);
   const loadRef = useRef(load);
   loadRef.current = load;
@@ -13,7 +13,7 @@ export function useApi<T>(load: () => Promise<WebResult<T>>, deps: unknown[] = [
     loadRef.current().then(
       (r) => {
         if (stale) return;
-        if (r.ok) setState({ data: r.data, error: null, loading: false, fixture: !!r.fixture });
+        if (r.ok) setState({ data: r.data, error: null, loading: false });
         else setState((s) => ({ ...s, error: r.error.message, loading: false }));
       },
       (e: unknown) => {
@@ -28,7 +28,7 @@ export function useApi<T>(load: () => Promise<WebResult<T>>, deps: unknown[] = [
 }
 
 export function useAction<A extends unknown[], T>(fn: (...a: A) => Promise<WebResult<T>>) {
-  const [state, setState] = useState<{ pending: boolean; error: string | null; data: T | null; fixture: boolean }>({ pending: false, error: null, data: null, fixture: false });
+  const [state, setState] = useState<{ pending: boolean; error: string | null; data: T | null}>({ pending: false, error: null, data: null });
   const fnRef = useRef(fn);
   fnRef.current = fn;
   const run = useCallback(async (...a: A): Promise<WebResult<T>> => {
@@ -39,10 +39,10 @@ export function useAction<A extends unknown[], T>(fn: (...a: A) => Promise<WebRe
     } catch (e) {
       r = { ok: false, error: { code: "network", message: e instanceof Error ? e.message : "Request failed" } };
     }
-    if (r.ok) setState({ pending: false, error: null, data: r.data, fixture: !!r.fixture });
+    if (r.ok) setState({ pending: false, error: null, data: r.data });
     else setState((s) => ({ ...s, pending: false, error: r.error.message }));
     return r;
   }, []);
-  const reset = useCallback(() => setState({ pending: false, error: null, data: null, fixture: false }), []);
+  const reset = useCallback(() => setState({ pending: false, error: null, data: null }), []);
   return { run, ...state, reset };
 }

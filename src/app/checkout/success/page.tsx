@@ -19,7 +19,6 @@ type State =
 
 function SuccessInner() {
   const sp = useSearchParams();
-  const fixture = sp.get("fixture") === "1";
   const [target, setTarget] = useState<Target | null>(null);
   const [state, setState] = useState<State>({ s: "checking", tries: 0 });
   const [round, setRound] = useState(0);
@@ -46,7 +45,7 @@ function SuccessInner() {
       setState({ s: "checking", tries: i });
       const r = await api.project(projectId);
       if (cancelled.current) return;
-      if (r.ok && !r.fixture && r.data.access[flag]) { setState({ s: "granted" }); return; }
+      if (r.ok && r.data.access[flag]) { setState({ s: "granted" }); return; }
       if (!r.ok && (r.error.code === "not_found" || r.error.code === "unauthorized")) { setState({ s: "error", message: r.error.message }); return; }
       await new Promise((res) => setTimeout(res, POLL_MS));
     }
@@ -60,7 +59,7 @@ function SuccessInner() {
       setState({ s: "checking", tries: i });
       const r = await api.me();
       if (cancelled.current) return;
-      if (r.ok && !r.fixture && r.data.developer.plan === "pro") { setState({ s: "granted" }); return; }
+      if (r.ok && r.data.developer.plan === "pro") { setState({ s: "granted" }); return; }
       if (!r.ok && r.error.code === "unauthorized") { setState({ s: "error", message: r.error.message }); return; }
       await new Promise((res) => setTimeout(res, POLL_MS));
     }
@@ -68,12 +67,12 @@ function SuccessInner() {
   }, []);
 
   useEffect(() => {
-    if (!target || fixture) return;
+    if (!target) return;
     if (target.kind === "pro") { void pollPro(); return () => { cancelled.current = true; }; }
     if (!target.projectId) return;
     void poll(target.projectId, target.tier);
     return () => { cancelled.current = true; };
-  }, [target, fixture, poll, pollPro, round]);
+  }, [target, poll, pollPro, round]);
 
   const tierTarget = target?.kind === "tier" ? target : null;
   const pid = tierTarget?.projectId ?? null;
@@ -83,20 +82,14 @@ function SuccessInner() {
   return (
     <Page className="max-w-3xl">
       <PageHeader title="Checkout" subtitle="We confirm your payment with the server. The address alone never grants access." />
-      {fixture && (
-        <div className="space-y-4">
-          <Notice tone="warn">Fixture checkout: no real payment happened, access is not granted.</Notice>
-          <div className="flex gap-3"><Button href={projectHref}>Back to project</Button><Button variant="ghost" href="/">Home</Button></div>
-        </div>
-      )}
-      {!fixture && !target && <Loading label="Reading your checkout" />}
-      {!fixture && tierTarget && !tierTarget.projectId && (
+      {!target && <Loading label="Reading your checkout" />}
+      {tierTarget && !tierTarget.projectId && (
         <Card>
           <p className="text-muted">We do not know which project this payment was for, so we cannot check your access from here. Open the project page and look at your access badges.</p>
           <div className="mt-4"><Button href="/">Home</Button></div>
         </Card>
       )}
-      {!fixture && watching && state.s === "checking" && (
+      {watching && state.s === "checking" && (
         <Card>
           <Loading label={`Checking (${state.tries}/${MAX_POLLS})`} />
           <p className="text-sm text-muted">
@@ -106,13 +99,13 @@ function SuccessInner() {
           </p>
         </Card>
       )}
-      {!fixture && target?.kind === "pro" && state.s === "granted" && (
+      {target?.kind === "pro" && state.s === "granted" && (
         <div className="space-y-4">
           <Notice tone="success">Pro is active. Your Pro limits and Premium sales are now available.</Notice>
           <div className="flex flex-wrap gap-3"><Button href="/developer">Open the developer dashboard</Button></div>
         </div>
       )}
-      {!fixture && tierTarget?.projectId && state.s === "granted" && (
+      {tierTarget?.projectId && state.s === "granted" && (
         <div className="space-y-4">
           <Notice tone="success">
             {tierTarget.hadAccess
@@ -127,7 +120,7 @@ function SuccessInner() {
           </div>
         </div>
       )}
-      {!fixture && watching && state.s === "timeout" && (
+      {watching && state.s === "timeout" && (
         <div className="space-y-4">
           <Notice tone="warn">
             {target?.kind === "pro"
@@ -140,7 +133,7 @@ function SuccessInner() {
           </div>
         </div>
       )}
-      {!fixture && watching && state.s === "error" && (
+      {watching && state.s === "error" && (
         <div className="space-y-4">
           <Notice tone="error">{state.message}</Notice>
           <div className="flex gap-3">

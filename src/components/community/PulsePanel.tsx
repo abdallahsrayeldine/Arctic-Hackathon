@@ -2,7 +2,7 @@
 import { api } from "../../web/api";
 import { useAction, useApi } from "../../web/hooks";
 import type { ResearchView } from "../../contracts/api";
-import { Badge, Button, Card, Empty, FixtureBadge, Loading, Notice } from "../ui";
+import { Badge, Button, Card, Empty, Loading, Notice } from "../ui";
 import { hasResearchResults, researchLabel, researchSource } from "../../web/research-label";
 import { ResearchGroups, formatWhen } from "./ResearchGroups";
 
@@ -11,10 +11,9 @@ export function PulsePanel({ ideaId }: { ideaId: string }) {
   const pulse = useApi(() => api.pulse(ideaId), [ideaId]);
   const refresh = useAction((id: string) => api.refreshPulse(id));
   const view: ResearchView | null = refresh.data ?? pulse.data;
-  const fixture = refresh.data ? refresh.fixture : pulse.fixture;
   const limitHit = !!refresh.error && /limit|quota|upgrade|pro/i.test(refresh.error);
   return (
-    <Card title="Community Pulse" action={<FixtureBadge show={fixture} />}>
+    <Card title="Community Pulse">
       <p className="mb-1 text-muted">
         {researchLabel(view?.items)}. Every item links to its source.
       </p>

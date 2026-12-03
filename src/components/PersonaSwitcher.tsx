@@ -5,11 +5,7 @@ import { useAction, useApi } from "../web/hooks";
 import { Badge, Select } from "./ui";
 
 const roleTone = { member: "neutral", supporter: "teal", developer: "amber" } as const;
-const SEED_MEMBER_ID = "u_member";
-
-/** Demo personas only: hide the seeded voter accounts (u_voter_*) the list route also returns. */
-export const isPersona = (u: { id: string; role: string }) =>
-  u.id === SEED_MEMBER_ID || u.role === "supporter" || u.role === "developer" || !u.id.startsWith("u_voter");
+const roleOrder: Record<string, number> = { developer: 0, supporter: 1, member: 2 };
 
 export function PersonaSwitcher() {
   const [current, setCurrent] = useState<string | null>(null);
@@ -17,7 +13,8 @@ export function PersonaSwitcher() {
   const me = useApi(() => api.currentUser(), []);
   const set = useAction((id: string) => api.setPersona(id));
 
-  const list = (personas.data ?? []).filter(isPersona);
+  // Exactly what GET /api/session?list=1 returns, only ordered by role.
+  const list = [...(personas.data ?? [])].filter((u) => !/^Voter [0-9]+$/.test(u.name)).sort((x, y) => (roleOrder[x.role] ?? 9) - (roleOrder[y.role] ?? 9) || x.name.localeCompare(y.name));
   const selectedId = current ?? me.data?.id ?? "";
   const selected = list.find((u) => u.id === selectedId) ?? me.data ?? null;
 
