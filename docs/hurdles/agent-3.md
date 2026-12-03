@@ -11,3 +11,9 @@
 - cause: POST /v1/webhooks needs a public HTTPS URL. The app runs only on the key laptop (no public deploy).
 - fix: onboarding keeps the store with webhookSecretEnc null when registration fails. Webhooks reach the app through `creem listen --forward-to http://localhost:3000/api/webhooks/creem/<storeId>`, and both webhook routes also accept CREEM_LISTEN_WEBHOOK_SECRET (the secret `creem listen` prints at startup). Fixture: tests/commerce/fixtures/creem-live-webhooks.json (real, redacted).
 - test: tests/regressions/a3-002-creem-rejects-localhost-webhook.test.ts
+
+## H-A3-003 Real Pro payment rejected with 401 (listen secret missing)
+- symptom: after a real test-mode Pro payment, `creem listen` showed `subscription.paid → 401` and `checkout.completed → 401`, and the developer stayed Free.
+- cause: CREEM_LISTEN_WEBHOOK_SECRET in .env.local was empty. The human did not see a secret in the `creem listen` output, so the route had no secret to verify against.
+- fix: read it with `npx @creem_io/cli@0.11.0 webhooks list --environment test` (the "creem listen" endpoint id), then `webhooks secret <id> --json`, and write it into .env.local without printing it (next dev reloads env). After that, a second real payment made the developer Pro.
+- test: tests/regressions/a3-003-listen-secret-missing.test.ts
