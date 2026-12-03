@@ -27,6 +27,20 @@ async function retryBusy<T>(fn: () => Promise<T>): Promise<T> {
   }
 }
 
+/**
+ * SQLite has one writer. Parallel interactive transactions queue inside Prisma and can hit its maxWait/timeout on a slow
+ * machine (H-A1-002), so within this process write transactions run one at a time through a per-client queue.
+ */
+const TX_OPTIONS = { maxWait: 15_000, timeout: 15_000 } as const;
+const queues = new WeakMap<object, Promise<unknown>>();
+function serialTx<T>(db: Db, fn: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T> {
+  const run = () => db.$transaction(fn, TX_OPTIONS);
+  const prev = queues.get(db) ?? Promise.resolve();
+  const next = prev.then(run, run);
+  queues.set(db, next.catch(() => undefined));
+  return next;
+}
+
 const monthStartUtc = (now: Date) => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
 
 type DevRow = Prisma.DeveloperGetPayload<object>;
@@ -121,7 +135,7 @@ export function createPrismaCore(db: Db = getPrisma()): CoreService {
     },
     async recordSale(sale) {
       try {
-        return await db.$transaction(async (tx) => {
+        return await serialTx(db, async (tx) => {
           if (await tx.sale.findUnique({ where: { eventId: sale.eventId } })) return { duplicate: true };
           await tx.sale.create({ data: { ...sale } });
           const reward = await tx.reward.findFirst({
@@ -149,7 +163,7 @@ export function createPrismaCore(db: Db = getPrisma()): CoreService {
       }
     },
     async reverseSale(eventId) {
-      await db.$transaction(async (tx) => {
+      await serialTx(db, async (tx) => {
         const flipped = await tx.sale.updateMany({ where: { eventId, splitStatus: { not: "reversed" } }, data: { splitStatus: "reversed" } });
         if (flipped.count === 0) return;
         const claims = await tx.rewardClaim.findMany({ where: { saleEventId: eventId } });
