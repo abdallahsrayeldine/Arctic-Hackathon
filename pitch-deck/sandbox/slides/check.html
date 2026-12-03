@@ -1,0 +1,10 @@
+<section id="check" data-transition="fade">
+<p class="eyebrow">RELEASE CHECK</p>
+<h2>Two scans, fail closed.</h2>
+<div class="cards">
+<div class="card"><h3>Secret scan</h3><ul style="font-size:32px;line-height:1.45;color:#B8BDC9;margin:0;padding-left:36px"><li><code>grep</code> over the repo for private-key headers and key prefixes</li><li>Any match blocks the release</li><li>Missing result also blocks</li></ul></div>
+<div class="card"><h3>Dependency audit</h3><ul style="font-size:32px;line-height:1.45;color:#B8BDC9;margin:0;padding-left:36px"><li><code>npm audit --json</code> when <code>package.json</code> exists</li><li>Any high or critical finding blocks</li><li>Unparseable output blocks</li></ul></div>
+</div>
+<p class="foot">LIVE: CHECK PASSED ON A REAL BOAT SANDBOX FOR games/snake2048</p>
+<aside>Verdict is checked, not secure. Live: the check cloned the real repo subfolder, scanned and audited it, published the release and cleaned up. Failure paths are covered by mocked tests.</aside>
+</section>

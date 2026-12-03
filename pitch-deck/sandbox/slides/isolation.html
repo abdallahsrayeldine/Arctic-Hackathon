@@ -1,0 +1,10 @@
+<section id="isolation" data-transition="fade">
+<p class="eyebrow">ISOLATION</p>
+<h2>The sandbox is disposable and keyless.</h2>
+<div class="cards">
+<div class="card"><h3>Per sandbox</h3><ul style="font-size:32px;line-height:1.45;color:#B8BDC9;margin:0;padding-left:36px"><li><code>noEnv: true</code>: none of our keys are passed in</li><li>Network allow-list: github.com, registry.npmjs.org, *.githubusercontent.com</li><li>TTL set on every create</li><li>Stopped and removed in a <code>finally</code> block</li></ul></div>
+<div class="card"><h3>In our process</h3><ul style="font-size:32px;line-height:1.45;color:#B8BDC9;margin:0;padding-left:36px"><li>boat key stays server-side, never logged</li><li>Sandbox URLs are secrets: returned only to an authorized user</li><li>Developer files are served and parsed, never executed by the smoke test</li><li>Install runs with <code>--ignore-scripts</code></li></ul></div>
+</div>
+<p class="foot">src/sandbox/boat-client.ts · release.ts · UNVERIFIED: network allow-list enforcement</p>
+<aside>Say plainly: we pass the allow-list in the request, but we have not proven that boat enforces it. The other controls are set by us in code and covered by tests.</aside>
+</section>
