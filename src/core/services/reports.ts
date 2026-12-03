@@ -2,7 +2,7 @@
 import type { CoreService } from "../../contracts/core";
 import type { ReleaseView } from "../../contracts/api";
 import type { Need } from "../../contracts/types";
-import type { Db } from "../db";
+import { serialTx, type Db } from "../db";
 import { HttpError } from "../http";
 
 /** Spam guard: one user may file this many reports against one project. */
@@ -10,10 +10,13 @@ export const MAX_REPORTS_PER_USER_PROJECT = 5;
 
 export async function createReport(db: Db, userId: string, projectId: string, reason: string): Promise<{ id: string; createdAt: string }> {
   if (!(await db.project.findUnique({ where: { id: projectId }, select: { id: true } }))) throw new HttpError(404, "not_found", "Project not found.");
-  if ((await db.report.count({ where: { projectId, userId } })) >= MAX_REPORTS_PER_USER_PROJECT) {
-    throw new HttpError(429, "too_many_reports", "You have already reported this project several times.");
-  }
-  const row = await db.report.create({ data: { projectId, userId, reason } });
+  // Count and insert in one queued transaction so parallel requests cannot overshoot the cap.
+  const row = await serialTx(db, async (tx) => {
+    if ((await tx.report.count({ where: { projectId, userId } })) >= MAX_REPORTS_PER_USER_PROJECT) {
+      throw new HttpError(429, "too_many_reports", "You have already reported this project several times.");
+    }
+    return tx.report.create({ data: { projectId, userId, reason } });
+  });
   return { id: row.id, createdAt: row.createdAt.toISOString() };
 }
 
