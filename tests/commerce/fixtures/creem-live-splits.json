@@ -1,0 +1,95 @@
+[
+  {
+    "status": 200,
+    "body": {
+      "id": "split_8BcgMPZF21FvqEXMXZU2g",
+      "object": "split",
+      "store_id": "sto_1aPmNcZZKzHYkaZWrgE7c2",
+      "description": "Mergeyard commission",
+      "type": "store",
+      "type_reference": "sto_1aPmNcZZKzHYkaZWrgE7c2",
+      "enabled": true,
+      "recipients": [
+        {
+          "type": "percentage",
+          "recipient_type": "store",
+          "recipient_reference": "sto_1ZoCti8ZgkOlGS9VWGsRWe",
+          "amount": 10,
+          "enabled": true
+        }
+      ],
+      "created_at": 1796306716750,
+      "mode": "test"
+    }
+  },
+  {
+    "status": 200,
+    "body": {
+      "items": [
+        {
+          "id": "split_8BcgMPZF21FvqEXMXZU2g",
+          "object": "split",
+          "store_id": "sto_1aPmNcZZKzHYkaZWrgE7c2",
+          "description": "Mergeyard commission",
+          "type": "store",
+          "type_reference": "sto_1aPmNcZZKzHYkaZWrgE7c2",
+          "enabled": true,
+          "recipients": [
+            {
+              "type": "percentage",
+              "recipient_type": "store",
+              "recipient_reference": "sto_1ZoCti8ZgkOlGS9VWGsRWe",
+              "amount": 10,
+              "enabled": true
+            }
+          ],
+          "created_at": 1796306716750,
+          "mode": "test"
+        }
+      ],
+      "pagination": {
+        "total_records": 1,
+        "total_pages": 1,
+        "current_page": 1,
+        "next_page": null,
+        "prev_page": null
+      }
+    }
+  },
+  {
+    "status": 200,
+    "body": {
+      "id": "split_8BcgMPZF21FvqEXMXZU2g",
+      "object": "split",
+      "store_id": "sto_1aPmNcZZKzHYkaZWrgE7c2",
+      "description": "Mergeyard commission",
+      "type": "store",
+      "type_reference": "sto_1aPmNcZZKzHYkaZWrgE7c2",
+      "enabled": false,
+      "recipients": [
+        {
+          "type": "percentage",
+          "recipient_type": "store",
+          "recipient_reference": "sto_1ZoCti8ZgkOlGS9VWGsRWe",
+          "amount": 10,
+          "enabled": true
+        }
+      ],
+      "created_at": 1796306716750,
+      "mode": "test"
+    }
+  },
+  {
+    "status": 200,
+    "body": {
+      "items": [],
+      "pagination": {
+        "total_records": 0,
+        "total_pages": 0,
+        "current_page": 1,
+        "next_page": null,
+        "prev_page": null
+      }
+    }
+  }
+]

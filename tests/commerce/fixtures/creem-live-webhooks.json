@@ -1,0 +1,14 @@
+[
+  {
+    "status": 400,
+    "body": {
+      "trace_id": "5b0b99a5-1251-4d95-9ae4-25a3f2cf683b",
+      "status": 400,
+      "error": "Bad Request",
+      "message": [
+        "Please provide a valid URL (e.g. https://example.com/webhook)"
+      ],
+      "timestamp": 1796306718267
+    }
+  }
+]
