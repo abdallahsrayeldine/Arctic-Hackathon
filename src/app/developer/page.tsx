@@ -1,7 +1,7 @@
 "use client";
 import { api } from "../../web/api";
 import { useApi } from "../../web/hooks";
-import { Button, ErrorState, Loading, Notice, Page, PageHeader, Card } from "../../components/ui";
+import { Button, ErrorState, Loading, Page, PageHeader, Card } from "../../components/ui";
 import { PlanCard, StoreCard, UsageCard } from "../../components/developer/StoreAndPlan";
 import { SalesCard } from "../../components/developer/SalesCard";
 import { ProjectsPanel } from "../../components/developer/Projects";
@@ -31,13 +31,12 @@ export default function DeveloperPage() {
       )}
       {d && (
         <div className="space-y-6">
-          {me.fixture && <Notice tone="warn">Showing fixture data: the dashboard API was not reachable.</Notice>}
           <div className="grid gap-6 lg:grid-cols-3">
-            <StoreCard dev={d.developer} fixture={me.fixture} />
-            <PlanCard dev={d.developer} fixture={me.fixture} />
+            <StoreCard dev={d.developer} />
+            <PlanCard dev={d.developer} />
             <UsageCard usage={d.usage} />
           </div>
-          <SalesCard sales={d.sales} fixture={me.fixture} />
+          <SalesCard sales={d.sales} />
           <ProjectsPanel />
         </div>
       )}

@@ -7,7 +7,7 @@ import { useApi } from "../../../web/hooks";
 import { progressPercent } from "../../../web/format";
 import type { IdeaView, ProjectView } from "../../../contracts/api";
 import {
-  Badge, Button, Card, Empty, ErrorState, FixtureBadge, Loading, Money, Page, PageHeader, ProgressBar,
+  Badge, Button, Card, Empty, ErrorState, Loading, Money, Page, PageHeader, ProgressBar,
 } from "../../../components/ui";
 import { VoteButton } from "../../../components/community/VoteButton";
 import { IdeaRadar } from "../../../components/community/IdeaRadar";
@@ -61,7 +61,7 @@ export default function CommunityPage() {
         title={community.name}
         subtitle={community.description}
         back={{ href: "/", label: "All communities" }}
-        actions={<><FixtureBadge show={communities.fixture || ideas.fixture} /><Button href={`/jams?c=${encodeURIComponent(communityId)}`} variant="ghost">Merge Jams</Button></>}
+        actions={<Button href={`/jams?c=${encodeURIComponent(communityId)}`} variant="ghost">Merge Jams</Button>}
       />
 
       <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
@@ -97,7 +97,7 @@ export default function CommunityPage() {
         </div>
 
         <aside className="space-y-6">
-          <Card title="Projects here" action={<FixtureBadge show={projects.fixture} />}>
+          <Card title="Projects here">
             {projects.loading && !projects.data && <Loading label="Loading projects" />}
             {projects.error && <ErrorState message={projects.error} onRetry={projects.reload} />}
             {!projects.loading && !projects.error && (projects.data ?? []).length === 0 && (

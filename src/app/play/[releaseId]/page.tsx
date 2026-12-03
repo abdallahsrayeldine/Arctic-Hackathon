@@ -4,13 +4,13 @@ import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import type { PlayView } from "../../../contracts/api";
 import { PRICES } from "../../../contracts/rules";
 import { api } from "../../../web/api";
-import { Badge, Button, Card, FixtureBadge, Loading, Notice, Page, PageHeader, Money } from "../../../components/ui";
+import { Badge, Button, Card, Loading, Notice, Page, PageHeader, Money } from "../../../components/ui";
 import { localDemoUrl, playSandbox, safeHttpUrl } from "../../../components/project/helpers";
 
 type Failure = { code: string; message: string };
 type State =
   | { s: "starting" }
-  | { s: "ready"; view: PlayView; fixture: boolean }
+  | { s: "ready"; view: PlayView }
   | { s: "failed"; err: Failure };
 
 function useCountdown(expiresAt: string | null): { label: string | null; expired: boolean } {
@@ -73,7 +73,7 @@ function Refusal({ err, projectId }: { err: Failure; projectId: string | null })
   );
 }
 
-function Player({ view, fixture, onRestart }: { view: PlayView; fixture: boolean; onRestart: () => void }) {
+function Player({ view, onRestart }: { view: PlayView; onRestart: () => void }) {
   const { label, expired } = useCountdown(view.expiresAt);
   const isMock = view.kind === "mock";
   // Mock sandbox: the demo server only serves its allow-listed slug, so embed that and ignore the release URL.
@@ -83,7 +83,6 @@ function Player({ view, fixture, onRestart }: { view: PlayView; fixture: boolean
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
         {isMock ? <Badge tone="violet">mock sandbox</Badge> : <Badge tone="teal">{view.kind === "hosted" ? "hosted sandbox" : "desktop sandbox"}</Badge>}
-        <FixtureBadge show={fixture} />
         {label && !expired && <Badge tone="amber">session ends in {label}</Badge>}
         {expired && <Badge tone="red">session ended</Badge>}
         {!view.expiresAt && <Badge>no expiry reported</Badge>}
@@ -132,7 +131,7 @@ function PlayInner() {
     setState({ s: "starting" });
     try {
       const r = await api.play(releaseId);
-      if (r.ok) setState({ s: "ready", view: r.data, fixture: !!r.fixture });
+      if (r.ok) setState({ s: "ready", view: r.data });
       else setState({ s: "failed", err: { code: r.error.code, message: r.error.message } });
     } catch (e) {
       setState({ s: "failed", err: { code: "network", message: e instanceof Error ? e.message : "Request failed" } });
@@ -161,7 +160,7 @@ function PlayInner() {
           )}
         </div>
       )}
-      {state.s === "ready" && <Player view={state.view} fixture={state.fixture} onRestart={() => void start()} />}
+      {state.s === "ready" && <Player view={state.view} onRestart={() => void start()} />}
     </Page>
   );
 }

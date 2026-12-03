@@ -5,7 +5,7 @@ import { api } from "../../web/api";
 import { useAction, useApi } from "../../web/hooks";
 import { formatMoney } from "../../web/format";
 import type { ProjectView } from "../../contracts/api";
-import { Badge, Button, Card, Empty, ErrorState, FixtureBadge, Loading, Notice } from "../ui";
+import { Badge, Button, Card, Empty, ErrorState, Loading, Notice } from "../ui";
 import { ProjectReleases } from "./Releases";
 import { ProjectTools } from "./ProjectTools";
 
@@ -32,7 +32,6 @@ function ProjectRow({ p, onChanged }: { p: ProjectView; onChanged: () => void })
         </div>
         <div className="flex flex-col items-end gap-2">
           {!hasBacker && <Button loading={open.pending} onClick={openTier}>Open Backer tier</Button>}
-          <FixtureBadge show={open.fixture} />
         </div>
       </div>
       {open.error && <Notice tone="error">{open.error}</Notice>}
@@ -51,7 +50,7 @@ function ProjectRow({ p, onChanged }: { p: ProjectView; onChanged: () => void })
 export function ProjectsPanel() {
   const projects = useApi(() => api.projects({ mine: true }), []);
   return (
-    <Card title="Your projects" action={<FixtureBadge show={projects.fixture} />}>
+    <Card title="Your projects">
       {projects.loading && !projects.data && <Loading label="Loading projects" />}
       {projects.error && <ErrorState message={projects.error} onRetry={projects.reload} />}
       {projects.data && projects.data.length === 0 && (
