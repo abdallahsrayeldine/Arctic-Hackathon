@@ -1,4 +1,8 @@
-// Owner: Agent 3. Replace this no-op with the real CommerceService.
+// Owner: Agent 3. The real CommerceService, memoised.
 import type { CommerceService } from "../contracts/commerce";
-const noop: CommerceService = { async openBackerTier() {}, async openSubscriptionTiers() {}, async isSplitHealthy() { return true; } };
-export const getCommerce = (): CommerceService => noop;
+import { getCore } from "../core";
+import { getCreemClient } from "./creem-client";
+import { createCommerceService } from "./service";
+
+const g = globalThis as unknown as { __commerce?: CommerceService };
+export const getCommerce = (): CommerceService => (g.__commerce ??= createCommerceService({ core: getCore(), creem: getCreemClient() }));

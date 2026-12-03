@@ -9,5 +9,5 @@
   "delivery_mode": "http",
   "status": "active",
   "events": ["checkout.completed", "subscription.paid"],
-  "secret": "whsec_FIXTURESECRET789"
+  "secret": "whsec_FAKE-SECRET-789"
 }

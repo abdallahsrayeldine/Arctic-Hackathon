@@ -1,0 +1,22 @@
+[
+  {
+    "status": 201,
+    "body": {
+      "apiKey": "REDACTED",
+      "storeId": "sto_1aPmNcZZKzHYkaZWrgE7c2",
+      "claimToken": "REDACTED",
+      "claimUrl": "https://creem.io/claim",
+      "expiresAt": "2026-12-10T14:05:13.000Z"
+    }
+  },
+  {
+    "status": 201,
+    "body": {
+      "apiKey": "REDACTED",
+      "storeId": "sto_1ZoCti8ZgkOlGS9VWGsRWe",
+      "claimToken": "REDACTED",
+      "claimUrl": "https://creem.io/claim",
+      "expiresAt": "2026-12-10T14:05:14.000Z"
+    }
+  }
+]
