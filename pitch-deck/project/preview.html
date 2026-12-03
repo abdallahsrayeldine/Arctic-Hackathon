@@ -86,8 +86,13 @@ h2.q{font-size:64px;line-height:1.1}
 .stat .r:last-child{border-bottom:0}
 .stat .f{font-size:30px;font-weight:700;color:var(--paper)}
 .stat .n{font-size:25px;line-height:1.3;color:var(--dim)}
-.stat .chip{justify-self:start;padding:6px 18px;border-radius:999px;font-family:'JetBrains Mono','Courier New',monospace;font-size:24px;font-weight:700;color:var(--ink);background:var(--lime)}
-.stat .chip.p{background:var(--orange)}
+.stat .chip{justify-self:start;padding:6px 18px;border-radius:999px;font-family:'JetBrains Mono','Courier New',monospace;font-size:24px;font-weight:700;color:var(--ink);background:#3DDC84}
+.stat .chip.p{background:#FFD23F}
+
+.card{transition:opacity .35s,border-color .35s,box-shadow .35s}
+section.stepping .card{opacity:.3}
+section.stepping .card.hl{opacity:1;border-color:var(--lime);box-shadow:0 0 0 4px var(--lime)}
+.launch{display:inline-block;margin-top:56px;padding:36px 80px;border-radius:999px;background:var(--lime);color:var(--ink);font-family:"JetBrains Mono","Courier New",monospace;font-size:64px;font-weight:700;text-decoration:none}
 
 html,body{margin:0;height:100%;background:#000;overflow:hidden}
 #stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center}
@@ -111,20 +116,20 @@ Timing for the 5-minute slot: pitch and demo 3:00, Q&amp;A 2:00. Suggested split
 <div class="cards">
 <div class="card rise" style="--i:3"><p class="num">01</p><h3>Nobody counts</h3><p>Fans ask for a port or a revival. Likes pile up, but there is no plan to build it.</p></div>
 <div class="card rise" style="--i:4"><p class="num">02</p><h3>Developers guess</h3><p>Is the demand real? Without sourced proof, building it is a gamble.</p></div>
-<div class="card rise" style="--i:5"><p class="num">03</p><h3>Fans can’t back it</h3><p>There is no simple way to fund the work, try it early or play the result.</p></div>
+<div class="card rise" style="--i:5"><p class="num">03</p><h3>Downloads aren’t verified</h3><p>There is no way to verify the safety of downloads.</p></div>
 </div>
 <p class="foot">MERGEYARD · PROBLEM</p>
-<aside>Fifteen seconds. Three sentences: fans ask, nobody counts; developers guess; fans cannot back what they want. Do not read the cards, say the three headings.</aside>
+<aside>Fifteen seconds. Three sentences: fans ask, nobody counts; developers guess; there is no way to verify the safety of downloads. Do not read the cards, say the three headings.</aside>
 </section>
 <section id="loop" data-transition="fade">
-<p class="eyebrow drop">THE LOOP</p>
-<h2 class="rise" style="--i:1">One loop from vote to play.</h2>
+<p class="eyebrow">THE LOOP</p>
+<h2>One loop from vote to play.</h2>
 <div class="cards">
-<div class="card rise" style="--i:3"><p class="num">01</p><h3>Vote</h3><p>The community ranks ideas.</p></div>
-<div class="card rise" style="--i:4"><p class="num">02</p><h3>Prove</h3><p>Sourced demand for the idea.</p><p class="tag k">KEENABLE</p></div>
-<div class="card rise" style="--i:5"><p class="num">03</p><h3>Build</h3><p>The developer ships. Every release is checked.</p></div>
-<div class="card rise" style="--i:6"><p class="num">04</p><h3>Fund</h3><p>Supporters buy tiers. A split on every sale.</p><p class="tag c">CREEM</p></div>
-<div class="card rise" style="--i:7"><p class="num">05</p><h3>Play</h3><p>Premium supporters play the beta in a sandbox.</p></div>
+<div class="card"><p class="num">01</p><h3>Vote</h3><p>The community ranks ideas.</p></div>
+<div class="card"><p class="num">02</p><h3>Prove</h3><p>Sourced demand for the idea.</p><p class="tag k">KEENABLE</p></div>
+<div class="card"><p class="num">03</p><h3>Build</h3><p>The developer ships. Every release is checked.</p></div>
+<div class="card"><p class="num">04</p><h3>Fund</h3><p>Supporters buy tiers. A split on every sale.</p><p class="tag c">CREEM</p></div>
+<div class="card"><p class="num">05</p><h3>Play</h3><p>Premium supporters play the beta in a sandbox.</p></div>
 </div>
 <p class="foot">MERGEYARD · COMMUNITY → DEVELOPER → SUPPORTER</p>
 <aside>Fifteen seconds. Vote, prove, build, fund, play. Point at the two tags: Keenable proves the demand, CREEM moves the money. Then switch to the live demo.</aside>
@@ -221,25 +226,33 @@ Say which parts are mock if a partner call is not live. The storyboard is an ill
 <h2 class="rise" style="--i:1">Keenable proves it. CREEM funds it.</h2>
 <div class="cards">
 <div class="card inL" style="--i:2"><p class="tag k" style="margin:0 0 20px">KEENABLE</p><h3>Demand with sources</h3><ul style="font-size:32px;line-height:1.4;color:#B8BDC9;margin:0;padding-left:36px"><li>Community Pulse: likes, dislikes and requests, each with a source link</li><li>Idea Radar: “similar found” or “no close match found”</li><li>Developer Finder: platform developers first, then public repos</li></ul></div>
-<div class="card inR" style="--i:2"><p class="tag c" style="margin:0 0 20px">CREEM</p><h3>Money with a split</h3><ul style="font-size:32px;line-height:1.4;color:#B8BDC9;margin:0;padding-left:36px"><li>Each developer gets their own store, with a 5–10% split to us</li><li>Backer, Beta Pass and Premium are sold in that store</li><li>Webhooks grant access. Pro €29/month is sold in our store</li></ul></div>
+<div class="card inR" style="--i:2"><p class="tag c" style="margin:0 0 20px">CREEM</p><h3>Money with a split</h3><ul style="font-size:32px;line-height:1.4;color:#B8BDC9;margin:0;padding-left:36px"><li>Developer gets a revenue split using CREEM</li><li>Backer, Beta Pass and Premium are sold in that store</li><li>Webhooks grant access. Pro €29/month is sold in our store</li></ul></div>
 </div>
 <p class="foot">ANY PARTNER CALL NOT LIVE IS LABELLED MOCK IN THE APP</p>
 <aside>Fifteen seconds. Both partners sit in the core loop: remove Keenable and there is no sourced demand, remove CREEM and there is no store, no split, no access. Be upfront about what ran live and what is labelled mock.</aside>
 </section>
+<section id="launch" data-transition="fade">
+<p class="eyebrow drop">LIVE DEMO</p>
+<h2 class="rise" style="--i:1">Let’s see it run.</h2>
+<p class="lead rise" style="--i:2">Snake × 2048, from vote to play, on the real app.</p>
+<a class="launch pop" style="--i:4" href="http://localhost:3000" target="_blank" rel="noopener">▶ Start the demo</a>
+<p class="foot">OPENS HTTP://LOCALHOST:3000 IN A NEW TAB · RUN THE APP FIRST</p>
+<aside>Click the button. It opens the app on this laptop at localhost:3000. Come back to this tab and press the right arrow to continue.</aside>
+</section>
 <section id="compete" data-transition="fade">
 <p class="eyebrow drop">COMPETITION</p>
 <h2 class="q rise" style="--i:1">Each one covers a step. None covers the loop.</h2>
-<table class="tbl rise" style="--i:2;width:1664px;border-collapse:collapse;margin-top:36px;font-size:28px;line-height:1.25">
-<tr style="color:var(--lime);text-align:left"><th style="padding:10px 12px;width:340px"></th><th style="padding:10px 12px">Best at</th><th style="padding:10px 12px">Gap for mods, ports, revivals</th></tr>
-<tr style="border-top:2px solid var(--line)"><td style="padding:12px"><b>Kickstarter</b></td><td style="padding:12px">One-off launch funding</td><td style="padding:12px;color:var(--dim)">Needs a finished pitch first. All-or-nothing. No demand check.</td></tr>
-<tr style="border-top:2px solid var(--line)"><td style="padding:12px"><b>Fiverr, Upwork</b></td><td style="padding:12px">Hiring one freelancer</td><td style="padding:12px;color:var(--dim)">One buyer, one private job. No shared demand, no community.</td></tr>
-<tr style="border-top:2px solid var(--line)"><td style="padding:12px"><b>Patreon, Ko-fi</b></td><td style="padding:12px">Ongoing creator support</td><td style="padding:12px;color:var(--dim)">Funds a person, not an idea. No discovery, no checked builds.</td></tr>
-<tr style="border-top:2px solid var(--line)"><td style="padding:12px"><b>Nexus Mods, Steam Workshop</b></td><td style="padding:12px">Distributing finished mods</td><td style="padding:12px;color:var(--dim)">Pays after the fact. Supporters cannot fund a specific merge.</td></tr>
-<tr style="border-top:2px solid var(--line)"><td style="padding:12px"><b>Issue bounties</b></td><td style="padding:12px">Paying for a GitHub issue</td><td style="padding:12px;color:var(--dim)">Code only. No community vote, no playable beta.</td></tr>
-<tr style="border-top:2px solid var(--lime);color:var(--lime)"><td style="padding:12px"><b>Mergeyard</b></td><td style="padding:12px"><b>Vote, prove, build, fund, play</b></td><td style="padding:12px"><b>Sourced demand, access tiers, checked releases, sandbox play</b></td></tr>
+<table class="tbl rise" style="--i:2;width:1664px;border-collapse:collapse;margin-top:28px;font-size:30px;line-height:1.2">
+<tr style="color:var(--lime);text-align:left"><th style="padding:8px 12px;width:560px"></th><th style="padding:8px 12px;text-align:center;font-size:24px">Community votes</th><th style="padding:8px 12px;text-align:center;font-size:24px">Sourced demand</th><th style="padding:8px 12px;text-align:center;font-size:24px">Funds one idea</th><th style="padding:8px 12px;text-align:center;font-size:24px">Checked releases</th><th style="padding:8px 12px;text-align:center;font-size:24px">Playable beta</th></tr>
+<tr style="border-top:2px solid var(--line)"><td style="padding:10px 12px"><div style="display:flex;align-items:center;gap:14px"><img src="assets/logos/kickstarter.svg" style="width:44px;height:44px"><b>Kickstarter</b></div></td><td style="padding:10px 12px;text-align:center;font-size:40px"><span style="color:#5B6275">○</span></td><td style="padding:10px 12px;text-align:center;font-size:40px"><span style="color:#5B6275">○</span></td><td style="padding:10px 12px;text-align:center;font-size:40px"><span style="color:#3DDC84">●</span></td><td style="padding:10px 12px;text-align:center;font-size:40px"><span style="color:#5B6275">○</span></td><td style="padding:10px 12px;text-align:center;font-size:40px"><span style="color:#5B6275">○</span></td></tr>
+<tr style="border-top:2px solid var(--line)"><td style="padding:10px 12px"><div style="display:flex;align-items:center;gap:14px"><img src="assets/logos/fiverr.svg" style="width:44px;height:44px"><img src="assets/logos/upwork.svg" style="width:44px;height:44px"><b>Fiverr, Upwork</b></div></td><td style="padding:10px 12px;text-align:center;font-size:40px"><span style="color:#5B6275">○</span></td><td style="padding:10px 12px;text-align:center;font-size:40px"><span style="color:#5B6275">○</span></td><td style="padding:10px 12px;text-align:center;font-size:40px"><span style="color:#FFD23F">◐</span></td><td style="padding:10px 12px;text-align:center;font-size:40px"><span style="color:#5B6275">○</span></td><td style="padding:10px 12px;text-align:center;font-size:40px"><span style="color:#5B6275">○</span></td></tr>
+<tr style="border-top:2px solid var(--line)"><td style="padding:10px 12px"><div style="display:flex;align-items:center;gap:14px"><img src="assets/logos/patreon.svg" style="width:44px;height:44px"><img src="assets/logos/kofi.svg" style="width:44px;height:44px"><b>Patreon, Ko-fi</b></div></td><td style="padding:10px 12px;text-align:center;font-size:40px"><span style="color:#5B6275">○</span></td><td style="padding:10px 12px;text-align:center;font-size:40px"><span style="color:#5B6275">○</span></td><td style="padding:10px 12px;text-align:center;font-size:40px"><span style="color:#FFD23F">◐</span></td><td style="padding:10px 12px;text-align:center;font-size:40px"><span style="color:#5B6275">○</span></td><td style="padding:10px 12px;text-align:center;font-size:40px"><span style="color:#5B6275">○</span></td></tr>
+<tr style="border-top:2px solid var(--line)"><td style="padding:10px 12px"><div style="display:flex;align-items:center;gap:14px"><span style="display:inline-grid;place-items:center;width:44px;height:44px;border-radius:12px;background:#D98F40;color:#14161C;font:700 24px JetBrains Mono,monospace">N</span><img src="assets/logos/steam.svg" style="width:44px;height:44px"><b>Nexus Mods, Steam Workshop</b></div></td><td style="padding:10px 12px;text-align:center;font-size:40px"><span style="color:#FFD23F">◐</span></td><td style="padding:10px 12px;text-align:center;font-size:40px"><span style="color:#5B6275">○</span></td><td style="padding:10px 12px;text-align:center;font-size:40px"><span style="color:#5B6275">○</span></td><td style="padding:10px 12px;text-align:center;font-size:40px"><span style="color:#FFD23F">◐</span></td><td style="padding:10px 12px;text-align:center;font-size:40px"><span style="color:#5B6275">○</span></td></tr>
+<tr style="border-top:2px solid var(--line)"><td style="padding:10px 12px"><div style="display:flex;align-items:center;gap:14px"><img src="assets/logos/github.svg" style="width:44px;height:44px"><b>Issue bounties</b></div></td><td style="padding:10px 12px;text-align:center;font-size:40px"><span style="color:#FFD23F">◐</span></td><td style="padding:10px 12px;text-align:center;font-size:40px"><span style="color:#5B6275">○</span></td><td style="padding:10px 12px;text-align:center;font-size:40px"><span style="color:#3DDC84">●</span></td><td style="padding:10px 12px;text-align:center;font-size:40px"><span style="color:#5B6275">○</span></td><td style="padding:10px 12px;text-align:center;font-size:40px"><span style="color:#5B6275">○</span></td></tr>
+<tr style="border-top:2px solid var(--lime);color:var(--lime)"><td style="padding:10px 12px"><div style="display:flex;align-items:center;gap:14px"><b>Mergeyard</b></div></td><td style="padding:10px 12px;text-align:center;font-size:40px"><span style="color:#3DDC84">●</span></td><td style="padding:10px 12px;text-align:center;font-size:40px"><span style="color:#3DDC84">●</span></td><td style="padding:10px 12px;text-align:center;font-size:40px"><span style="color:#3DDC84">●</span></td><td style="padding:10px 12px;text-align:center;font-size:40px"><span style="color:#3DDC84">●</span></td><td style="padding:10px 12px;text-align:center;font-size:40px"><span style="color:#3DDC84">●</span></td></tr>
 </table>
-<p class="foot">COMPETITION · BASED ON PUBLIC PAGES, NOT MARKET DATA</p>
-<aside>Say: we found no platform that combines these steps. Do not say nobody does this; our search was shallow. No fee numbers on the slide because we have not verified them. If asked about Kickstarter, fees are about 5% plus processing and funding is all-or-nothing; Patreon charges new creators about 10%. Both are from blog roundups, so say "roughly".</aside>
+<p class="foot">● YES  ◐ PARTLY  ○ NO · BASED ON PUBLIC PAGES, NOT MARKET DATA</p>
+<aside>Say: we found no platform that combines these steps. Do not say nobody does this; our search was shallow. The marks are our reading of public pages, not verified market data. No fee numbers on the slide because we have not verified them. Logos belong to their owners.</aside>
 </section>
 <section id="business" data-transition="fade">
 <p class="eyebrow drop">BUSINESS</p>
@@ -249,14 +262,13 @@ Say which parts are mock if a partner call is not live. The storyboard is an ill
 <table class="plan"><tr><th></th><th>FREE</th><th class="pro">PRO €29/MO</th></tr>
 <tr><td>Projects</td><td>1</td><td class="pro">Unlimited</td></tr>
 <tr><td>Research runs</td><td>5</td><td class="pro">100</td></tr>
-<tr><td>Sandbox minutes</td><td>30</td><td class="pro">600</td></tr>
-<tr><td>Sell Premium</td><td>No</td><td class="pro">Yes</td></tr></table></div>
+<tr><td>Sandbox minutes</td><td>30</td><td class="pro">600</td></tr></table></div>
 <div class="card rise" style="--i:4"><h3>Supporters</h3>
 <div class="tier"><div><h4>Backer</h4><p>Pay what you want</p></div><span class="price">from €3</span></div>
 <div class="tier"><div><h4>Beta Pass</h4><p>Betas to run yourself</p></div><span class="price">€8/mo</span></div>
 <div class="tier"><div><h4>Premium</h4><p>Play the beta in our sandbox</p></div><span class="price o">€15/mo</span></div></div>
 </div>
-<div class="strip rise" style="--i:6"><p style="font-size:30px">Our income: Pro plus a 5–10% split on every sale. A €15 Premium sale at 10% is €1.50 to us.</p></div>
+<div class="strip rise" style="--i:6"><p style="font-size:30px">Our income: Pro plus a 5% split on every sale. A €15 Premium sale at 5% is €0.75 to us.</p></div>
 <p class="foot">MERGEYARD · BUSINESS</p>
 <aside>Fifteen seconds. Two payers: developers pay for Pro, supporters pay for access. We earn Pro plus the commission the developer chose. No donate button: every payment buys a product.</aside>
 </section>
@@ -269,8 +281,8 @@ Say which parts are mock if a partner call is not live. The storyboard is an ill
 <div class="card rise" style="--i:4;flex:none;width:420px"><h3>Developer’s CREEM store</h3><p>CREEM revenue split on every sale</p></div>
 <div class="rise" style="--i:5"><x-shape kind="arrow-right" style="width:96px;height:48px;background:#C6F432"></x-shape></div>
 <div style="display:flex;flex-direction:column;gap:16px;flex:1">
-<div class="card rise" style="--i:6"><h3>Developer 90–95%</h3></div>
-<div class="card rise" style="--i:7"><h3>Mergeyard 5–10%</h3></div>
+<div class="card rise" style="--i:6"><h3>Developer 95%</h3></div>
+<div class="card rise" style="--i:7"><h3>Mergeyard 5%</h3></div>
 </div>
 </div>
 <div style="display:flex;align-items:center;gap:24px;margin-top:40px">
@@ -283,19 +295,7 @@ Say which parts are mock if a partner call is not live. The storyboard is an ill
 </div>
 </div>
 <p class="foot">OUR INCOME = PRO + COMMISSION · BEFORE PAYMENT FEES</p>
-<aside>Ten seconds. Follow the arrows. Top row: a supporter buys a tier in the developer’s own CREEM store and the split sends the developer’s chosen 5 to 10 percent to us. Bottom row: Pro is sold in our store. Our income is Pro plus commission. Open compliance questions are on backup slide 03.</aside>
-</section>
-<section id="tech" data-transition="fade">
-<p class="eyebrow drop">TECH STACK</p>
-<h2 class="rise" style="--i:1">Four layers, every partner behind a mock.</h2>
-<div style="display:flex;flex-direction:column;gap:16px;margin-top:48px">
-<div class="card rise" style="--i:2;flex-direction:row;align-items:center;gap:40px;padding:24px 36px"><p class="eyebrow" style="margin:0;width:260px">WEB</p><p>Next.js 15 App Router, TypeScript, Tailwind 4</p></div>
-<div class="card rise" style="--i:3;flex-direction:row;align-items:center;gap:40px;padding:24px 36px"><p class="eyebrow" style="margin:0;width:260px">API</p><p>HTTP routes, zod validation, permissions checked on the server</p></div>
-<div class="card rise" style="--i:4;flex-direction:row;align-items:center;gap:40px;padding:24px 36px"><p class="eyebrow" style="margin:0;width:260px;color:#FF7A3D">SERVICES</p><p>CREEM commerce, Keenable and Claude intelligence, boat sandbox</p></div>
-<div class="card rise" style="--i:5;flex-direction:row;align-items:center;gap:40px;padding:24px 36px"><p class="eyebrow" style="margin:0;width:260px">CORE</p><p>One CoreService over Prisma 6 and SQLite</p></div>
-</div>
-<p class="foot">DEPENDENCIES POINT INWARD · PARTNER SDKS LIVE ONLY IN THEIR OWN FOLDER</p>
-<aside>Twenty seconds. Four layers: web, HTTP API with zod and server-side permission checks, services where CREEM, Keenable, Claude and the boat sandbox each sit behind an interface with a mock, and one CoreService over Prisma and SQLite. A missing key gives a labelled mock, not a crash. Tests never touch the network, and the gate runs secret check, regression tests, build and type check.</aside>
+<aside>Ten seconds. Follow the arrows. Top row: a supporter buys a tier in the developer’s own CREEM store and the split sends 5 percent to us and 95 percent to the developer. Bottom row: Pro is sold in our store. Our income is Pro plus commission. Open compliance questions are on backup slide 03.</aside>
 </section>
 <section id="thanks" class="thanks" data-transition="push">
 <p class="eyebrow drop">THANK YOU</p>
@@ -307,12 +307,12 @@ Say which parts are mock if a partner call is not live. The storyboard is an ill
 <p class="pop" style="--i:7">Fund it.</p>
 <p class="pop" style="--i:8">Play it.</p>
 </div>
-<p class="links rise" style="--i:10">Repo: [public repo URL]<br>Demo video: [YouTube URL]</p>
+<p class="links rise" style="--i:10">Repo: <a href="https://github.com/abdallahsrayeldine/Arctic-Hackathon" target="_blank" style="color:inherit">https://github.com/abdallahsrayeldine/Arctic-Hackathon</a><br>Demo video: <a href="https://www.youtube.com/watch?v=5ZSL2kwEzy0&amp;t=1s" target="_blank" style="color:inherit">https://www.youtube.com/watch?v=5ZSL2kwEzy0&amp;t=1s</a></p>
 <p class="foot">BACKUP SLIDES FOLLOW FOR Q&amp;A</p>
-<aside>Close and invite questions. Fill in the repo and YouTube links before presenting. Backup slides follow: legal, why pay, sandbox safety, real vs mocked, what is next.</aside>
+<aside>Close and invite questions. Backup slides follow: legal, why pay, sandbox safety, real vs mocked, what is next.</aside>
 </section>
 <section id="b-copy" data-transition="fade">
-<p class="eyebrow drop">BACKUP 01 OF 5</p>
+<p class="eyebrow drop">BACKUP 01 OF 6</p>
 <h2 class="q rise" style="--i:1">Isn’t this copying apps, and what about ideas that already exist?</h2>
 <div class="cards">
 <div class="card rise" style="--i:2"><h3>Ideas, not code</h3><p>Communities vote on ideas, including ports and revivals. Idea Radar says “similar found” or “no close match found”, never “never done”.</p></div>
@@ -324,7 +324,7 @@ Say which parts are mock if a partner call is not live. The storyboard is an ill
 <aside>Answer: we do not host or copy anyone’s app, and voting is on ideas. Say the legal line plainly: for legal reasons we do not endorse mods or the use of copyrighted characters. Anyone who publishes a paid tier, a free demo or a sandbox build must tick that they have the right to share the code and assets, and there is a report button. We have no automated licence checker; that was a team decision. Ideas stay open for discussion; what a developer distributes is gated by the declaration. Not legal advice.</aside>
 </section>
 <section id="b-pay" data-transition="fade">
-<p class="eyebrow drop">BACKUP 02 OF 5</p>
+<p class="eyebrow drop">BACKUP 02 OF 6</p>
 <h2 class="q rise" style="--i:1">Why would anyone pay?</h2>
 <div class="cards">
 <div class="card rise" style="--i:2"><h3>Developers</h3><p>Pro €29/month: unlimited projects, 100 research runs, 600 sandbox minutes and Premium sales.</p></div>
@@ -336,7 +336,7 @@ Say which parts are mock if a partner call is not live. The storyboard is an ill
 <aside>Each side pays for something concrete. If Pro lapses, the developer drops to Free limits and cannot make new Premium sales; existing supporters keep access until their period ends.</aside>
 </section>
 <section id="b-safe" data-transition="fade">
-<p class="eyebrow drop">BACKUP 03 OF 5</p>
+<p class="eyebrow drop">BACKUP 03 OF 6</p>
 <h2 class="q rise" style="--i:1">How is play kept safe?</h2>
 <div class="cards">
 <div class="card rise" style="--i:2"><h3>Checked first</h3><p>Every release runs in an isolated boat sandbox with an agent test report. A failure blocks publishing.</p></div>
@@ -347,32 +347,45 @@ Say which parts are mock if a partner call is not live. The storyboard is an ill
 <aside>The wording matters: we check every release and isolate play, but we do not claim it is secure. Premium-only play is enforced on the server.</aside>
 </section>
 <section id="b-status" data-transition="fade">
-<p class="eyebrow drop">BACKUP 04 OF 5</p>
+<p class="eyebrow drop">BACKUP 04 OF 6</p>
 <h2 class="q rise" style="--i:1">What is real today, and what is mocked?</h2>
-<div class="stat rise" style="--i:2"><div class="r"><span class="f">CREEM store and revenue split</span><span class="chip">LIVE</span><span class="n">Created in CREEM test mode; the split to our store was accepted. Test mode only, no real money.</span></div><div class="r"><span class="f">Payment, webhook, access</span><span class="chip">LIVE</span><span class="n">Test-mode Backer €25, Pro and Premium: webhook 200, sale and our share recorded, access granted. Refund-before-purchase is a known gap.</span></div><div class="r"><span class="f">Keenable Community Pulse</span><span class="chip p">PARTLY</span><span class="n">Real sourced results for Snake × 2048, but all “likes” from store pages. No live dislikes or requests yet.</span></div><div class="r"><span class="f">Idea Radar, Developer Finder</span><span class="chip">LIVE</span><span class="n">Radar: “similar found” with 3 sources. Finder: 1 platform developer and 5 public repos, no emails.</span></div><div class="r"><span class="f">Boat sandbox: release check, play</span><span class="chip">LIVE</span><span class="n">Clone, secret scan and dependency audit passed on real boat. Premium plays in the sandbox; others are refused.</span></div><div class="r"><span class="f">Release test</span><span class="chip p">PARTLY</span><span class="n">An automated smoke test, not an AI agent. It loads the page and checks files; it does not play the game.</span></div></div>
+<div class="stat rise" style="--i:2"><div class="r"><span class="f">CREEM store and revenue split</span><span class="chip">LIVE</span><span class="n">Created in CREEM test mode; the split to our store was accepted. Test mode only, no real money.</span></div><div class="r"><span class="f">Payment, webhook, access</span><span class="chip">LIVE</span><span class="n">Test-mode Backer €25, Pro and Premium: webhook 200, sale and our share recorded, access granted. Refund-before-purchase is a known gap.</span></div><div class="r"><span class="f">Keenable Idea Radar, Developer Finder</span><span class="chip">LIVE</span><span class="n">Radar: “similar found” with 3 sources. Finder: 1 platform developer and 5 public repos, no emails.</span></div><div class="r"><span class="f">Keenable Community Pulse</span><span class="chip p">BETA</span><span class="n">Real sourced results for Snake × 2048, but all “likes” from store pages. No live dislikes or requests yet.</span></div><div class="r"><span class="f">Boat sandbox: release check, play</span><span class="chip">LIVE</span><span class="n">Clone, secret scan and dependency audit passed on real boat. Premium plays in the sandbox; others are refused.</span></div></div>
 <div class="strip rise" style="--i:4"><p style="font-size:28px">Every “live” ran in partner test mode. Seeded content is demo data.</p></div>
 <p class="foot">BACKUP · HONESTY · FROM TEAM LOGS, 3 DEC 2026</p>
-<aside>Be candid. Live means a real partner call in test mode, recorded in the team logs; no real money moved. Pulse results are product pitches and store pages, not community sentiment. The release test is a scripted smoke test: the AI agent test was dropped because the sandbox's Claude login had expired. Anything not listed here, such as a refund before purchase or Pulse dislikes, is unverified. Seeded communities, ideas and the demo game are demo data.</aside>
+<aside>Be candid. Live means a real partner call in test mode, recorded in the team logs; no real money moved. Pulse results are product pitches and store pages, not community sentiment. Anything not listed here, such as a refund before purchase or Pulse dislikes, is unverified. Seeded communities, ideas and the demo game are demo data.</aside>
 </section>
 <section id="b-next" data-transition="fade">
-<p class="eyebrow drop">BACKUP 05 OF 5</p>
+<p class="eyebrow drop">BACKUP 05 OF 6</p>
 <h2 class="q rise" style="--i:1">What comes next?</h2>
 <div class="cards">
-<div class="card rise" style="--i:2"><h3>Mention monitoring</h3><p>Pro feature on Keenable Monitors.</p></div>
-<div class="card rise" style="--i:3"><h3>Goal discounts</h3><p>A CREEM discount code when a goal is met.</p></div>
-<div class="card rise" style="--i:4"><h3>Merge with agent</h3><p>An agent helps combine two ideas.</p></div>
-<div class="card rise" style="--i:5"><h3>Customer portal</h3><p>Supporters manage their subscriptions.</p></div>
+<div class="card rise" style="--i:2"><h3>Merge with agent</h3><p>An agent helps combine two ideas.</p></div>
+<div class="card rise" style="--i:3"><h3>Mention monitoring</h3><p>Pro feature on Keenable Monitors.</p></div>
+<div class="card rise" style="--i:4"><h3>Customer portal</h3><p>Supporters manage their subscriptions.</p></div>
 </div>
-<div class="strip rise" style="--i:7"><p>All four are stretch goals. None is claimed in the demo.</p></div>
 <p class="foot">BACKUP · ROADMAP</p>
-<aside>These are the P2 items from the plan, only if time allows. Say that none of them is part of today’s demo.</aside>
+<aside>These are the P2 items from the plan, only if time allows. None of them is part of today’s demo.</aside>
+</section>
+<section id="tech" data-transition="fade">
+<p class="eyebrow drop">BACKUP 06 OF 6</p>
+<h2 class="q rise" style="--i:1">Four layers, every partner behind a mock.</h2>
+<div style="display:flex;flex-direction:column;gap:16px;margin-top:48px">
+<div class="card rise" style="--i:2;flex-direction:row;align-items:center;gap:40px;padding:24px 36px"><p class="eyebrow" style="margin:0;width:260px">WEB</p><p>Next.js 15 App Router, TypeScript, Tailwind 4</p></div>
+<div class="card rise" style="--i:3;flex-direction:row;align-items:center;gap:40px;padding:24px 36px"><p class="eyebrow" style="margin:0;width:260px">API</p><p>HTTP routes, zod validation, permissions checked on the server</p></div>
+<div class="card rise" style="--i:4;flex-direction:row;align-items:center;gap:40px;padding:24px 36px"><p class="eyebrow" style="margin:0;width:260px;color:#FF7A3D">SERVICES</p><p>CREEM commerce, Keenable and Claude intelligence, boat sandbox</p></div>
+<div class="card rise" style="--i:5;flex-direction:row;align-items:center;gap:40px;padding:24px 36px"><p class="eyebrow" style="margin:0;width:260px">CORE</p><p>One CoreService over Prisma 6 and SQLite</p></div>
+</div>
+<p class="foot">DEPENDENCIES POINT INWARD · PARTNER SDKS LIVE ONLY IN THEIR OWN FOLDER</p>
+<aside>Twenty seconds. Four layers: web, HTTP API with zod and server-side permission checks, services where CREEM, Keenable, Claude and the boat sandbox each sit behind an interface with a mock, and one CoreService over Prisma and SQLite. A missing key gives a labelled mock, not a crash. Tests never touch the network, and the gate runs secret check, regression tests, build and type check.</aside>
 </section>
 </div><div id="hud"></div>
 <script>
-const S=[...document.querySelectorAll('#stage section')];let i=+(location.hash.slice(1)||0);
+const S=[...document.querySelectorAll('#stage section')];let i=+(location.hash.slice(1)||0),st=0;
 function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`translate(-50%,-50%) scale(${k})`}
 function show(n){i=Math.max(0,Math.min(S.length-1,n));S.forEach(s=>s.classList.remove('on'));
- const c=S[i].cloneNode(true);S[i].replaceWith(c);S[i]=c;c.classList.add('on');history.replaceState(null,'','#'+i);hud.textContent=(i+1)+'/'+S.length+'  '+c.id+'  (arrows, space)'}
-addEventListener('keydown',e=>{if(['ArrowRight','ArrowDown',' ','PageDown'].includes(e.key))show(i+1);if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key))show(i-1)});
-addEventListener('click',e=>show(e.clientX>innerWidth/2?i+1:i-1));addEventListener('resize',fit);fit();show(i);
+ const c=S[i].cloneNode(true);S[i].replaceWith(c);S[i]=c;c.classList.add('on');st=0;history.replaceState(null,'','#'+i);hud.textContent=(i+1)+'/'+S.length+'  '+c.id+'  (arrows, space)'}
+function step(n){const c=S[i];const cs=[...c.querySelectorAll('.card')];st=n;c.classList.toggle('stepping',n>0);cs.forEach((x,j)=>{x.classList.toggle('hl',j===n-1);x.style.animation='none'})}
+function next(){const k=+(S[i].dataset.steps||0);if(st<k)step(st+1);else show(i+1)}
+function prev(){if(st>0)step(st-1);else show(i-1)}
+addEventListener('keydown',e=>{if(['ArrowRight','ArrowDown',' ','PageDown'].includes(e.key))next();if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key))prev()});
+addEventListener('click',e=>{if(e.target.closest('a'))return;e.clientX>innerWidth/2?next():prev()});addEventListener('resize',fit);fit();show(i);
 </script>
