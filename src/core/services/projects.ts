@@ -5,7 +5,7 @@ import type { CoreService } from "../../contracts/core";
 import { LIMITS } from "../../contracts/rules";
 import { userIdFrom } from "../../contracts/session";
 import type { Developer, Need, Plan, TierKind } from "../../contracts/types";
-import type { Db } from "../db";
+import { serialTx, type Db } from "../db";
 import { HttpError } from "../http";
 
 type ProjectInput = z.infer<typeof Body.project>;
@@ -108,25 +108,20 @@ export async function createProject(db: Db, core: CoreService, requester: { user
   const { developer } = requester;
   const plan = effectivePlan(developer);
   const limit = LIMITS[plan].projects;
-  const existing = await db.project.count({ where: { developerId: developer.id } });
-  if (existing >= limit) {
-    throw new HttpError(403, "plan_limit", `The ${plan === "free" ? "Free" : "Pro"} plan allows ${limit} project${limit === 1 ? "" : "s"}.${plan === "free" ? " Upgrade to Pro to add more." : ""}`);
-  }
+  const limitError = () => new HttpError(403, "plan_limit", `The ${plan === "free" ? "Free" : "Pro"} plan allows ${limit} project${limit === 1 ? "" : "s"}.${plan === "free" ? " Upgrade to Pro to add more." : ""}`);
   if (!(await db.community.findUnique({ where: { id: input.communityId } }))) throw new HttpError(404, "not_found", "Community not found.");
   if (input.ideaId) {
     const idea = await db.idea.findUnique({ where: { id: input.ideaId } });
     if (!idea) throw new HttpError(404, "not_found", "Idea not found.");
     if (idea.communityId !== input.communityId) throw new HttpError(400, "wrong_community", "That idea belongs to a different community.");
   }
-  const row = await db.project.create({
-    data: { developerId: developer.id, communityId: input.communityId, ideaId: input.ideaId, name: input.name, summary: input.summary, repoUrl: input.repoUrl, rightsConfirmed: false },
+  // Count and insert run inside the write queue, so parallel creates cannot all pass the limit check (H-A1-003).
+  const row = await serialTx(db, async (tx) => {
+    if ((await tx.project.count({ where: { developerId: developer.id } })) >= limit) throw limitError();
+    return tx.project.create({
+      data: { developerId: developer.id, communityId: input.communityId, ideaId: input.ideaId, name: input.name, summary: input.summary, repoUrl: input.repoUrl, rightsConfirmed: false },
+    });
   });
-  // Race guard: parallel creates can all pass the count above. Keep only the first `limit` projects (oldest, then id) and undo ours if it is not one of them.
-  const kept = await db.project.findMany({ where: { developerId: developer.id }, orderBy: [{ createdAt: "asc" }, { id: "asc" }], take: limit, select: { id: true } });
-  if (!kept.some((k) => k.id === row.id)) {
-    await db.project.deleteMany({ where: { id: row.id } });
-    throw new HttpError(403, "plan_limit", `The ${plan === "free" ? "Free" : "Pro"} plan allows ${limit} project${limit === 1 ? "" : "s"}.`);
-  }
   return toView(db, core, row, requester.userId);
 }
 

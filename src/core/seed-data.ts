@@ -1,4 +1,5 @@
 // Owner: Agent 1. Demo data (not real users, sales or claims). Ids come from src/contracts/seed-ids.ts.
+import { SEED_PULSE } from "./seed-pulse";
 import { SEED } from "../contracts/seed-ids";
 import type { Db } from "./db";
 
@@ -91,7 +92,7 @@ export async function seedDemo(db: Db): Promise<void> {
     // Free developer, no store, counters at zero.
     const dev = {
       userId: U.developer,
-      bio: "Demo developer.",
+      bio: "Indie developer of small puzzle and arcade games (demo profile).",
       storeId: null,
       apiKeyEnc: null,
       claimTokenEnc: null,
@@ -136,6 +137,13 @@ export async function seedDemo(db: Db): Promise<void> {
         { id: SEED_EXTRA.devlogs.backers, projectId: SEED.project, title: "Backer preview notes", body: "Early notes on the merge rules and what is coming in the beta.", visibility: "backers", createdAt: at(-1 * DAY) },
       ],
     });
+
+    // Real captured Pulse for the demo idea. Only created when missing, so a refresh made during the demo survives re-seeding.
+    const pulse = SEED_PULSE;
+    if (!(await tx.research.findUnique({ where: { key: pulse.key } }))) {
+      const urls = Array.from(new Set(pulse.items.flatMap((i) => i.sources)));
+      await tx.research.create({ data: { key: pulse.key, type: pulse.type, json: JSON.stringify({ items: pulse.items, generatedAt: pulse.generatedAt }), sources: JSON.stringify(urls) } });
+    }
 
     // Merge Jam, dates always relative to now.
     const jam = { communityId: C.modding, theme: "Merge two classic games into one", startsAt: at(-1 * DAY), endsAt: at(14 * DAY) };
