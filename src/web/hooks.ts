@@ -46,3 +46,15 @@ export function useAction<A extends unknown[], T>(fn: (...a: A) => Promise<WebRe
   const reset = useCallback(() => setState({ pending: false, error: null, data: null }), []);
   return { run, ...state, reset };
 }
+
+/** Seconds since `active` became true (0 while inactive). Drives "researching, 42 s" progress text for slow real calls. */
+export function useElapsedSeconds(active: boolean): number {
+  const [secs, setSecs] = useState(0);
+  useEffect(() => {
+    if (!active) { setSecs(0); return; }
+    const started = performance.now();
+    const t = setInterval(() => setSecs(Math.floor((performance.now() - started) / 1000)), 1000);
+    return () => clearInterval(t);
+  }, [active]);
+  return secs;
+}

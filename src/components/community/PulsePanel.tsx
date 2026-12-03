@@ -5,6 +5,7 @@ import type { ResearchView } from "../../contracts/api";
 import { Badge, Button, Card, Empty, Loading, Notice } from "../ui";
 import { hasResearchResults, researchLabel, researchSource } from "../../web/research-label";
 import { ResearchGroups, formatWhen } from "./ResearchGroups";
+import { ResearchProgress } from "./ResearchProgress";
 
 /** Community Pulse: sourced likes, dislikes and requests from Keenable web research. */
 export function PulsePanel({ ideaId }: { ideaId: string }) {
@@ -42,6 +43,7 @@ export function PulsePanel({ ideaId }: { ideaId: string }) {
           !me.loading && <span className="text-sm text-muted">Developers run research; you see the latest result.</span>
         )}
       </div>
+      {refresh.pending && <div className="mb-4"><ResearchProgress pending what="Community Pulse" /></div>}
       {refresh.error && (
         <div className="mb-4">
           <Notice tone={limitHit ? "warn" : "error"}>
