@@ -110,7 +110,6 @@ function Player({ view, onRestart }: { view: PlayView; onRestart: () => void }) 
           />
           <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
             <a href={url} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-line px-3 py-1.5 font-semibold text-teal hover:bg-surface-2">Open in new tab</a>
-            {view.kind === "hosted" && <span className="text-muted">UNVERIFIED: embedding a hosted Boat page may be blocked by the browser (partitioned cookie). If the frame stays blank, use Open in new tab.</span>}
           </div>
         </Card>
       ) : (

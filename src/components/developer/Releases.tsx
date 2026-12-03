@@ -46,7 +46,6 @@ type ReleaseSeed = Pick<ReleaseView, "id" | "version" | "stage"> & Partial<Relea
 function ReleaseItem({ seed, projectId }: { seed: ReleaseSeed; projectId: string }) {
   // The project list only carries id, version and stage. The single-release route returns check status and report.
   const rel = useApi(() => api.release(seed.id), [seed.id]);
-  const test = useAction(() => api.testRelease(seed.id));
   const r = { ...seed, ...(rel.data ?? {}) };
   const status = r.checkStatus;
   const active = status === "pending" || status === "running";
@@ -57,11 +56,6 @@ function ReleaseItem({ seed, projectId }: { seed: ReleaseSeed; projectId: string
     return () => clearInterval(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active]);
-
-  async function runTest() {
-    const res = await test.run();
-    if (res.ok) rel.reload();
-  }
 
   return (
     <li className="space-y-3 rounded-xl border border-line bg-surface-2 p-4">
@@ -78,9 +72,8 @@ function ReleaseItem({ seed, projectId }: { seed: ReleaseSeed; projectId: string
       )}
       {active && <Notice tone="info">The release check is {status}. This view refreshes automatically.</Notice>}
       {r.report ? <ReleaseReport report={r.report} /> : rel.data && !active && <p className="text-sm text-muted">No report yet.</p>}
-      {test.error && <Notice tone="error">{test.error}</Notice>}
       <div className="flex flex-wrap items-center gap-2">
-        <Button variant="ghost" loading={test.pending} onClick={runTest}>Run agent test</Button>
+        <Badge tone="neutral">Agent test: not available live</Badge>
         <Button variant="ghost" onClick={() => rel.reload()}>Refresh</Button>
         <Button variant="teal" href={`/play/${encodeURIComponent(seed.id)}?p=${encodeURIComponent(projectId)}`}>Play</Button>
         <span className="text-sm text-muted">Playing in the sandbox needs a Premium entitlement, even for the owner.</span>

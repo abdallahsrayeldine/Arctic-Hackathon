@@ -3,18 +3,18 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { WebResult } from "./api";
 
 export function useApi<T>(load: () => Promise<WebResult<T>>, deps: unknown[] = []) {
-  const [state, setState] = useState<{ data: T | null; error: string | null; loading: boolean }>({ data: null, error: null, loading: true });
+  const [state, setState] = useState<{ data: T | null; error: string | null; errorCode: string | null; loading: boolean }>({ data: null, error: null, errorCode: null, loading: true });
   const [tick, setTick] = useState(0);
   const loadRef = useRef(load);
   loadRef.current = load;
   useEffect(() => {
     let stale = false;
-    setState((s) => ({ ...s, loading: true, error: null }));
+    setState((s) => ({ ...s, loading: true, error: null, errorCode: null }));
     loadRef.current().then(
       (r) => {
         if (stale) return;
-        if (r.ok) setState({ data: r.data, error: null, loading: false });
-        else setState((s) => ({ ...s, error: r.error.message, loading: false }));
+        if (r.ok) setState({ data: r.data, error: null, errorCode: null, loading: false });
+        else setState((s) => ({ ...s, error: r.error.message, errorCode: r.error.code, loading: false }));
       },
       (e: unknown) => {
         if (!stale) setState((s) => ({ ...s, error: e instanceof Error ? e.message : "Request failed", loading: false }));

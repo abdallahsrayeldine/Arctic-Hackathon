@@ -1,6 +1,7 @@
 "use client";
 import { api } from "../../web/api";
 import { useApi } from "../../web/hooks";
+import { isPersonaError } from "../../components/project/helpers";
 import { Button, ErrorState, Loading, Page, PageHeader, Card } from "../../components/ui";
 import { PlanCard, StoreCard, UsageCard } from "../../components/developer/StoreAndPlan";
 import { SalesCard } from "../../components/developer/SalesCard";
@@ -26,7 +27,7 @@ export default function DeveloperPage() {
               <Button variant="ghost" onClick={me.reload}>Reload</Button>
             </div>
           </Card>
-          <ErrorState message={me.error} onRetry={me.reload} />
+          {!isPersonaError(me.errorCode) && <ErrorState message={me.error} onRetry={me.reload} />}
         </div>
       )}
       {d && (
