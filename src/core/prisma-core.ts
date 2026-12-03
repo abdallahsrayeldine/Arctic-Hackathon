@@ -3,7 +3,7 @@ import type { Prisma } from "@prisma/client";
 import type { CoreService } from "../contracts/core";
 import { LIMITS, tierGrants } from "../contracts/rules";
 import type { Developer, Idea, Plan, Project, QuotaKind, Release, StoredResearch, Tier, User } from "../contracts/types";
-import { getPrisma, type Db } from "./db";
+import { getPrisma, serialTx, type Db } from "./db";
 
 const COUNTER = { research: "researchUsed", agentTest: "agentTestsUsed", sandboxMinutes: "sandboxMinutesUsed" } as const;
 
@@ -25,20 +25,6 @@ async function retryBusy<T>(fn: () => Promise<T>): Promise<T> {
       await new Promise((r) => setTimeout(r, 10 * (attempt + 1) + Math.random() * 20));
     }
   }
-}
-
-/**
- * SQLite has one writer. Parallel interactive transactions queue inside Prisma and can hit its maxWait/timeout on a slow
- * machine (H-A1-002), so within this process write transactions run one at a time through a per-client queue.
- */
-const TX_OPTIONS = { maxWait: 15_000, timeout: 15_000 } as const;
-const queues = new WeakMap<object, Promise<unknown>>();
-function serialTx<T>(db: Db, fn: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T> {
-  const run = () => db.$transaction(fn, TX_OPTIONS);
-  const prev = queues.get(db) ?? Promise.resolve();
-  const next = prev.then(run, run);
-  queues.set(db, next.catch(() => undefined));
-  return next;
 }
 
 const monthStartUtc = (now: Date) => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
@@ -230,6 +216,22 @@ export function createPrismaCore(db: Db = getPrisma()): CoreService {
       await db.developer.updateMany({ where: { id: developerId, [field]: { gt: 0, lt: amount } } as Prisma.DeveloperWhereInput, data: { [field]: 0 } as Prisma.DeveloperUpdateManyMutationInput });
     },
 
+    async listIdeas(communityId) {
+      const rows = await db.idea.findMany({ where: { communityId }, orderBy: [{ createdAt: "asc" }, { id: "asc" }] });
+      return rows.map((i): Idea => ({ id: i.id, communityId: i.communityId, title: i.title, body: i.body }));
+    },
+    async searchDevelopers(query) {
+      // Platform developers first: match any word of the query against name or bio. Never returns emails (none are stored).
+      const words = query.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 2).slice(0, 8);
+      if (words.length === 0) return [];
+      const rows = await db.developer.findMany({ take: 200, orderBy: { id: "asc" } });
+      const users = await db.user.findMany({ where: { id: { in: rows.map((d) => d.userId) } } });
+      const names = new Map(users.map((u) => [u.id, u.name]));
+      return rows
+        .map((d) => ({ id: d.id, name: names.get(d.userId) ?? "Developer", bio: d.bio, profileUrl: null as string | null }))
+        .filter((d) => words.some((w) => d.name.toLowerCase().includes(w) || d.bio.toLowerCase().includes(w)))
+        .slice(0, 20);
+    },
     async getResearch(key) {
       const r = await db.research.findUnique({ where: { key } });
       return r ? ({ key: r.key, type: r.type, json: JSON.parse(r.json), sources: JSON.parse(r.sources) } as StoredResearch) : null;
