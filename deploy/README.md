@@ -51,3 +51,6 @@ With the app running: `npx tsx scripts/smoke-flow.ts` (verified once on 3 Dec 20
 - Persona switcher (cookie `my_uid`): Mia = member, Sam = supporter, Dev = developer.
 - The seeded developer starts on the Free plan without a store; onboarding and Pro are part of the demo.
 - Tell viewers the seed content is demo data.
+
+## 8. Fallback when real checkout is unavailable (opt-in, honest)
+If CREEM checkout or webhooks cannot be shown, run `npm run db:seed:fallback` after `npm run db:seed`. It gives Sam (u_supporter) a Premium entitlement on the Snake project, publishes a beta and a stable release (both marked checked and published; they point at `games/snake2048`), and sets the free demo to the stable build, so Premium play and the in-app demo can be shown. It writes **no Sale**, so no income appears from it. It is **not** a real payment: say "seeded, no real payment" on screen or in the voice-over. It is not part of the default seed, and a normal `db:seed` does not undo it (delete `prisma/dev.db`, then `db:push` and `db:seed`, to reset).

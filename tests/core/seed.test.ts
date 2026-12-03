@@ -113,3 +113,20 @@ describe("re-seeding during a demo", () => {
     expect((await db.reward.findUniqueOrThrow({ where: { id: "r_snake2048_supporter" } })).quantity).toBe(7);
   });
 });
+
+describe("real Pulse in the seed", () => {
+  afterAll(closeDb);
+  it("loads the captured Snake x 2048 result once, labelled, and never overwrites a refresh", async () => {
+    const db = await freshDb();
+    const row = await db.research.findUniqueOrThrow({ where: { key: "pulse:i_snake2048" } });
+    const json = JSON.parse(row.json) as { items: { group: string; sources: string[]; note?: string }[] };
+    expect(json.items.length).toBeGreaterThan(0);
+    expect(json.items.every((i) => i.sources.length > 0 && /real Keenable result/i.test(i.note ?? ""))).toBe(true);
+    expect(JSON.parse(row.sources).length).toBeGreaterThan(0);
+
+    await db.research.update({ where: { key: row.key }, data: { json: JSON.stringify({ items: [], generatedAt: "refreshed" }) } });
+    await seedDemo(db);
+    expect(JSON.parse((await db.research.findUniqueOrThrow({ where: { key: row.key } })).json).generatedAt).toBe("refreshed");
+    expect(await db.research.count()).toBe(1);
+  });
+});
