@@ -74,7 +74,7 @@ describe("POST /api/play", () => {
     const { s, id } = await ready({ mode: "mock" }); await publish(s, id);
     await s.core.grantEntitlement(SEED.users.supporter, SEED.project, "premium", null);
     const d = (await (await s.h.play(req(SEED.users.supporter), id)).json()).data;
-    expect(d.kind).toBe("mock"); expect(d.url).toBe(`http://localhost:4001/${id}/`);
+    expect(d.kind).toBe("mock"); expect(d.url).toBe("http://localhost:4001/snake2048/");
   });
   it("developer sandbox quota exhausted is 429", async () => {
     const { s, id } = await ready(); await publish(s, id);
