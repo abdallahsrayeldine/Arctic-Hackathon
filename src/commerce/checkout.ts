@@ -3,6 +3,7 @@
 import { randomUUID } from "node:crypto";
 import type { CoreService } from "../contracts/core";
 import { Body, type CheckoutView } from "../contracts/api";
+import { PRICES } from "../contracts/rules";
 import type { TierKind } from "../contracts/types";
 import { decrypt } from "../core/crypto";
 import { HttpError, ok, parseBody, requireDeveloper, requireUser, route } from "../core/http";
@@ -40,6 +41,8 @@ export function createCheckoutHandler(getDeps: () => CheckoutDeps) {
       successUrl: `${base(deps)}/checkout/success?projectId=${encodeURIComponent(project.id)}&tier=${body.tier}`,
       metadata: { userId: user.id, projectId: project.id, tier: body.tier },
       requestId: (deps.requestId ?? randomUUID)(),
+      // Pay what you want: only Backer is one-time; Beta/Premium keep their fixed price. Body.checkout enforces min 300.
+      ...(body.tier === "backer" && body.amountCents !== undefined ? { customPriceCents: Math.max(body.amountCents, PRICES.backerMin) } : {}),
     });
     return ok<CheckoutView>({ checkoutUrl: c.checkoutUrl });
   });
